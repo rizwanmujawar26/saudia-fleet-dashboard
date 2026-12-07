@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.255.2 — 2026-12-07 — Software tables centred
+
+- Track tables and the Summary matrix take the Software table's cell rules by class (centred headers and cells, nowrap values, Comments left) — they had left-aligned headers over centred pills because those rules are written on `#aircraftTable`. AQJ software dates corrected to 06-Dec-2026.
+
 ### v2.255.1 — 2026-12-07 — Taurus split into SE-IV and SE-IIc
 
 - Taurus is two tracks, each versioned by its 4-digit boot number with its OPER as a column: SE-IV 4054 → 4063 (OPER 400.1.0.43 → 400.2.0.79), SE-IIc 3068 → 3069 (OPER 56.14.15.17 → 56.15.15.20 — corrected from 56.5.15.20).
