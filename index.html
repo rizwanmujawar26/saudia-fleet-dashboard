@@ -6799,6 +6799,114 @@
             .home-hello.is-guest { grid-template-areas: "who out"; }
             .home-hello.is-guest .hh-sub { white-space: normal; }
         }
+        /* ===== Software sub-menu (v2.255.0): SUMMARY · MIDDLEWARE · HUGHES · TAURUS · KANDU =====
+           The toggle reuses the Hardware sub-tab look (.hw-viewtoggle), so the two pages
+           read as one family. Track tables reuse #aircraftTable's compact cells via
+           .sw-compact (a CLASS, so the floating frozen-head copy inherits it). */
+        /* No justify-content:center here — on an overflowing flex row it pushes the first
+           segment off the LEFT edge where no scroll reaches it. */
+        .swt-title { display: flex; align-items: baseline; flex-wrap: wrap; gap: 4px 12px; margin: 0 2px 10px; }
+        .swt-name { font-size: 17px; font-weight: 800; color: #0f202d; letter-spacing: -0.2px; }
+        .swt-what { font-size: 12.5px; color: #6b7780; }
+        .swt-strip .media-widget { flex: 0 0 300px; min-width: 300px; max-width: 300px; }
+        .swt-strip .swt-std { flex-basis: 360px; min-width: 360px; max-width: 360px; }
+        .swt-std, .swt-last { background: #fff; border-color: #e3e8ed; border-left-color: #0a5c34; }
+        .swt-last { border-left-color: #8a97a3; }
+        .status-badge.swt-pending { background: #fdf3e2; color: #8a5a12; border-color: #f3dcb0; }
+        .swt-std-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 2px; }
+        .swt-std-table thead th { font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #8a97a3; text-align: left; padding: 0 6px 4px 0; }
+        .swt-std-table tbody th { text-align: left; font-weight: 600; color: #4a555f; padding: 3px 8px 3px 0; white-space: nowrap; }
+        .swt-std-table td { padding: 3px 6px 3px 0; white-space: nowrap; }
+        .swt-std-table td.o { color: #8a5a12; }
+        .swt-std-table td.arr { color: #b6c0c9; width: 14px; }
+        .swt-std-table td.n { color: #1e7e34; font-weight: 800; }
+        .swt-ref { margin-top: auto; padding-top: 8px; font-size: 11px; color: #5a6b78; }
+        .swt-last-tail { font-size: 26px; font-weight: 800; color: #0f202d; letter-spacing: -0.5px; line-height: 1.15; margin-top: 4px; }
+        .swt-last-sub { font-size: 12.5px; color: #4a555f; margin-top: 2px; display: flex; align-items: center; gap: 6px; }
+        .swt-last-type { font-size: 11.5px; color: #8a97a3; margin-top: auto; padding-top: 6px; }
+        .swt-last-none { font-size: 12.5px; color: #8a97a3; margin-top: 8px; }
+        .swt-assumed { display: inline-block; margin-left: 6px; font-size: 9.5px; font-weight: 700; letter-spacing: .4px;
+            text-transform: uppercase; color: #9aa7b2; vertical-align: middle; }
+        .swt-comp { font-variant-numeric: tabular-nums; font-size: 12.5px; white-space: nowrap; }
+        .swt-comp.is-new { color: #1e7e34; font-weight: 700; }
+        .swt-comp.is-old { color: #8a97a3; }
+
+        /* Summary */
+        .sws-strip .media-widget.sws-card { flex: 1 1 200px; min-width: 200px; max-width: none; }
+        .sws-card { text-align: left; font: inherit; cursor: pointer; transition: box-shadow .15s ease, transform .15s ease; }
+        /* A <button>, so the browser's own border colour and grey fill leak in unless set:
+           amber rail while a rollout is open, green once the whole fleet is on it. */
+        .sws-card { color: inherit; background: #fff; border-color: #e3e8ed; border-left-color: #f0ad4e; }
+        .sws-card.is-complete { background: #f4f8f5; border-color: #cfe3d6; border-left-color: #28a745; }
+        .sws-card:hover { box-shadow: 0 4px 14px rgba(15, 32, 45, .10); transform: translateY(-1px); }
+        .sws-card:focus-visible { outline: 2px solid #0a5c34; outline-offset: 2px; }
+        .sws-ver { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+        .sws-ver b { font-size: 22px; font-weight: 800; color: #0f202d; letter-spacing: -0.4px; }
+        .sws-from { font-size: 11.5px; color: #8a97a3; }
+        .sws-figs { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
+        .sws-pct { font-weight: 800; color: #4a555f; }
+        .sws-card.is-complete .sws-pct { color: #1e7e34; }
+        .sws-last { margin-top: auto; padding-top: 8px; font-size: 11.5px; color: #5a6b78; }
+        .sws-muted { color: #9aa7b2; font-weight: 500; font-size: 11.5px; }
+        .sws-grid { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, 1fr); gap: 12px; margin: 4px 0 16px; }
+        .sws-panel { background: #fff; border: 1px solid #e3e8ed; border-radius: 12px; padding: 12px 14px; min-width: 0; }
+        .sws-panel-h { font-size: 13px; font-weight: 800; color: #0f202d; margin-bottom: 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
+        .sws-std { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
+        .sws-std th { font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #8a97a3; text-align: left; padding: 0 8px 6px 0; }
+        .sws-std td { padding: 4px 8px 4px 0; vertical-align: top; }
+        .sws-std tr.sws-std-first td { border-top: 1px solid #eef2f6; }
+        .sws-std tbody tr:first-child td { border-top: none; }
+        .sws-std td.t { font-weight: 800; color: #0f202d; white-space: nowrap; }
+        .sws-std td.o { color: #8a5a12; white-space: nowrap; }
+        .sws-std td.n { color: #1e7e34; font-weight: 800; white-space: nowrap; }
+        .sws-ref { font-size: 10.5px; font-weight: 500; color: #6b7780; margin-top: 1px; white-space: normal; }
+        .sws-recent { list-style: none; margin: 0; padding: 0; }
+        .sws-recent li { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid #f2f5f8; font-size: 12.5px; flex-wrap: wrap; }
+        .sws-recent li:last-child { border-bottom: none; }
+        .sws-recent .d { color: #6b7780; min-width: 48px; font-variant-numeric: tabular-nums; }
+        .sws-recent .tl { color: #0f202d; min-width: 36px; }
+        .sws-recent .trk { color: #4a555f; font-weight: 600; }
+        .sws-recent .loc { margin-left: auto; font-size: 11px; color: #8a97a3; }
+        .sws-empty, .sws-more { padding: 6px 0; }
+        .sws-matrix-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 2px 8px; }
+        .sws-matrix-bar .sws-panel-h { margin: 0; }
+        .sws-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+        .sws-pill.active { background: #0a5c34; color: #fff; border-color: #0a5c34; }
+        .sws-pill .fb-count { opacity: .75; font-weight: 700; margin-left: 2px; }
+        .sws-search { margin-left: auto; height: 30px; padding: 0 10px; border: 1px solid #d7dee5; border-radius: 8px; font: inherit; font-size: 12.5px; min-width: 200px; background: #fff; }
+        .sws-cell { display: flex; flex-direction: column; align-items: center; gap: 2px; }
+        .sws-cell-d { font-size: 10.5px; color: #6b7780; font-variant-numeric: tabular-nums; }
+        .sws-score { display: inline-block; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 980px; font-variant-numeric: tabular-nums; }
+        .sws-score.ok { color: #1e7e34; background: #e8f5ec; }
+        .sws-score.behind { color: #8a5a12; background: #fdf3e2; }
+        @media (max-width: 760px) {
+            .sws-grid { grid-template-columns: minmax(0, 1fr); }
+            /* The part numbers are long unbreakable strings: let the values wrap at the
+               dashes rather than push the page wider than the phone. */
+            .sws-std { font-size: 11.5px; }
+            .sws-std td.o, .sws-std td.n { white-space: normal; overflow-wrap: anywhere; }
+            .sws-std td.t { white-space: normal; }
+            .sws-search { margin-left: 0; flex: 1 1 100%; min-width: 0; }
+            .swt-strip .media-widget, .swt-strip .swt-std { flex-basis: 280px; min-width: 280px; max-width: 280px; }
+        }
+
+        /* Home › Software standard — one mini card per track, opens that sub-tab. */
+        .home-sw { margin: 0 0 14px; }
+        .hsw-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 6px; }
+        .hsw-title { font-size: 13px; font-weight: 800; color: #0f202d; }
+        .hsw-all { border: none; background: none; color: #0a5c34; font-weight: 700; font-size: 12px; cursor: pointer; padding: 4px 2px; }
+        .hsw-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(150px, 1fr)); gap: 8px; }
+        .hsw-item { display: flex; flex-direction: column; gap: 6px; text-align: left; font: inherit; cursor: pointer;
+            background: #fff; border: 1px solid #e3e8ed; border-radius: 10px; padding: 9px 11px; min-width: 0; transition: box-shadow .15s ease; }
+        .hsw-item:hover { box-shadow: 0 3px 10px rgba(15, 32, 45, .08); }
+        .hsw-top { display: flex; align-items: baseline; justify-content: space-between; gap: 6px; }
+        .hsw-name { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; color: #5a6b78; }
+        .hsw-ver { font-size: 14px; font-weight: 800; color: #0f202d; font-variant-numeric: tabular-nums; }
+        .hsw-bar { display: block; height: 5px; border-radius: 3px; background: #fbe7c6; overflow: hidden; }
+        .hsw-bar i { display: block; height: 100%; background: linear-gradient(90deg, #45c16a, #28a745); }
+        .hsw-foot { font-size: 11.5px; color: #6b7780; font-variant-numeric: tabular-nums; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .hsw-foot b { color: #0f202d; }
+        .hsw-item.is-complete .hsw-foot { color: #1e7e34; }
     </style>
 </head>
 <body>
@@ -6905,6 +7013,10 @@
                 <!-- Profile strip (v2.254.0): greeting, role, the one highlight, Sign out.
                      Painted by renderHomeHello(); hidden until the first paint. -->
                 <div class="home-hello" id="homeHello" hidden></div>
+                <!-- Software standard (v2.255.0): one row per software track — the current
+                     target version, how far the rollout has got, the latest aircraft. Each
+                     row opens that Software sub-tab. Painted by renderHomeSoftware(). -->
+                <div class="home-sw" id="homeSoftware" hidden></div>
                 <div class="timeline">
                     <div class="timeline-section completed">
                         <div class="timeline-title-row">
@@ -6942,7 +7054,34 @@
             </div>
 
             <!-- Aircraft Status Tab -->
+            <!-- Software tab (v2.255.0) — a sub-menu like Hardware: SUMMARY · MIDDLEWARE ·
+                 HUGHES · TAURUS · KANDU. MIDDLEWARE is the former whole page, unchanged
+                 (same ids, same render path). The three new tracks share ONE generic
+                 table (#swTrackTable) driven by SW_TRACKS, and SUMMARY derives everything
+                 from the same per-aircraft fields — nothing is stored twice. -->
             <div id="aircraft" class="tab-content">
+                <div class="avr-viewtoggle-row">
+                    <div class="avr-viewtoggle hw-viewtoggle sw-viewtoggle" role="tablist" aria-label="Software" id="swViewToggle"></div>
+                </div>
+                <div id="swSummary" class="sw-view" style="display:none;"></div>
+                <div id="swTrack" class="sw-view" style="display:none;">
+                    <div id="swTrackHead"></div>
+                    <div class="filterbar">
+                        <div class="fb-filters" data-bar="swtrack"></div>
+                        <div class="fb-actions">
+                            <button id="swTrackEditBtn" class="qf-btn edit-btn icon-btn" style="display:none;" onclick="toggleEditMode()"><span class="ib-icon" aria-hidden="true">✎</span><span class="ib-label">Edit</span></button>
+                            <button id="swTrackResetBtn" class="qf-btn icon-btn reset-btn" onclick="resetOrTop(this, resetSwTrackTable)" title="Reset filters" aria-label="Reset filters"><span class="ib-icon" aria-hidden="true">↺</span><span class="ib-label">Reset</span></button>
+                        </div>
+                    </div>
+                    <div class="table-scroll-wrapper table-freeze">
+                        <table class="aircraft-table sw-compact sw-track-table" id="swTrackTable">
+                            <thead id="swTrackThead"></thead>
+                            <tbody id="swTrackBody"></tbody>
+                        </table>
+                    </div>
+                    <p class="bl-hint table-count" id="swTrackCount" style="padding: 0 4px 16px;"></p>
+                </div>
+                <div id="swMiddleware" class="sw-view">
                 <div class="media-widget-section">
                     <span class="filter-group-label">Software Completion</span>
                     <div class="media-widget-strip sw-strip">
@@ -6988,6 +7127,7 @@
                      data (/fleet linefit aircraft + beamcfgStatus) is untouched, and
                      populateHbcTable()/hbcFleet() are kept for a future dedicated HBC+
                      page. Re-add a <table id="hbcTable"> there and the renderer will fill it. -->
+                </div><!-- /#swMiddleware -->
             </div>
 
 
@@ -9076,8 +9216,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.254.0';
-        const APP_BUILD    = '2026.11.27.06';
+        const APP_VERSION  = '2.255.0';
+        const APP_BUILD    = '2026.12.07.01';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -11292,6 +11432,7 @@
             applyTabVisibility();
             updateSysUserChip();
             applyEditButton('editModeBtn', editMode && canEdit(), 'Edit', '💾 Save');
+            applyEditButton('swTrackEditBtn', editMode && canEdit(), 'Edit', '💾 Save');
             updateMediaEditUI();
             updateMaintEditUI();
             updateHwEditUI();
@@ -11358,6 +11499,24 @@
             // handler no longer edits them; IPHO is normalised by the Modem/Satcom
             // handlers. beamcfgStatus stays for the retained populateHbcTable() editor.)
             if (['completionLocation', 'beamcfgStatus', 'note'].includes(field)) value = value.trim ? (value.trim() || null) : (value || null);
+            // Software tracks (v2.255.0): <id>Version / Date / Location / Note.
+            const swt = swTrackField(field);
+            if (swt) {
+                if (swt.kind === 'Date') {
+                    const v = readDateField(el);
+                    if (v === false) { setSyncStatus('🔴 Use dd-mm-yyyy — that is not a date', '#dc3545'); return; }
+                    value = v || null;
+                } else {
+                    value = value && value.trim ? (value.trim() || null) : (value || null);
+                }
+                // Moving an aircraft onto the current standard with no date yet stamps
+                // today — the usual case is "we just did it". It stays editable.
+                if (swt.kind === 'Version' && value === swTrackLatest(swt.t).v) {
+                    const ac = aircraftData.find(a => a.id === id);
+                    const dk = swt.t.id + 'Date';
+                    if (ac && !ac[dk]) stageChange(id, dk, fmtDate(homeLocalISO()));
+                }
+            }
             // Edit Mode stages changes locally; nothing hits Firebase until Save is clicked.
             stageChange(id, field, value);
             populateAircraftTable();
@@ -12083,6 +12242,22 @@
         // matched is not simply the row's data-<id> attribute.
 
         const FILTER_BARS = {
+            // Software › HUGHES / TAURUS / KANDU (v2.255.0) — one bar shared by every
+            // track table; rows carry data-type / data-swstatus / data-location.
+            swtrack: {
+                apply: () => applySwTrackFilters(),
+                search: 'Search aircraft or version',
+                filters: [
+                    { id: 'type', label: 'Type', options: () => fbTypeOptions(swFleet()) },
+                    { id: 'swstatus', label: 'Status', options: [
+                        { v: 'updated', l: 'Updated' },
+                        { v: 'pending', l: 'Pending' },
+                    ] },
+                    // A function, not a value: FILTER_BARS is built before SW_TRACK_SITES is declared (TDZ).
+                    { id: 'location', label: 'Site', options: () => SW_TRACK_SITES.map(x => ({ v: x, l: x })) },
+                ],
+            },
+
             aircraft: {
                 apply: () => applyAircraftFilters(),
                 // Free-text over registration and software version (plus type and
@@ -12785,6 +12960,8 @@
             // header says it — and stops saying it the moment a column sort is active.
             syncAircraftOrderNote();
             renderSwVersionWidgets();
+            // The sub-menu, Summary, the active track table and the Home card (v2.255.0).
+            renderSoftwareViews();
             // HBC+ table was pulled off the Software tab on 2026-09-01 (user) for a
             // future dedicated page. populateHbcTable()/hbcFleet() are kept for that
             // reuse; nothing on this tab renders it now.
@@ -13113,7 +13290,8 @@
             return o;
         }
         const AC_MOVE_FLEET = ['type', 'fit', 'scope', 'system', 'fleetStatus', 'comments', 'delivered'];
-        const AC_MOVE_AC = ['completionDate', 'otaPatchUTC', 'otaPatch3UTC', 'otaPatch4UTC', 'otaPatch5UTC', 'completionLocation', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'note', 'swVersion', 'retrofitLocation', 'retrofitStart', 'retrofitEnd', 'wifiVisibility', 'activatedDate', 'activationLocation', 'simRoaming', 'ugoVersion', 'tilesVersion', 'ops', 'opsLog', 'maintenance', 'media'];   // 'modem' moved to /aircraftModem (v2.246.0)
+        const AC_MOVE_AC = ['completionDate', 'otaPatchUTC', 'otaPatch3UTC', 'otaPatch4UTC', 'otaPatch5UTC', 'completionLocation', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'note', 'swVersion', 'retrofitLocation', 'retrofitStart', 'retrofitEnd', 'wifiVisibility', 'activatedDate', 'activationLocation', 'simRoaming', 'ugoVersion', 'tilesVersion', 'ops', 'opsLog', 'maintenance', 'media',
+            'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurusVersion', 'taurusDate', 'taurusLocation', 'taurusNote', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
         const AC_MOVE_SPEC = ['manufacturer', 'family', 'variant', 'engineMfr', 'engineModel', 'engineQty', 'seatConfig', 'seatBusiness', 'seatEconomy', 'seatTotal', 'deliveryDate', 'msn', 'remark', 'ifcPrevious', 'ifcNote', 'deliveryFlight'];
 
         async function acPatch(path, body, token) {
@@ -13440,6 +13618,538 @@
                     doneWord: 'Applied', doneLabel: 'Applied', pendLabel: 'Not yet',
                     allDoneMsg: 'Applied across the fleet',
                 });
+        }
+
+        // ===== Software tracks (v2.255.0) =====
+        // The Software tab is a sub-menu: SUMMARY · MIDDLEWARE · HUGHES · TAURUS · KANDU.
+        // MIDDLEWARE is the original page (SW_VERSIONS, swVersion, OTA patches) untouched.
+        // Every other track is declared HERE and nowhere else: its releases are ordered
+        // oldest first and the LAST one is the current standard — add a release to the
+        // end and the widgets, the edit dropdown, the Summary, the Home card and the
+        // Timeline all move to it with no other change (the same contract as SW_VERSIONS).
+        //
+        // Per aircraft, each track stores four flat fields on /aircraft/{tail}:
+        //   <id>Version  — the release `v` loaded (e.g. '02.08.03', 'VSB-027')
+        //   <id>Date     — DD-Mon-YYYY, when it was loaded
+        //   <id>Location — Jeddah | Riyadh | Qatar, where it was loaded
+        //   <id>Note     — a free comment for that track only
+        // ⚠️ Each is a named `.validate` rule in database.rules.json (/aircraft has
+        // $other:false) and a member of AC_MOVE_AC — a new track needs both.
+        // An aircraft with NO <id>Version is on the BASELINE (releases[0]) — the whole
+        // fleet was on it when tracking began, so nothing had to be back-filled.
+        //
+        // `comps` are the parts of a release that are worth a column of their own —
+        // the version itself is always shown, so a single-number track has none.
+        const SW_TRACKS = [
+            {
+                id: 'hughes', label: 'Hughes', name: 'Hughes modem', host: 'MODMAN',
+                what: 'Hughes modem software, inside the MODMAN',
+                verLabel: 'Software',
+                comps: [],
+                releases: [
+                    { v: '8.6.0.24', parts: {} },
+                    { v: '8.6.0.40', parts: {} },
+                ],
+            },
+            {
+                id: 'taurus', label: 'Taurus', name: 'Gilat Taurus HB', host: 'MODMAN',
+                what: 'Gilat Taurus HB modem card — SkyEdge IIc and SkyEdge IV boot (firmware) and OPER software',
+                verLabel: 'Standard',
+                // Boot (firmware) is written without the dots, as the Vendor Service Bulletin
+                // table writes it: 3.0.6.9 on the modem console is 3069 here.
+                comps: [
+                    ['se2cBoot', 'SE-IIc Boot'],
+                    ['se2cOper', 'SE-IIc OPER'],
+                    ['se4Boot', 'SE-IV Boot'],
+                    ['se4Oper', 'SE-IV OPER'],
+                ],
+                releases: [
+                    { v: 'VSB-021', ref: 'ECL-I24-023-VSB-021',
+                      parts: { se2cBoot: '3068', se2cOper: '56.14.15.17', se4Boot: '4054', se4Oper: '400.1.0.43' } },
+                    { v: 'VSB-027', ref: 'ECL-I24-023-VSB-027 rev 1 · 18-Nov-2026',
+                      parts: { se2cBoot: '3069', se2cOper: '56.5.15.20', se4Boot: '4063', se4Oper: '400.2.0.79' } },
+                ],
+            },
+            {
+                id: 'kandu', label: 'KANDU', name: 'KANDU', host: 'KANDU',
+                what: 'KANDU software — the unit part number changes with the load',
+                verLabel: 'Software',
+                comps: [['pn', 'Part number']],
+                releases: [
+                    { v: '02.08.00', parts: { pn: 'TKS4B-0003-4808' } },
+                    { v: '02.08.03', parts: { pn: 'TKS4A-0003-4809' } },
+                ],
+            },
+        ];
+        const SW_TRACK_SITES = ['Jeddah', 'Riyadh', 'Qatar'];
+        const SW_VIEWS = ['summary', 'middleware'].concat(SW_TRACKS.map(t => t.id));
+        // The sub-tab on screen. Remembered per viewer (a convenience, never relied on).
+        let swView = (() => { try { const v = localStorage.getItem('swView'); return SW_VIEWS.includes(v) ? v : 'summary'; } catch (e) { return 'summary'; } })();
+        let swMatrixFilter = 'all';   // Summary table: all | current | behind
+        let swMatrixQ = '';
+
+        function swTrackById(id) { return SW_TRACKS.find(t => t.id === id) || null; }
+        function swTrackLatest(t) { return t.releases[t.releases.length - 1]; }
+        function swTrackPrev(t) { return t.releases.length > 1 ? t.releases[t.releases.length - 2] : null; }
+        // Which of a track's fields a stored field name is, or null.
+        function swTrackField(field) {
+            const m = /^([a-z]+)(Version|Date|Location|Note)$/.exec(field || '');
+            if (!m) return null;
+            const t = swTrackById(m[1]);
+            return t ? { t, kind: m[2] } : null;
+        }
+        function swTrackState(t, a) {
+            const recorded = (a && a[t.id + 'Version']) || '';
+            const v = recorded || t.releases[0].v;
+            const rel = t.releases.find(r => r.v === v) || null;
+            return {
+                v, rel, recorded: !!recorded,
+                isLatest: v === swTrackLatest(t).v,
+                date: (a && a[t.id + 'Date']) || '',
+                loc: (a && a[t.id + 'Location']) || '',
+                note: (a && a[t.id + 'Note']) || '',
+            };
+        }
+
+        // One adapter per row of the Summary so Middleware and the new tracks read the
+        // same way: latest/previous version, and per aircraft {v, isLatest, date, loc}.
+        function swSummaryTracks() {
+            const mw = {
+                id: 'middleware', label: 'Middleware', name: 'Middleware', host: 'IFE server',
+                latestV: latestSwVersion(), prevV: SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '',
+                state: a => ({ v: swVersionOf(a), isLatest: swVersionOf(a) === latestSwVersion(),
+                               date: a.completionDate || '', loc: a.completionLocation || '' }),
+            };
+            return [mw].concat(SW_TRACKS.map(t => ({
+                id: t.id, label: t.label, name: t.name, host: t.host,
+                latestV: swTrackLatest(t).v, prevV: (swTrackPrev(t) || {}).v || '',
+                state: a => swTrackState(t, a), track: t,
+            })));
+        }
+        // Rollout of one track over the software fleet: who is on the standard, who is
+        // not, and the most recent aircraft to reach it.
+        function swRollout(st, fleet) {
+            fleet = fleet || swFleet();
+            const done = [], pending = [];
+            let last = null;
+            fleet.forEach(a => {
+                const s = st.state(a);
+                (s.isLatest ? done : pending).push(a);
+                if (s.isLatest && s.date) {
+                    const k = toISODate(s.date) || '';
+                    if (!last || k > last.iso) last = { iso: k, a, date: s.date, loc: s.loc };
+                }
+            });
+            const pct = fleet.length ? Math.round((done.length / fleet.length) * 100) : 0;
+            return { done, pending, last, total: fleet.length, pct };
+        }
+        // "1/42" as words for a tooltip, and a short date without the year when it is
+        // this year — the Summary is about what just happened.
+        function swShortDate(d) {
+            const s = fmtDate(d) || '';
+            const y = String(new Date().getFullYear());
+            return s.endsWith('-' + y) ? s.slice(0, 6) : s;
+        }
+        function swVerPill(v, isLatest, extra) {
+            return `<span class="status-badge sw-${isLatest ? 'latest' : 'old'}${extra ? ' ' + extra : ''}">${escAttr(v || '—')}</span>`;
+        }
+
+        // ---- sub-menu --------------------------------------------------------
+        function renderSwToggle() {
+            const el = document.getElementById('swViewToggle');
+            if (!el) return;
+            const fleet = swFleet();
+            const seg = (id, label, badge, title) =>
+                `<button class="avr-vt-btn ${swView === id ? 'active' : ''}" role="tab" onclick="setSwView('${id}')"${title ? ` title="${escAttr(title)}"` : ''}>${escAttr(label)}${badge ? ` <span class="avr-vt-badge">${badge}</span>` : ''}</button>`;
+            // Badge on a track = how many aircraft are on its current standard, out of
+            // the fleet ("1/42"); a full rollout reads as a tick so it stops asking for
+            // attention.
+            const badgeFor = st => {
+                const r = swRollout(st, fleet);
+                return r.done.length === r.total ? '✓' : `${r.done.length}/${r.total}`;
+            };
+            const tracks = swSummaryTracks();
+            el.innerHTML = seg('summary', 'SUMMARY', '', 'Every software track at a glance')
+                + tracks.map(st => seg(st.id, st.label.toUpperCase(), badgeFor(st),
+                    `${st.name} — current standard ${st.latestV}`)).join('');
+        }
+
+        function setSwView(id) {
+            if (!SW_VIEWS.includes(id)) id = 'summary';
+            if (id !== swView) {
+                // Column indices differ per track, so a header sort is a fresh slate.
+                delete lastSort['swTrackTable'];
+                fbQuery['swtrack'] = '';
+            }
+            swView = id;
+            try { localStorage.setItem('swView', id); } catch (e) {}
+            renderSoftwareViews();
+            publishStickyHeights();
+            syncTableFreeze();
+        }
+        // From anywhere (Home card, highlight): open the Software tab on one sub-tab.
+        function openSoftwareView(id) {
+            swView = SW_VIEWS.includes(id) ? id : 'summary';
+            try { localStorage.setItem('swView', swView); } catch (e) {}
+            switchTab('aircraft');
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        // Called at the end of populateAircraftTable(), so every existing render path
+        // (renderAll, switchTab, Edit/Save) repaints the sub-views with it.
+        function renderSoftwareViews() {
+            renderSwToggle();
+            const show = (id, on) => { const n = document.getElementById(id); if (n) n.style.display = on ? '' : 'none'; };
+            const isTrack = !!swTrackById(swView);
+            show('swSummary', swView === 'summary');
+            show('swMiddleware', swView === 'middleware');
+            show('swTrack', isTrack);
+            if (swView === 'summary') renderSwSummary();
+            else if (isTrack) renderSwTrackView();
+            applyEditButton('swTrackEditBtn', editMode && canEdit(), 'Edit', '💾 Save');
+            renderHomeSoftware();
+        }
+
+        // ---- one track: head, widgets, table --------------------------------
+        function swStandardCard(t) {
+            const cur = swTrackLatest(t), prev = swTrackPrev(t);
+            const rows = [[t.verLabel, prev ? prev.v : '', cur.v]]
+                .concat(t.comps.map(([k, l]) => [l, prev ? (prev.parts[k] || '') : '', cur.parts[k] || '']));
+            return `<div class="media-widget swt-std">
+                <div class="media-widget-head">
+                    <span class="media-widget-label">Current standard</span>
+                    <span class="media-size-pill">${escAttr(t.host)}</span>
+                </div>
+                <table class="swt-std-table">
+                    <thead><tr><th></th><th>Previous</th><th></th><th>Current</th></tr></thead>
+                    <tbody>${rows.map(([l, o, n]) => `<tr><th>${escAttr(l)}</th><td class="o">${escAttr(o || '—')}</td><td class="arr" aria-hidden="true">→</td><td class="n">${escAttr(n)}</td></tr>`).join('')}</tbody>
+                </table>
+                ${cur.ref ? `<div class="swt-ref" title="Reference document">📄 ${escAttr(cur.ref)}</div>` : ''}
+            </div>`;
+        }
+        function swLatestCard(st, r) {
+            const last = r.last;
+            const age = last ? activationAge(last.date) : '';
+            return `<div class="media-widget swt-last">
+                <div class="media-widget-head">
+                    <span class="media-widget-label">Latest update</span>
+                    ${last && last.loc ? `<span class="media-size-pill">${escAttr(last.loc)}</span>` : ''}
+                </div>
+                ${last
+                    ? `<div class="swt-last-tail">${escAttr(last.a.id)}</div>
+                       <div class="swt-last-sub">${escAttr(fmtDate(last.date) || '')}${age ? ` <span class="age-pill">${age}</span>` : ''}</div>
+                       <div class="swt-last-type">${escAttr(TYPE_SHORT_LABEL[last.a.type] || last.a.type || '')}</div>`
+                    : `<div class="swt-last-none">No aircraft on ${escAttr(st.latestV)} yet</div>`}
+            </div>`;
+        }
+
+        function renderSwTrackView() {
+            const t = swTrackById(swView);
+            if (!t) return;
+            const st = swSummaryTracks().find(x => x.id === t.id);
+            const fleet = swFleet();
+            const r = swRollout(st, fleet);
+            const cur = swTrackLatest(t), prev = swTrackPrev(t);
+            const head = document.getElementById('swTrackHead');
+            if (head) head.innerHTML = `
+                <div class="swt-title">
+                    <span class="swt-name">${escAttr(t.name)}</span>
+                    <span class="swt-what">${escAttr(t.what)}</span>
+                </div>
+                <div class="media-widget-section">
+                    <span class="filter-group-label">Rollout</span>
+                    <div class="media-widget-strip sw-strip swt-strip">
+                        ${swCard({
+                            label: `${t.label} ${cur.v}`, doneList: r.done, pendingList: r.pending,
+                            doneWord: 'Updated', doneLabel: cur.v, pendLabel: prev ? prev.v : 'older',
+                            allDoneMsg: 'Whole fleet on the current standard',
+                        })}
+                        ${swStandardCard(t)}
+                        ${swLatestCard(st, r)}
+                    </div>
+                </div>`;
+
+            // Header — the same reading order as Middleware: the date it happened first.
+            const thead = document.getElementById('swTrackThead');
+            const cols = ['Update Date', 'Aircraft', 'Type', 'Status', t.verLabel]
+                .concat(t.comps.map(c => c[1])).concat(['Site', 'Comments']);
+            if (thead) thead.innerHTML = '<tr><th>#</th>' + cols.map((c, i) => {
+                const n = i + 1;
+                const cls = ['sortable-th', n === 1 ? 'sw-order-col' : '', c === 'Comments' ? 'col-comment' : ''].filter(Boolean).join(' ');
+                return `<th class="${cls}" data-col="${n}" data-label="${escAttr(c)}" onclick="sortSwTrackTable(${n})">${escAttr(c)}${n === 1 ? '<span class="th-order">Newest first</span>' : ''}</th>`;
+            }).join('') + '</tr>';
+
+            // Body — newest update first, then everything not yet updated by registration
+            // (a BUILD order, for the reason Middleware's is: a descending column sort
+            // would float the "no date" sentinel to the top).
+            const rows = fleet.map(a => ({ a, s: swTrackState(t, a) })).sort((x, y) => {
+                const kx = x.s.isLatest ? Number(dateSortKey(toISODate(x.s.date)) || 1) : 0;
+                const ky = y.s.isLatest ? Number(dateSortKey(toISODate(y.s.date)) || 1) : 0;
+                if (kx !== ky) return ky - kx;
+                return x.a.id.localeCompare(y.a.id);
+            });
+            const tbody = document.getElementById('swTrackBody');
+            if (!tbody) return;
+            tbody.innerHTML = rows.map(({ a, s }, idx) => {
+                const status = s.isLatest ? 'updated' : 'pending';
+                const id = escAttr(a.id);
+                const f = k => `${t.id}${k}`;
+                const dateSort = s.date ? (dateSortKey(toISODate(s.date)) || '99999999') : '99999999';
+                let dateCell, verCell, siteCell, noteCell;
+                if (editMode) {
+                    dateCell = `<div class="date-cell-group">
+                        <input type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" autocomplete="off" class="edit-date" data-id="${id}" data-field="${f('Date')}" value="${escAttr(toDMY(s.date))}" onchange="handleAircraftEdit(this)">
+                        <button type="button" class="date-quick-btn" onclick="setQuickDate(this, 0)">Today</button>
+                        <button type="button" class="date-quick-btn" onclick="setQuickDate(this, -1)">Yest.</button>
+                    </div>`;
+                    verCell = `<select class="edit-select" data-id="${id}" data-field="${f('Version')}" onchange="handleAircraftEdit(this)">${
+                        t.releases.slice().reverse().map((rel, i) => `<option value="${escAttr(rel.v)}" ${rel.v === s.v ? 'selected' : ''}>${escAttr(rel.v)}${i === 0 ? ' (current)' : ''}</option>`).join('')}</select>`;
+                    siteCell = `<select class="edit-select" data-id="${id}" data-field="${f('Location')}" onchange="handleAircraftEdit(this)">
+                        <option value="" ${!s.loc ? 'selected' : ''}>—</option>${
+                        SW_TRACK_SITES.map(x => `<option value="${x}" ${s.loc === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
+                    noteCell = `<input class="edit-text comment-input" value="${escAttr(s.note)}" placeholder="Add a comment" data-id="${id}" data-field="${f('Note')}" onchange="handleAircraftEdit(this)">`;
+                } else {
+                    const shown = fmtDate(s.date);
+                    const age = activationAge(s.date);
+                    dateCell = shown
+                        ? `<span class="fleet-date">${escAttr(shown)}</span>${age ? `<span class="age-pill" title="Time since the update">${age}</span>` : ''}`
+                        : (s.isLatest ? '<span class="fleet-notset">Date not set</span>' : '<span class="fleet-notset">—</span>');
+                    // An unrecorded aircraft is ASSUMED to be on the baseline — say so,
+                    // quietly, so nobody reads it as a verified load.
+                    verCell = swVerPill(s.v, s.isLatest) + (!s.recorded ? '<span class="swt-assumed" title="Not recorded — every aircraft was on this release when tracking began">baseline</span>' : '');
+                    siteCell = `<span class="view-text">${escAttr(s.loc || '—')}</span>`;
+                    noteCell = `<span class="comment-text">${s.note ? escAttr(s.note) : '—'}</span>`;
+                }
+                const compCells = t.comps.map(([k]) => {
+                    const val = s.rel ? (s.rel.parts[k] || '') : '';
+                    return `<td data-sort="${escAttr(val)}"><span class="swt-comp ${s.isLatest ? 'is-new' : 'is-old'}">${escAttr(val || '—')}</span></td>`;
+                }).join('');
+                const search = [a.id, s.v, TYPE_SHORT_LABEL[a.type] || a.type, s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
+                return `<tr class="${s.isLatest ? 'completed' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
+                    <td>${idx + 1}</td>
+                    <td data-sort="${dateSort}">${dateCell}</td>
+                    <td data-sort="${id}"><strong>${id}</strong></td>
+                    <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
+                    <td data-sort="${status}"><span class="status-badge ${s.isLatest ? 'status-completed' : 'swt-pending'}">${s.isLatest ? 'Updated' : 'Pending'}</span></td>
+                    <td data-sort="${escAttr(s.v)}">${verCell}</td>
+                    ${compCells}
+                    <td data-sort="${escAttr(s.loc)}">${siteCell}</td>
+                    <td class="col-comment" data-sort="${escAttr(s.note)}">${noteCell}</td>
+                </tr>`;
+            }).join('');
+
+            fbRender('swtrack');
+            const ls = lastSort['swTrackTable'];
+            if (ls) applyTableSort('swTrackTable', ls.col, ls.dir);
+            updateSortIndicators('swTrackTable');
+            syncSwTrackOrderNote();
+            applySwTrackFilters();
+            syncTableFreeze();
+        }
+        function sortSwTrackTable(col) {
+            sortTable('swTrackTable', col);
+            syncSwTrackOrderNote();
+        }
+        // Same as syncAircraftOrderNote(): updateSortIndicators() rewrites the header
+        // text, so the "Newest first" note is re-created after it, keyed by class.
+        function syncSwTrackOrderNote() {
+            const th = document.querySelector('#swTrackTable thead th[data-col="1"]');
+            if (!th) return;
+            let note = th.querySelector('.th-order');
+            if (!note) { note = document.createElement('span'); note.className = 'th-order'; th.appendChild(note); }
+            note.textContent = 'Newest first';
+            th.classList.toggle('order-note-off', !!lastSort['swTrackTable']);
+        }
+        function applySwTrackFilters() {
+            const rows = document.querySelectorAll('#swTrackBody tr');
+            rows.forEach(row => { row.style.display = fbRowMatch('swtrack', row) ? '' : 'none'; });
+            renumberVisibleRows('swTrackTable');
+            const shown = Array.from(rows).filter(r => r.style.display !== 'none').length;
+            setTableCount('swTrackCount', shown, rows.length, 'aircraft');
+        }
+        function resetSwTrackTable() {
+            fbClear('swtrack');
+            delete lastSort['swTrackTable'];
+            renderSwTrackView();
+        }
+
+        // ---- Summary --------------------------------------------------------
+        function swSummaryCard(st, r) {
+            const last = r.last;
+            const complete = r.done.length === r.total && r.total > 0;
+            return `<button type="button" class="media-widget sws-card${complete ? ' is-complete' : ''}" onclick="setSwView('${st.id}')" title="Open ${escAttr(st.label)}">
+                <div class="media-widget-head">
+                    <span class="media-widget-label">${escAttr(st.label)}</span>
+                    <span class="media-size-pill">${escAttr(st.host)}</span>
+                </div>
+                <div class="sws-ver"><b>${escAttr(st.latestV)}</b>${st.prevV ? `<span class="sws-from">from ${escAttr(st.prevV)}</span>` : ''}</div>
+                <div class="ssid-track" role="img" aria-label="${r.done.length} of ${r.total} on ${escAttr(st.latestV)}">
+                    <div class="sw-fill-latest" style="width:${r.pct}%"></div>
+                    <div class="sw-fill-behind" style="width:${100 - r.pct}%"></div>
+                </div>
+                <div class="sws-figs">
+                    <span class="sw-on-latest"><b>${r.done.length}</b>/${r.total} updated</span>
+                    <span class="sws-pct">${complete ? '✓ Complete' : r.pct + '%'}</span>
+                </div>
+                <div class="sws-last">${last
+                    ? `Latest <b>${escAttr(last.a.id)}</b> · ${escAttr(fmtDate(last.date) || '')}`
+                    : `<span class="sws-muted">Not started</span>`}</div>
+            </button>`;
+        }
+
+        function renderSwSummary() {
+            const host = document.getElementById('swSummary');
+            if (!host) return;
+            const fleet = swFleet();
+            const tracks = swSummaryTracks();
+            const rolls = tracks.map(st => swRollout(st, fleet));
+            const cards = tracks.map((st, i) => swSummaryCard(st, rolls[i])).join('');
+
+            // Reference standard — what "up to date" means, component by component, so
+            // nobody needs the bulletin open to check a modem console against it.
+            const stdRows = [];
+            stdRows.push(['Middleware', 'Version', SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '', latestSwVersion(), '']);
+            SW_TRACKS.forEach(t => {
+                const cur = swTrackLatest(t), prev = swTrackPrev(t) || { v: '', parts: {} };
+                stdRows.push([t.label, t.verLabel, prev.v, cur.v, cur.ref || '']);
+                t.comps.forEach(([k, l]) => stdRows.push(['', l, prev.parts[k] || '', cur.parts[k] || '', '']));
+            });
+            const stdHtml = `<table class="sws-std">
+                <thead><tr><th>Track</th><th>Item</th><th>Previous</th><th>Current</th></tr></thead>
+                <tbody>${stdRows.map(([tr, it, o, n, ref]) => `<tr class="${tr ? 'sws-std-first' : ''}">
+                    <td class="t">${escAttr(tr)}</td><td>${escAttr(it)}</td>
+                    <td class="o">${escAttr(o || '—')}</td>
+                    <td class="n">${escAttr(n)}${ref ? `<div class="sws-ref">📄 ${escAttr(ref)}</div>` : ''}</td>
+                </tr>`).join('')}</tbody></table>`;
+
+            // Recent updates — every recorded load on the current standard, newest first.
+            const recent = [];
+            fleet.forEach(a => tracks.forEach(st => {
+                const s = st.state(a);
+                if (!s.isLatest || !s.date) return;
+                if (st.id === 'middleware') return;   // middleware is a one-off install, not a rollout event
+                recent.push({ iso: toISODate(s.date) || '', a, st, s });
+            }));
+            recent.sort((x, y) => y.iso.localeCompare(x.iso) || x.a.id.localeCompare(y.a.id));
+            const recentHtml = recent.length
+                ? `<ul class="sws-recent">${recent.slice(0, 8).map(x => `<li>
+                        <span class="d">${escAttr(swShortDate(x.s.date))}</span>
+                        <b class="tl">${escAttr(x.a.id)}</b>
+                        <span class="trk">${escAttr(x.st.label)}</span>
+                        ${swVerPill(x.s.v, true)}
+                        ${x.s.loc ? `<span class="loc">${escAttr(x.s.loc)}</span>` : ''}
+                    </li>`).join('')}</ul>${recent.length > 8 ? `<div class="sws-muted sws-more">+${recent.length - 8} earlier</div>` : ''}`
+                : '<div class="sws-muted sws-empty">No updates recorded yet.</div>';
+
+            // Fleet matrix — one row per aircraft, one column per track.
+            const rowsData = fleet.map(a => {
+                const states = tracks.map(st => st.state(a));
+                const n = states.filter(s => s.isLatest).length;
+                const lastIso = tracks.reduce((m, st, i) => {
+                    if (st.id === 'middleware') return m;
+                    const s = states[i];
+                    const k = s.isLatest && s.date ? (toISODate(s.date) || '') : '';
+                    return k > m ? k : m;
+                }, '');
+                return { a, states, n, lastIso };
+            }).sort((x, y) => y.lastIso.localeCompare(x.lastIso) || x.n - y.n || x.a.id.localeCompare(y.a.id));
+            const nTracks = tracks.length;
+            const counts = {
+                all: rowsData.length,
+                current: rowsData.filter(r => r.n === nTracks).length,
+                behind: rowsData.filter(r => r.n < nTracks).length,
+            };
+            const pill = (id, label) => `<button type="button" class="qf-btn sws-pill ${swMatrixFilter === id ? 'active' : ''}" onclick="setSwMatrixFilter('${id}')">${label} <span class="fb-count">${counts[id]}</span></button>`;
+            const matrixRows = rowsData.map(({ a, states, n, lastIso }) => {
+                const cells = states.map((s, i) => {
+                    const sort = (s.isLatest ? '1' : '0') + (s.date ? (dateSortKey(toISODate(s.date)) || '00000000') : '00000000');
+                    return `<td data-sort="${sort}"><div class="sws-cell">${swVerPill(s.v, s.isLatest)}${
+                        s.isLatest && s.date && tracks[i].id !== 'middleware' ? `<span class="sws-cell-d">${escAttr(swShortDate(s.date))}</span>` : ''}</div></td>`;
+                }).join('');
+                const full = n === nTracks;
+                const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.v)).join(' ');
+                return `<tr data-n="${n}" data-full="${full ? 1 : 0}" data-search="${escAttr(search)}">
+                    <td></td>
+                    <td data-sort="${escAttr(a.id)}"><strong>${escAttr(a.id)}</strong></td>
+                    <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
+                    ${cells}
+                    <td data-sort="${n}"><span class="sws-score ${full ? 'ok' : 'behind'}">${full ? '✓ ' : ''}${n}/${nTracks}</span></td>
+                    <td data-sort="${lastIso ? lastIso.replace(/-/g, '') : '00000000'}">${lastIso ? `<span class="fleet-date">${escAttr(fmtDate(lastIso))}</span>` : '<span class="fleet-notset">—</span>'}</td>
+                </tr>`;
+            }).join('');
+            const headCols = ['Aircraft', 'Type'].concat(tracks.map(st => st.label)).concat(['Current', 'Last update']);
+
+            host.innerHTML = `
+                <div class="media-widget-section">
+                    <span class="filter-group-label">Software Standard · ${fleet.length} aircraft</span>
+                    <div class="media-widget-strip sw-strip sws-strip">${cards}</div>
+                </div>
+                <div class="sws-grid">
+                    <section class="sws-panel">
+                        <div class="sws-panel-h">📋 Reference standard <span class="sws-muted">what “up to date” means</span></div>
+                        ${stdHtml}
+                    </section>
+                    <section class="sws-panel">
+                        <div class="sws-panel-h">🕘 Recent updates</div>
+                        ${recentHtml}
+                    </section>
+                </div>
+                <div class="sws-matrix-bar">
+                    <div class="sws-panel-h">✈️ Fleet software status</div>
+                    <div class="sws-pills">${pill('all', 'All')}${pill('current', 'Up to date')}${pill('behind', 'Needs update')}</div>
+                    <input type="search" class="sws-search" id="swMatrixSearch" placeholder="Search aircraft or version" value="${escAttr(swMatrixQ)}" oninput="setSwMatrixQuery(this.value)">
+                </div>
+                <div class="table-scroll-wrapper table-freeze">
+                    <table class="aircraft-table sw-compact sws-matrix" id="swMatrixTable">
+                        <thead><tr><th>#</th>${headCols.map((c, i) => `<th class="sortable-th" data-col="${i + 1}" data-label="${escAttr(c)}" onclick="sortTable('swMatrixTable', ${i + 1})">${escAttr(c)}</th>`).join('')}</tr></thead>
+                        <tbody id="swMatrixBody">${matrixRows}</tbody>
+                    </table>
+                </div>
+                <p class="bl-hint table-count" id="swMatrixCount" style="padding: 0 4px 16px;"></p>`;
+            const ls = lastSort['swMatrixTable'];
+            if (ls) applyTableSort('swMatrixTable', ls.col, ls.dir);
+            updateSortIndicators('swMatrixTable');
+            applySwMatrixFilter();
+            syncTableFreeze();
+        }
+        function applySwMatrixFilter() {
+            const rows = document.querySelectorAll('#swMatrixBody tr');
+            const q = (swMatrixQ || '').trim().toLowerCase();
+            rows.forEach(r => {
+                let ok = swMatrixFilter === 'all' || (swMatrixFilter === 'current' ? r.dataset.full === '1' : r.dataset.full !== '1');
+                if (ok && q) { const hay = (r.dataset.search || '').toLowerCase(); ok = q.split(/\s+/).every(w => hay.includes(w)); }
+                r.style.display = ok ? '' : 'none';
+            });
+            renumberVisibleRows('swMatrixTable');
+            const shown = Array.from(rows).filter(r => r.style.display !== 'none').length;
+            setTableCount('swMatrixCount', shown, rows.length, 'aircraft');
+        }
+        function setSwMatrixFilter(id) { swMatrixFilter = id; renderSwSummary(); }
+        // Typing filters in place — no re-render, so the search box keeps its focus.
+        function setSwMatrixQuery(v) { swMatrixQ = v || ''; applySwMatrixFilter(); }
+
+        // ---- Home: Software standard card ----------------------------------
+        function renderHomeSoftware() {
+            const el = document.getElementById('homeSoftware');
+            if (!el) return;
+            const fleet = swFleet();
+            if (!fleet.length) { el.hidden = true; return; }
+            const tracks = swSummaryTracks();
+            const items = tracks.map(st => {
+                const r = swRollout(st, fleet);
+                const complete = r.done.length === r.total;
+                return `<button type="button" class="hsw-item${complete ? ' is-complete' : ''}" onclick="openSoftwareView('${st.id}')" title="${escAttr(st.name)} — open on the Software tab">
+                    <span class="hsw-top"><span class="hsw-name">${escAttr(st.label)}</span><span class="hsw-ver">${escAttr(st.latestV)}</span></span>
+                    <span class="hsw-bar"><i style="width:${r.pct}%"></i></span>
+                    <span class="hsw-foot"><b>${r.done.length}/${r.total}</b>${complete ? ' ✓' : ''}${r.last && !complete ? ` · <span class="hsw-last">${escAttr(r.last.a.id)} ${escAttr(swShortDate(r.last.date))}</span>` : ''}</span>
+                </button>`;
+            }).join('');
+            el.innerHTML = `<div class="hsw-head">
+                    <span class="hsw-title">💾 Software standard</span>
+                    <button type="button" class="hsw-all" onclick="openSoftwareView('summary')">Summary ›</button>
+                </div>
+                <div class="hsw-grid">${items}</div>`;
+            el.hidden = false;
         }
 
         // ===== Fleet page =====
@@ -21514,6 +22224,18 @@
             const maint = issueEntries().filter(issueIsOpen).map(i => i.tail).filter(Boolean);
             if (maint.length) out.push({ tone: 'amber', icon: '🔧',
                 html: `<b>${maint.length} open IFC ${maint.length === 1 ? 'issue' : 'issues'}</b> · ${regs([...new Set(maint)])}`, go: 'watch' });
+            // 3b — a software rollout under way (v2.255.0): any track started but not
+            // finished, most recent first.
+            try {
+                const fleetSw = swFleet();
+                swSummaryTracks().map(st => ({ st, r: swRollout(st, fleetSw) }))
+                    .filter(x => x.r.done.length && x.r.done.length < x.r.total && x.r.last)
+                    .sort((x, y) => y.r.last.iso.localeCompare(x.r.last.iso))
+                    .slice(0, 1)
+                    .forEach(({ st, r }) => out.push({ tone: 'blue', icon: '💾',
+                        html: `<b>${escAttr(st.label)} ${escAttr(st.latestV)}</b> rolling out · ${r.done.length} of ${r.total} · latest HZ-${escAttr(r.last.a.id)}`,
+                        go: 'sw:' + st.id }));
+            } catch (e) {}
             // 4 — new since the last visit (signed-in people only).
             const today = homeLocalISO();
             const prev = homeHelloVisit();
@@ -21544,6 +22266,7 @@
 
         function homeHelloGo(where) {
             const scroll = el => el && el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (String(where).startsWith('sw:')) { openSoftwareView(String(where).slice(3)); return; }
             if (where === 'live') {
                 if (!liveActivityOpen) toggleLiveActivity();
                 scroll(document.getElementById('liveActivity'));
@@ -28961,6 +29684,22 @@
                     out.push({ iso, kind: 'software', tail: a.id, type: a.type || '',
                                location: '', hm: time,
                                title: label, sub: time ? `${time} UTC` : '' });
+                });
+            });
+
+            // --- Software tracks (v2.255.0): Hughes / Taurus / KANDU loads ---
+            // Derived from <id>Version + <id>Date on /aircraft, like the OTA pass: a date
+            // corrected on the Software tab corrects the Timeline with it. Only a RECORDED
+            // load appears — the assumed baseline was never an event.
+            aircraftData.forEach(a => {
+                SW_TRACKS.forEach(t => {
+                    const v = a[t.id + 'Version'], iso = toISODate(a[t.id + 'Date'] || '');
+                    if (!v || !iso) return;
+                    const rel = t.releases.find(r => r.v === v);
+                    const sub = rel ? t.comps.map(([k, l]) => rel.parts[k] ? `${l} ${rel.parts[k]}` : '').filter(Boolean).join(' · ') : '';
+                    out.push({ iso, kind: 'software', tail: a.id, type: a.type || '',
+                               location: a[t.id + 'Location'] || '', hm: '',
+                               title: `${t.name} ${v}`, sub });
                 });
             });
 

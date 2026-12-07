@@ -13,6 +13,15 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.255.0 — 2026-12-07 — Software sub-menu: Summary · Middleware · Hughes · Taurus · KANDU
+
+- Software tab is now a sub-menu like Hardware. MIDDLEWARE is the old page, unchanged. HUGHES, TAURUS and KANDU share one generic table driven by `SW_TRACKS` (releases oldest-first; the last is the current standard — add one and every view moves to it).
+- Per aircraft, four flat fields per track on `/aircraft/{tail}`: `<id>Version`, `<id>Date` (DD-Mon-YYYY), `<id>Location`, `<id>Note`; 12 new `.validate` rules + `AC_MOVE_AC`. No record = baseline (releases[0]), shown with a quiet BASELINE tag.
+- Taurus is tracked as a Vendor Service Bulletin standard (VSB-021 → VSB-027) with SE-IIc/SE-IV Boot + OPER columns; KANDU carries its part number (TKS4B-0003-4808 → TKS4A-0003-4809); Hughes 8.6.0.24 → 8.6.0.40.
+- SUMMARY: one card per track (version, rollout bar, latest aircraft), Reference standard table, Recent updates, and a fleet matrix (one row per aircraft, All / Up to date / Needs update + search).
+- Home: "Software standard" mini-cards under the profile strip, a 💾 rollout highlight, and Timeline software rows for every recorded load.
+- Edit: choosing the current standard stamps today's date if none is set. HZ-AQJ recorded on all three new tracks, 07-Dec-2026.
+
 ### v2.254.0 — 2026-11-27 — Home profile strip
 
 - New slim profile card above the Timeline for signed-in people: initials avatar, time-of-day greeting with first name, role pill (ADMIN / EDITOR / VIEWER), today's date and "Last visit N days ago" (per person, localStorage), and a Sign out button (icon-only below 700px).
