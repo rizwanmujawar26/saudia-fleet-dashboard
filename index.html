@@ -9228,8 +9228,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.255.2';
-        const APP_BUILD    = '2026.12.07.03';
+        const APP_VERSION  = '2.255.3';
+        const APP_BUILD    = '2026.12.07.04';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13654,8 +13654,8 @@
         // the version itself is always shown, so a single-number track has none.
         const SW_TRACKS = [
             {
-                id: 'hughes', label: 'Hughes', name: 'Hughes modem', host: 'MODMAN',
-                what: 'Hughes modem software, inside the MODMAN',
+                id: 'hughes', label: 'Hughes', name: 'Hughes modem', host: 'MODEM',
+                what: 'Hughes modem software',
                 verLabel: 'Software',
                 comps: [],
                 releases: [
@@ -13668,7 +13668,7 @@
             // the modem console is 3069 here — with the OPER software it pairs with as a
             // column. No Service Bulletin labels anywhere on the page (user).
             {
-                id: 'taurus4', label: 'Taurus SE-IV', name: 'Taurus SE-IV', host: 'MODMAN',
+                id: 'taurus4', label: 'Taurus SE-IV', name: 'Taurus SE-IV', host: 'MODEM',
                 what: 'Gilat Taurus HB modem card — SkyEdge IV boot (firmware) and OPER software',
                 verLabel: 'SE-IV Boot',
                 comps: [['oper', 'SE-IV OPER']],
@@ -13678,7 +13678,7 @@
                 ],
             },
             {
-                id: 'taurus2c', label: 'Taurus SE-IIc', name: 'Taurus SE-IIc', host: 'MODMAN',
+                id: 'taurus2c', label: 'Taurus SE-IIc', name: 'Taurus SE-IIc', host: 'MODEM',
                 what: 'Gilat Taurus HB modem card — SkyEdge IIc boot (firmware) and OPER software',
                 verLabel: 'SE-IIc Boot',
                 comps: [['oper', 'SE-IIc OPER']],

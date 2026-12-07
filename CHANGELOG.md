@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.255.3 — 2026-12-07 — MODEM pill
+
+- Hughes, Taurus SE-IV and Taurus SE-IIc cards read MODEM, not MODMAN (user).
+
 ### v2.255.2 — 2026-12-07 — Software tables centred
 
 - Track tables and the Summary matrix take the Software table's cell rules by class (centred headers and cells, nowrap values, Comments left) — they had left-aligned headers over centred pills because those rules are written on `#aircraftTable`. AQJ software dates corrected to 06-Dec-2026.
