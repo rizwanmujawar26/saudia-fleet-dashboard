@@ -13,6 +13,12 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.257.0 — 2026-12-07 — Software N/A for out-of-service aircraft
+
+- New `/aircraft/{tail}/swNa` (reason text, own rule + AC_MOVE_AC): one flag for every software track. An N/A aircraft still BEHIND is left out of the rollout count (cards, sub-menu badges, Home, highlight); one already on the current standard keeps counting.
+- Track tables: N/A status pill, rows greyed and sorted last, Status filter gains N/A; in Edit mode a not-yet-updated row has a Pending ⇄ N/A switch. Rollout card lists the N/A tails. Summary: "· 2 N/A" on cards, N/A cells/score, N/A filter pill.
+- ASI and AS65 tagged "AOG — out of service": Taurus/Hughes/Thinkom now count 53.
+
 ### v2.256.1 — 2026-12-07 — UGO previous version 6.3.0
 
 - UGO releases are now 6.3.0 → 6.3.1. New track option `baseline` names the default for an aircraft with no record (UGO: 6.3.1, the fleet's actual load), so adding an older release does not turn unrecorded aircraft pending.

@@ -6824,6 +6824,12 @@
         .sw-track-table td .fleet-date + .age-pill { margin-left: 6px; }
         .swt-std, .swt-last { background: #fff; border-color: #e3e8ed; border-left-color: #0a5c34; }
         .swt-last { border-left-color: #8a97a3; }
+        .status-badge.swt-na { background: #eef1f4; color: #6b7780; border-color: #dde3e8; }
+        .swt-na-row td { color: #9aa7b2; }
+        .swt-na-row .status-badge.sw-old { opacity: .55; }
+        .sws-score.na { color: #6b7780; background: #eef1f4; }
+        .sw-na-line { margin-top: 4px; font-size: 11.5px; color: #8a97a3; }
+        .sw-na-line b { color: #5a6b78; font-weight: 700; }
         .status-badge.swt-pending { background: #fdf3e2; color: #8a5a12; border-color: #f3dcb0; }
         .swt-std-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 2px; }
         .swt-std-table thead th { font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #8a97a3; text-align: left; padding: 0 6px 4px 0; }
@@ -9237,8 +9243,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.256.1';
-        const APP_BUILD    = '2026.12.07.07';
+        const APP_VERSION  = '2.257.0';
+        const APP_BUILD    = '2026.12.07.08';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -11519,7 +11525,7 @@
             // mg101Status left this list on 2026-09-01 with the IPHO/SES columns — this
             // handler no longer edits them; IPHO is normalised by the Modem/Satcom
             // handlers. beamcfgStatus stays for the retained populateHbcTable() editor.)
-            if (['completionLocation', 'beamcfgStatus', 'note'].includes(field)) value = value.trim ? (value.trim() || null) : (value || null);
+            if (['completionLocation', 'beamcfgStatus', 'note', 'swNa'].includes(field)) value = value.trim ? (value.trim() || null) : (value || null);
             // Software tracks (v2.255.0): <id>Version / Date / Location / Note.
             const swt = swTrackField(field);
             if (swt) {
@@ -12273,6 +12279,7 @@
                     { id: 'swstatus', label: 'Status', options: [
                         { v: 'updated', l: 'Updated' },
                         { v: 'pending', l: 'Pending' },
+                        { v: 'na', l: 'N/A' },
                     ] },
                     // A function, not a value: FILTER_BARS is built before SW_TRACK_SITES is declared (TDZ).
                     { id: 'location', label: 'Site', options: () => SW_TRACK_SITES.map(x => ({ v: x, l: x })) },
@@ -13312,7 +13319,7 @@
         }
         const AC_MOVE_FLEET = ['type', 'fit', 'scope', 'system', 'fleetStatus', 'comments', 'delivered'];
         const AC_MOVE_AC = ['completionDate', 'otaPatchUTC', 'otaPatch3UTC', 'otaPatch4UTC', 'otaPatch5UTC', 'completionLocation', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'note', 'swVersion', 'retrofitLocation', 'retrofitStart', 'retrofitEnd', 'wifiVisibility', 'activatedDate', 'activationLocation', 'simRoaming', 'ugoVersion', 'tilesVersion', 'ops', 'opsLog', 'maintenance', 'media',
-            'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurusVersion', 'taurusDate', 'taurusLocation', 'taurusNote', 'ugoDate', 'ugoLocation', 'ugoNote', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
+            'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurusVersion', 'taurusDate', 'taurusLocation', 'taurusNote', 'ugoDate', 'ugoLocation', 'ugoNote', 'swNa', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
         const AC_MOVE_SPEC = ['manufacturer', 'family', 'variant', 'engineMfr', 'engineModel', 'engineQty', 'seatConfig', 'seatBusiness', 'seatEconomy', 'seatTotal', 'deliveryDate', 'msn', 'remark', 'ifcPrevious', 'ifcNote', 'deliveryFlight'];
 
         async function acPatch(path, body, token) {
@@ -13550,7 +13557,7 @@
         // of scope, so Middleware and OTA #2 read 42 of 42 and only OTA #3 is partway.
         function swCard(opts) {
             const { label, doneList, pendingList, doneWord = 'Completed',
-                    doneLabel, pendLabel, allDoneMsg } = opts;
+                    doneLabel, pendLabel, allDoneMsg, naList = [] } = opts;
             const done = doneList.length, pending = pendingList.length;
             const scope = (done + pending) || 1;
             return `<div class="media-widget sw-split">
@@ -13579,7 +13586,7 @@
                             ? statList(pendingList.map(a => a.id).sort())
                             : `<div class="stat-list">${pending} aircraft pending</div>`)
                         : `<div class="stat-list">${escAttr(allDoneMsg)}</div>`
-                }</div>
+                }${naList.length ? `<div class="sw-na-line" title="Not available for the update — not counted">N/A <b>${escAttr(naList.map(a => a.id).sort().join(', '))}</b></div>` : ''}</div>
             </div>`;
         }
 
@@ -13778,22 +13785,32 @@
                 state: a => swTrackState(t, a), track: t,
             })));
         }
+        // N/A for software updates (v2.257.0, user 2026-12-07): /aircraft/{tail}/swNa holds
+        // the reason (e.g. AOG). It is ONE flag for every track — the aircraft is not
+        // available for a load at all. It only removes an aircraft that is still BEHIND:
+        // one already on the current standard keeps counting, so Middleware/UGO stay
+        // complete while the new rollouts drop it from their count until it is cleared.
+        const SW_NA_REASON = 'AOG — out of service';
+        function swNaOf(a) { return (a && a.swNa) || ''; }
+        function swIsNa(a, s) { return !!swNaOf(a) && !s.isLatest; }
         // Rollout of one track over the software fleet: who is on the standard, who is
-        // not, and the most recent aircraft to reach it.
+        // not, and the most recent aircraft to reach it. N/A aircraft sit apart (`na`).
         function swRollout(st, fleet) {
             fleet = fleet || swFleet();
-            const done = [], pending = [];
+            const done = [], pending = [], na = [];
             let last = null;
             fleet.forEach(a => {
                 const s = st.state(a);
+                if (swIsNa(a, s)) { na.push(a); return; }
                 (s.isLatest ? done : pending).push(a);
                 if (s.isLatest && s.date) {
                     const k = toISODate(s.date) || '';
                     if (!last || k > last.iso) last = { iso: k, a, date: s.date, loc: s.loc };
                 }
             });
-            const pct = fleet.length ? Math.round((done.length / fleet.length) * 100) : 0;
-            return { done, pending, last, total: fleet.length, pct };
+            const total = done.length + pending.length;
+            const pct = total ? Math.round((done.length / total) * 100) : 0;
+            return { done, pending, na, last, total, pct };
         }
         // "1/42" as words for a tooltip, and a short date without the year when it is
         // this year — the Summary is about what just happened.
@@ -13937,6 +13954,7 @@
                             label: `${t.label} ${swRelLabel(cur)}`, doneList: r.done, pendingList: r.pending,
                             doneWord: 'Updated', doneLabel: swRelLabel(cur), pendLabel: prev ? swRelLabel(prev) : 'older',
                             allDoneMsg: 'Whole fleet on the current standard',
+                            naList: r.na,
                         })}
                         ${swStandardCard(t)}
                         ${swLatestCard(st, r)}
@@ -13956,16 +13974,18 @@
             // Body — newest update first, then everything not yet updated by registration
             // (a BUILD order, for the reason Middleware's is: a descending column sort
             // would float the "no date" sentinel to the top).
+            // N/A aircraft go last (-1), below everything still pending (0).
             const rows = fleet.map(a => ({ a, s: swTrackState(t, a) })).sort((x, y) => {
-                const kx = x.s.isLatest ? Number(dateSortKey(toISODate(x.s.date)) || 1) : 0;
-                const ky = y.s.isLatest ? Number(dateSortKey(toISODate(y.s.date)) || 1) : 0;
+                const kx = x.s.isLatest ? Number(dateSortKey(toISODate(x.s.date)) || 1) : (swIsNa(x.a, x.s) ? -1 : 0);
+                const ky = y.s.isLatest ? Number(dateSortKey(toISODate(y.s.date)) || 1) : (swIsNa(y.a, y.s) ? -1 : 0);
                 if (kx !== ky) return ky - kx;
                 return x.a.id.localeCompare(y.a.id);
             });
             const tbody = document.getElementById('swTrackBody');
             if (!tbody) return;
             tbody.innerHTML = rows.map(({ a, s }, idx) => {
-                const status = s.isLatest ? 'updated' : 'pending';
+                const na = swIsNa(a, s);
+                const status = s.isLatest ? 'updated' : (na ? 'na' : 'pending');
                 const id = escAttr(a.id);
                 const f = k => `${t.id}${k}`;
                 const dateSort = s.date ? (dateSortKey(toISODate(s.date)) || '99999999') : '99999999';
@@ -13994,17 +14014,28 @@
                     siteCell = `<span class="view-text">${escAttr(s.loc || '—')}</span>`;
                     noteCell = `<span class="comment-text">${s.note ? escAttr(s.note) : '—'}</span>`;
                 }
+                // Status: Updated / Pending / N/A. In Edit mode an aircraft not yet updated
+                // gets an Eligible ⇄ N/A switch — ONE flag (swNa) shared by every track.
+                const naReason = swNaOf(a);
+                let statusCell;
+                if (s.isLatest) statusCell = '<span class="status-badge status-completed">Updated</span>';
+                else if (editMode) statusCell = `<select class="edit-select" data-id="${id}" data-field="swNa" onchange="handleAircraftEdit(this)" title="N/A applies to every software track">
+                        <option value="" ${!naReason ? 'selected' : ''}>Pending</option>
+                        <option value="${escAttr(naReason || SW_NA_REASON)}" ${naReason ? 'selected' : ''}>N/A</option></select>`;
+                else statusCell = na
+                    ? `<span class="status-badge swt-na" title="${escAttr(naReason)} — not counted until cleared">N/A</span>`
+                    : '<span class="status-badge swt-pending">Pending</span>';
                 const compCells = swTableComps(t).map(([k]) => {
                     const val = s.rel ? (s.rel.parts[k] || '') : '';
                     return `<td data-sort="${escAttr(val)}"><span class="swt-comp ${s.isLatest ? 'is-new' : 'is-old'}">${escAttr(val || '—')}</span></td>`;
                 }).join('');
                 const search = [a.id, s.v, s.label, s.raw, TYPE_SHORT_LABEL[a.type] || a.type, s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
-                return `<tr class="${s.isLatest ? 'completed' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
+                return `<tr class="${s.isLatest ? 'completed' : ''}${na ? ' swt-na-row' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
                     <td data-sort="${id}"><strong>${id}</strong></td>
                     <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
-                    <td data-sort="${status}"><span class="status-badge ${s.isLatest ? 'status-completed' : 'swt-pending'}">${s.isLatest ? 'Updated' : 'Pending'}</span></td>
+                    <td data-sort="${status}">${statusCell}</td>
                     <td data-sort="${escAttr(s.v)}">${verCell}</td>
                     ${compCells}
                     <td data-sort="${escAttr(s.loc)}">${siteCell}</td>
@@ -14062,7 +14093,7 @@
                     <div class="sw-fill-behind" style="width:${100 - r.pct}%"></div>
                 </div>
                 <div class="sws-figs">
-                    <span class="sw-on-latest"><b>${r.done.length}</b>/${r.total} updated</span>
+                    <span class="sw-on-latest"><b>${r.done.length}</b>/${r.total} updated${r.na.length ? ` <span class="sws-muted" title="N/A — ${escAttr(r.na.map(a => a.id).sort().join(', '))}">· ${r.na.length} N/A</span>` : ''}</span>
                     <span class="sws-pct">${complete ? '✓ Complete' : r.pct + '%'}</span>
                 </div>
                 <div class="sws-last">${last
@@ -14120,35 +14151,40 @@
             const rowsData = fleet.map(a => {
                 const states = tracks.map(st => st.state(a));
                 const n = states.filter(s => s.isLatest).length;
+                const naRow = !!swNaOf(a) && n < tracks.length;
                 const lastIso = tracks.reduce((m, st, i) => {
                     if (st.id === 'middleware') return m;
                     const s = states[i];
                     const k = s.isLatest && s.date ? (toISODate(s.date) || '') : '';
                     return k > m ? k : m;
                 }, '');
-                return { a, states, n, lastIso };
-            }).sort((x, y) => y.lastIso.localeCompare(x.lastIso) || x.n - y.n || x.a.id.localeCompare(y.a.id));
+                return { a, states, n, lastIso, naRow };
+            }).sort((x, y) => y.lastIso.localeCompare(x.lastIso) || (x.naRow - y.naRow) || x.n - y.n || x.a.id.localeCompare(y.a.id));
             const nTracks = tracks.length;
             const counts = {
                 all: rowsData.length,
                 current: rowsData.filter(r => r.n === nTracks).length,
-                behind: rowsData.filter(r => r.n < nTracks).length,
+                behind: rowsData.filter(r => r.n < nTracks && !r.naRow).length,
+                na: rowsData.filter(r => r.naRow).length,
             };
             const pill = (id, label) => `<button type="button" class="qf-btn sws-pill ${swMatrixFilter === id ? 'active' : ''}" onclick="setSwMatrixFilter('${id}')">${label} <span class="fb-count">${counts[id]}</span></button>`;
-            const matrixRows = rowsData.map(({ a, states, n, lastIso }) => {
+            const matrixRows = rowsData.map(({ a, states, n, lastIso, naRow }) => {
                 const cells = states.map((s, i) => {
+                    if (naRow && !s.isLatest) return `<td data-sort="0"><div class="sws-cell"><span class="status-badge swt-na" title="${escAttr(swNaOf(a))}">N/A</span></div></td>`;
                     const sort = (s.isLatest ? '1' : '0') + (s.date ? (dateSortKey(toISODate(s.date)) || '00000000') : '00000000');
                     return `<td data-sort="${sort}"><div class="sws-cell">${swVerPill(s.label, s.isLatest)}${
                         s.isLatest && s.date && tracks[i].id !== 'middleware' ? `<span class="sws-cell-d">${escAttr(swShortDate(s.date))}</span>` : ''}</div></td>`;
                 }).join('');
                 const full = n === nTracks;
                 const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.label)).join(' ');
-                return `<tr data-n="${n}" data-full="${full ? 1 : 0}" data-search="${escAttr(search)}">
+                return `<tr class="${naRow ? 'swt-na-row' : ''}" data-n="${n}" data-full="${full ? 1 : 0}" data-na="${naRow ? 1 : 0}" data-search="${escAttr(search)}">
                     <td></td>
                     <td data-sort="${escAttr(a.id)}"><strong>${escAttr(a.id)}</strong></td>
                     <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
                     ${cells}
-                    <td data-sort="${n}"><span class="sws-score ${full ? 'ok' : 'behind'}">${full ? '✓ ' : ''}${n}/${nTracks}</span></td>
+                    <td data-sort="${naRow ? -1 : n}">${naRow
+                        ? `<span class="sws-score na" title="${escAttr(swNaOf(a))}">N/A</span>`
+                        : `<span class="sws-score ${full ? 'ok' : 'behind'}">${full ? '✓ ' : ''}${n}/${nTracks}</span>`}</td>
                     <td data-sort="${lastIso ? lastIso.replace(/-/g, '') : '00000000'}">${lastIso ? `<span class="fleet-date">${escAttr(fmtDate(lastIso))}</span>` : '<span class="fleet-notset">—</span>'}</td>
                 </tr>`;
             }).join('');
@@ -14171,7 +14207,7 @@
                 </div>
                 <div class="sws-matrix-bar">
                     <div class="sws-panel-h">✈️ Fleet software status</div>
-                    <div class="sws-pills">${pill('all', 'All')}${pill('current', 'Up to date')}${pill('behind', 'Needs update')}</div>
+                    <div class="sws-pills">${pill('all', 'All')}${pill('current', 'Up to date')}${pill('behind', 'Needs update')}${counts.na ? pill('na', 'N/A') : ''}</div>
                     <input type="search" class="sws-search" id="swMatrixSearch" placeholder="Search aircraft or version" value="${escAttr(swMatrixQ)}" oninput="setSwMatrixQuery(this.value)">
                 </div>
                 <div class="table-scroll-wrapper table-freeze">
@@ -14191,7 +14227,10 @@
             const rows = document.querySelectorAll('#swMatrixBody tr');
             const q = (swMatrixQ || '').trim().toLowerCase();
             rows.forEach(r => {
-                let ok = swMatrixFilter === 'all' || (swMatrixFilter === 'current' ? r.dataset.full === '1' : r.dataset.full !== '1');
+                let ok = swMatrixFilter === 'all'
+                    || (swMatrixFilter === 'current' && r.dataset.full === '1')
+                    || (swMatrixFilter === 'behind' && r.dataset.full !== '1' && r.dataset.na !== '1')
+                    || (swMatrixFilter === 'na' && r.dataset.na === '1');
                 if (ok && q) { const hay = (r.dataset.search || '').toLowerCase(); ok = q.split(/\s+/).every(w => hay.includes(w)); }
                 r.style.display = ok ? '' : 'none';
             });
