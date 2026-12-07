@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.256.1 — 2026-12-07 — UGO previous version 6.3.0
+
+- UGO releases are now 6.3.0 → 6.3.1. New track option `baseline` names the default for an aircraft with no record (UGO: 6.3.1, the fleet's actual load), so adding an older release does not turn unrecorded aircraft pending.
+
 ### v2.256.0 — 2026-12-07 — UGO track, Taurus merged, sub-menu reordered
 
 - Order: Summary · Middleware (MODMAN) · UGO (IFE SERVER) · Taurus (MODEM #1) · Hughes (MODEM #2) · Thinkom (KANDU). KANDU's label is now Thinkom (fields stay `kandu*`).
