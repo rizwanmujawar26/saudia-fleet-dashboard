@@ -13,6 +13,11 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.257.1 — 2026-12-07 — AOG pill on the Software lists
+
+- `swAogPill(id)`: a small red AOG pill beside the registration on the Middleware table, every track table and the Summary matrix, read live from `ops.state === 'aog'` (only AOG — C-checks are not flagged). Today: AS65, ASI.
+- Middleware table Comments min-width 156 → 118: it measured 1209px in 1178px at 1280 (+7px with the pill); now fits exactly.
+
 ### v2.257.0 — 2026-12-07 — Software N/A for out-of-service aircraft
 
 - New `/aircraft/{tail}/swNa` (reason text, own rule + AC_MOVE_AC): one flag for every software track. An N/A aircraft still BEHIND is left out of the rollout count (cards, sub-menu badges, Home, highlight); one already on the current standard keeps counting.

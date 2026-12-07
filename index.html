@@ -782,7 +782,8 @@
             width: 32%;
             /* 168, not 180 (v2.227.0): the OTA PATCH#4 column made the table 1164px in a
                1163px wrapper at 1280 — a 1px sideways scroll. Measured. */
-            min-width: 156px; /* 168→156 (v2.238.0): OTA PATCH#5 column; table was 1187px in 1178px */
+            min-width: 118px; /* 168→156 (v2.238.0): OTA PATCH#5 column; 156→118 (v2.257.1): the table measured
+                                 1209px in 1178px at 1280 and the AOG pill added 7px — 118 fits exactly, comments wrap. */
             white-space: normal;
             text-align: left;
         }
@@ -6824,6 +6825,7 @@
         .sw-track-table td .fleet-date + .age-pill { margin-left: 6px; }
         .swt-std, .swt-last { background: #fff; border-color: #e3e8ed; border-left-color: #0a5c34; }
         .swt-last { border-left-color: #8a97a3; }
+        .status-badge.sw-aog-tag { margin-left: 6px; padding: 1px 6px; font-size: 9.5px; letter-spacing: .4px; vertical-align: middle; }
         .status-badge.swt-na { background: #eef1f4; color: #6b7780; border-color: #dde3e8; }
         .swt-na-row td { color: #9aa7b2; }
         .swt-na-row .status-badge.sw-old { opacity: .55; }
@@ -9243,8 +9245,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.257.0';
-        const APP_BUILD    = '2026.12.07.08';
+        const APP_VERSION  = '2.257.1';
+        const APP_BUILD    = '2026.12.07.09';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -12958,7 +12960,7 @@
                     <td data-sort="${ota3Sort}">${ota3Cell}</td>
                     <td data-sort="${ota4Sort}">${ota4Cell}</td>
                     <td data-sort="${ota5Sort}">${ota5Cell}</td>
-                    <td data-sort="${aircraft.id}"><strong>${aircraft.id}</strong></td>
+                    <td data-sort="${aircraft.id}"><strong>${aircraft.id}</strong>${swAogPill(aircraft.id)}</td>
                     <td>${TYPE_SHORT_LABEL[aircraft.type] || aircraft.type}</td>
                     <td data-sort="${statusSort}">${statusCell}</td>
                     <td data-sort="${ver}">${middlewareCell}</td>
@@ -13825,6 +13827,15 @@
             const modeKeys = (t.modes || []).map(m => m[0]);
             return t.comps.filter(([k]) => !modeKeys.includes(k));
         }
+        // A small red AOG pill beside the registration on the Software lists (user,
+        // 2026-12-07) — read live from ops.state, the Fleet page's own field, so it comes
+        // and goes with the aircraft's AOG status. Only AOG: checks/mods are not flagged.
+        function swAogPill(id) {
+            const o = opsOf(id);
+            if (o.state !== 'aog') return '';
+            const tip = ['Aircraft on Ground', o.since && `since ${o.since}`, o.location && `at ${o.location}`].filter(Boolean).join(' ');
+            return `<span class="status-badge ops-aog sw-aog-tag" title="${escAttr(tip)}">AOG</span>`;
+        }
         function swDevTag() { return '<span class="swt-assumed swt-dev" title="Loaded from the DEV media build">dev</span>'; }
         // The big version on a Summary card. A two-mode track (Taurus) shows its modes
         // as one stacked pair — SE-IV 4063 / SE-IIc 3069, each with its old number —
@@ -14033,7 +14044,7 @@
                 return `<tr class="${s.isLatest ? 'completed' : ''}${na ? ' swt-na-row' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
-                    <td data-sort="${id}"><strong>${id}</strong></td>
+                    <td data-sort="${id}"><strong>${id}</strong>${swAogPill(a.id)}</td>
                     <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
                     <td data-sort="${status}">${statusCell}</td>
                     <td data-sort="${escAttr(s.v)}">${verCell}</td>
@@ -14179,7 +14190,7 @@
                 const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.label)).join(' ');
                 return `<tr class="${naRow ? 'swt-na-row' : ''}" data-n="${n}" data-full="${full ? 1 : 0}" data-na="${naRow ? 1 : 0}" data-search="${escAttr(search)}">
                     <td></td>
-                    <td data-sort="${escAttr(a.id)}"><strong>${escAttr(a.id)}</strong></td>
+                    <td data-sort="${escAttr(a.id)}"><strong>${escAttr(a.id)}</strong>${swAogPill(a.id)}</td>
                     <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
                     ${cells}
                     <td data-sort="${naRow ? -1 : n}">${naRow
