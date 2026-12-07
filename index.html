@@ -6852,9 +6852,18 @@
         .sws-card.is-complete { background: #f4f8f5; border-color: #cfe3d6; border-left-color: #28a745; }
         .sws-card:hover { box-shadow: 0 4px 14px rgba(15, 32, 45, .10); transform: translateY(-1px); }
         .sws-card:focus-visible { outline: 2px solid #0a5c34; outline-offset: 2px; }
-        .sws-ver { display: flex; align-items: baseline; gap: 8px; margin: 4px 0 8px; font-variant-numeric: tabular-nums; }
+        /* One fixed height for the single version and the Taurus pair, so every card's
+           bar sits on the same line. align-content centres the row; baseline keeps the
+           big number and its "from" on one baseline. */
+        .sws-ver { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 8px; height: 40px; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
         .sws-ver b { font-size: 22px; font-weight: 800; color: #0f202d; letter-spacing: -0.4px; }
         .sws-from { font-size: 11.5px; color: #8a97a3; }
+        /* Taurus: two operating modes, one load → one card with a stacked pair. */
+        .sws-modes { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 40px; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
+        .sws-mode { display: flex; align-items: baseline; gap: 8px; }
+        .sws-mode-l { flex: 0 0 44px; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #8a97a3; }
+        .sws-mode b { font-size: 15px; font-weight: 800; color: #0f202d; letter-spacing: -0.3px; line-height: 1.25; }
+        .swt-dev { color: #6f42c1; }
         .sws-figs { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
         .sws-pct { font-weight: 800; color: #4a555f; }
         .sws-card.is-complete .sws-pct { color: #1e7e34; }
@@ -9228,8 +9237,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.255.4';
-        const APP_BUILD    = '2026.12.07.05';
+        const APP_VERSION  = '2.256.0';
+        const APP_BUILD    = '2026.12.07.06';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13303,7 +13312,7 @@
         }
         const AC_MOVE_FLEET = ['type', 'fit', 'scope', 'system', 'fleetStatus', 'comments', 'delivered'];
         const AC_MOVE_AC = ['completionDate', 'otaPatchUTC', 'otaPatch3UTC', 'otaPatch4UTC', 'otaPatch5UTC', 'completionLocation', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'note', 'swVersion', 'retrofitLocation', 'retrofitStart', 'retrofitEnd', 'wifiVisibility', 'activatedDate', 'activationLocation', 'simRoaming', 'ugoVersion', 'tilesVersion', 'ops', 'opsLog', 'maintenance', 'media',
-            'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurus4Version', 'taurus4Date', 'taurus4Location', 'taurus4Note', 'taurus2cVersion', 'taurus2cDate', 'taurus2cLocation', 'taurus2cNote', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
+            'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurusVersion', 'taurusDate', 'taurusLocation', 'taurusNote', 'ugoDate', 'ugoLocation', 'ugoNote', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
         const AC_MOVE_SPEC = ['manufacturer', 'family', 'variant', 'engineMfr', 'engineModel', 'engineQty', 'seatConfig', 'seatBusiness', 'seatEconomy', 'seatTotal', 'deliveryDate', 'msn', 'remark', 'ifcPrevious', 'ifcNote', 'deliveryFlight'];
 
         async function acPatch(path, body, token) {
@@ -13652,9 +13661,49 @@
         //
         // `comps` are the parts of a release that are worth a column of their own —
         // the version itself is always shown, so a single-number track has none.
+        // Order = the sub-menu and Summary order (user, 2026-12-07): Middleware (MODMAN) is
+        // prepended by swSummaryTracks(); then UGO (IFE Server), Taurus (Modem #1),
+        // Hughes (Modem #2), Thinkom (KANDU).
         const SW_TRACKS = [
+            // UGO — the IFE server application. It REUSES the Media tab's existing
+            // ugoVersion field (id 'ugo' → ugoVersion), so the two pages share one truth.
+            // `norm` folds the DEV media build ('dev-6.3.1') onto its release; the pill
+            // keeps a small DEV tag so it is never mistaken for the production load.
             {
-                id: 'hughes', label: 'Hughes', name: 'Hughes modem', host: 'MODEM',
+                id: 'ugo', label: 'UGO', name: 'UGO', host: 'IFE SERVER',
+                what: 'UGO — the IFE server application software',
+                verLabel: 'Version',
+                norm: v => String(v || '').replace(/^dev-/i, ''),
+                comps: [],
+                releases: [
+                    { v: '6.3.1', parts: {} },
+                ],
+            },
+            // Taurus — ONE track (user, 2026-12-07). SE-IV and SE-IIc are the modem's two
+            // operating modes; one load updates both, so a release carries both boot
+            // (firmware) numbers — 4-digit, as the console's 4.0.6.3 → 4063 — with their
+            // OPER software. Stored as '<SE-IV>-<SE-IIc>' ('4063-3069'); `modes` tells the
+            // cards to show the two numbers as one stacked pair, never as two boxes.
+            {
+                id: 'taurus', label: 'Taurus', name: 'Taurus', host: 'MODEM #1',
+                what: 'Gilat Taurus HB modem — SE-IV and SE-IIc operating modes, loaded together',
+                verLabel: 'Boot SE-IV · SE-IIc',
+                modes: [['se4Boot', 'SE-IV'], ['se2cBoot', 'SE-IIc']],
+                comps: [
+                    ['se4Boot', 'SE-IV Boot'],
+                    ['se4Oper', 'SE-IV OPER'],
+                    ['se2cBoot', 'SE-IIc Boot'],
+                    ['se2cOper', 'SE-IIc OPER'],
+                ],
+                releases: [
+                    { v: '4054-3068', label: '4054 · 3068',
+                      parts: { se4Boot: '4054', se4Oper: '400.1.0.43', se2cBoot: '3068', se2cOper: '56.14.15.17' } },
+                    { v: '4063-3069', label: '4063 · 3069',
+                      parts: { se4Boot: '4063', se4Oper: '400.2.0.79', se2cBoot: '3069', se2cOper: '56.15.15.20' } },
+                ],
+            },
+            {
+                id: 'hughes', label: 'Hughes', name: 'Hughes', host: 'MODEM #2',
                 what: 'Hughes modem software',
                 verLabel: 'Software',
                 comps: [],
@@ -13663,33 +13712,10 @@
                     { v: '8.6.0.40', parts: {} },
                 ],
             },
-            // Taurus is TWO tracks (user, 2026-12-07): SkyEdge IV and SkyEdge IIc are loaded
-            // and tracked apart, each by its 4-digit boot (firmware) number — 3.0.6.9 on
-            // the modem console is 3069 here — with the OPER software it pairs with as a
-            // column. No Service Bulletin labels anywhere on the page (user).
+            // Thinkom KANDU — stored under id 'kandu' (kanduVersion …); only the label changed.
             {
-                id: 'taurus4', label: 'Taurus SE-IV', name: 'Taurus SE-IV', host: 'MODEM',
-                what: 'Gilat Taurus HB modem card — SkyEdge IV boot (firmware) and OPER software',
-                verLabel: 'SE-IV Boot',
-                comps: [['oper', 'SE-IV OPER']],
-                releases: [
-                    { v: '4054', parts: { oper: '400.1.0.43' } },
-                    { v: '4063', parts: { oper: '400.2.0.79' } },
-                ],
-            },
-            {
-                id: 'taurus2c', label: 'Taurus SE-IIc', name: 'Taurus SE-IIc', host: 'MODEM',
-                what: 'Gilat Taurus HB modem card — SkyEdge IIc boot (firmware) and OPER software',
-                verLabel: 'SE-IIc Boot',
-                comps: [['oper', 'SE-IIc OPER']],
-                releases: [
-                    { v: '3068', parts: { oper: '56.14.15.17' } },
-                    { v: '3069', parts: { oper: '56.15.15.20' } },
-                ],
-            },
-            {
-                id: 'kandu', label: 'KANDU', name: 'KANDU', host: 'KANDU',
-                what: 'KANDU software — the unit part number changes with the load',
+                id: 'kandu', label: 'Thinkom', name: 'Thinkom KANDU', host: 'KANDU',
+                what: 'Thinkom KANDU software — the unit part number changes with the load',
                 verLabel: 'Software',
                 comps: [['pn', 'Part number']],
                 releases: [
@@ -13708,6 +13734,8 @@
         function swTrackById(id) { return SW_TRACKS.find(t => t.id === id) || null; }
         function swTrackLatest(t) { return t.releases[t.releases.length - 1]; }
         function swTrackPrev(t) { return t.releases.length > 1 ? t.releases[t.releases.length - 2] : null; }
+        // What a release reads as on screen ('4063 · 3069'); the stored value otherwise.
+        function swRelLabel(rel) { return rel ? (rel.label || rel.v) : ''; }
         // Which of a track's fields a stored field name is, or null.
         function swTrackField(field) {
             const m = /^([a-z0-9]+)(Version|Date|Location|Note)$/.exec(field || '');
@@ -13716,11 +13744,13 @@
             return t ? { t, kind: m[2] } : null;
         }
         function swTrackState(t, a) {
-            const recorded = (a && a[t.id + 'Version']) || '';
-            const v = recorded || t.releases[0].v;
+            const raw = (a && a[t.id + 'Version']) || '';
+            const v = (t.norm ? t.norm(raw) : raw) || t.releases[0].v;
             const rel = t.releases.find(r => r.v === v) || null;
             return {
-                v, rel, recorded: !!recorded,
+                v, rel, raw, recorded: !!raw,
+                label: rel ? swRelLabel(rel) : v,
+                dev: !!raw && /^dev-/i.test(raw),
                 isLatest: v === swTrackLatest(t).v,
                 date: (a && a[t.id + 'Date']) || '',
                 loc: (a && a[t.id + 'Location']) || '',
@@ -13734,12 +13764,12 @@
             const mw = {
                 id: 'middleware', label: 'Middleware', name: 'Middleware', host: 'MODMAN',
                 latestV: latestSwVersion(), prevV: SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '',
-                state: a => ({ v: swVersionOf(a), isLatest: swVersionOf(a) === latestSwVersion(),
+                state: a => ({ v: swVersionOf(a), label: swVersionOf(a), isLatest: swVersionOf(a) === latestSwVersion(),
                                date: a.completionDate || '', loc: a.completionLocation || '' }),
             };
             return [mw].concat(SW_TRACKS.map(t => ({
                 id: t.id, label: t.label, name: t.name, host: t.host,
-                latestV: swTrackLatest(t).v, prevV: (swTrackPrev(t) || {}).v || '',
+                latestV: swRelLabel(swTrackLatest(t)), prevV: swRelLabel(swTrackPrev(t)),
                 state: a => swTrackState(t, a), track: t,
             })));
         }
@@ -13766,6 +13796,26 @@
             const s = fmtDate(d) || '';
             const y = String(new Date().getFullYear());
             return s.endsWith('-' + y) ? s.slice(0, 6) : s;
+        }
+        // Table columns for a track: on a two-mode track the version pill already reads
+        // '4063 · 3069', so the per-mode Boot columns would only repeat it — OPER stays.
+        function swTableComps(t) {
+            const modeKeys = (t.modes || []).map(m => m[0]);
+            return t.comps.filter(([k]) => !modeKeys.includes(k));
+        }
+        function swDevTag() { return '<span class="swt-assumed swt-dev" title="Loaded from the DEV media build">dev</span>'; }
+        // The big version on a Summary card. A two-mode track (Taurus) shows its modes
+        // as one stacked pair — SE-IV 4063 / SE-IIc 3069, each with its old number —
+        // so a single load reads as a single card, not two.
+        function swCardVersion(st) {
+            const t = st.track;
+            if (t && t.modes) {
+                const cur = swTrackLatest(t), prev = swTrackPrev(t);
+                return `<div class="sws-modes">${t.modes.map(([k, l]) => `<div class="sws-mode">
+                        <span class="sws-mode-l">${escAttr(l)}</span><b>${escAttr(cur.parts[k] || '')}</b>${prev && prev.parts[k] ? `<span class="sws-from">from ${escAttr(prev.parts[k])}</span>` : ''}
+                    </div>`).join('')}</div>`;
+            }
+            return `<div class="sws-ver"><b>${escAttr(st.latestV)}</b>${st.prevV ? `<span class="sws-from">from ${escAttr(st.prevV)}</span>` : ''}</div>`;
         }
         function swVerPill(v, isLatest, extra) {
             return `<span class="status-badge sw-${isLatest ? 'latest' : 'old'}${extra ? ' ' + extra : ''}">${escAttr(v || '—')}</span>`;
@@ -13830,7 +13880,9 @@
         // ---- one track: head, widgets, table --------------------------------
         function swStandardCard(t) {
             const cur = swTrackLatest(t), prev = swTrackPrev(t);
-            const rows = [[t.verLabel, prev ? prev.v : '', cur.v]]
+            // A two-mode track (Taurus) lists each mode's boot + OPER instead of the
+            // combined '4063 · 3069' line, which would only repeat them.
+            const rows = (t.modes ? [] : [[t.verLabel, prev ? swRelLabel(prev) : '', swRelLabel(cur)]])
                 .concat(t.comps.map(([k, l]) => [l, prev ? (prev.parts[k] || '') : '', cur.parts[k] || '']));
             return `<div class="media-widget swt-std">
                 <div class="media-widget-head">
@@ -13877,8 +13929,8 @@
                     <span class="filter-group-label">Rollout</span>
                     <div class="media-widget-strip sw-strip swt-strip">
                         ${swCard({
-                            label: `${t.label} ${cur.v}`, doneList: r.done, pendingList: r.pending,
-                            doneWord: 'Updated', doneLabel: cur.v, pendLabel: prev ? prev.v : 'older',
+                            label: `${t.label} ${swRelLabel(cur)}`, doneList: r.done, pendingList: r.pending,
+                            doneWord: 'Updated', doneLabel: swRelLabel(cur), pendLabel: prev ? swRelLabel(prev) : 'older',
                             allDoneMsg: 'Whole fleet on the current standard',
                         })}
                         ${swStandardCard(t)}
@@ -13889,7 +13941,7 @@
             // Header — the same reading order as Middleware: the date it happened first.
             const thead = document.getElementById('swTrackThead');
             const cols = ['Update Date', 'Aircraft', 'Type', 'Status', t.verLabel]
-                .concat(t.comps.map(c => c[1])).concat(['Site', 'Comments']);
+                .concat(swTableComps(t).map(c => c[1])).concat(['Site', 'Comments']);
             if (thead) thead.innerHTML = '<tr><th>#</th>' + cols.map((c, i) => {
                 const n = i + 1;
                 const cls = ['sortable-th', n === 1 ? 'sw-order-col' : '', c === 'Comments' ? 'col-comment' : ''].filter(Boolean).join(' ');
@@ -13920,7 +13972,7 @@
                         <button type="button" class="date-quick-btn" onclick="setQuickDate(this, -1)">Yest.</button>
                     </div>`;
                     verCell = `<select class="edit-select" data-id="${id}" data-field="${f('Version')}" onchange="handleAircraftEdit(this)">${
-                        t.releases.slice().reverse().map((rel, i) => `<option value="${escAttr(rel.v)}" ${rel.v === s.v ? 'selected' : ''}>${escAttr(rel.v)}${i === 0 ? ' (current)' : ''}</option>`).join('')}</select>`;
+                        t.releases.slice().reverse().map((rel, i) => `<option value="${escAttr(rel.v)}" ${rel.v === s.v ? 'selected' : ''}>${escAttr(swRelLabel(rel))}${i === 0 ? ' (current)' : ''}</option>`).join('')}</select>`;
                     siteCell = `<select class="edit-select" data-id="${id}" data-field="${f('Location')}" onchange="handleAircraftEdit(this)">
                         <option value="" ${!s.loc ? 'selected' : ''}>—</option>${
                         SW_TRACK_SITES.map(x => `<option value="${x}" ${s.loc === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
@@ -13933,15 +13985,15 @@
                         : (s.isLatest ? '<span class="fleet-notset">Date not set</span>' : '<span class="fleet-notset">—</span>');
                     // An unrecorded aircraft is ASSUMED to be on the baseline — say so,
                     // quietly, so nobody reads it as a verified load.
-                    verCell = swVerPill(s.v, s.isLatest) + (!s.recorded ? '<span class="swt-assumed" title="Not recorded — every aircraft was on this release when tracking began">baseline</span>' : '');
+                    verCell = swVerPill(s.label, s.isLatest) + (s.dev ? swDevTag() : '') + (!s.recorded ? '<span class="swt-assumed" title="Not recorded — every aircraft was on this release when tracking began">baseline</span>' : '');
                     siteCell = `<span class="view-text">${escAttr(s.loc || '—')}</span>`;
                     noteCell = `<span class="comment-text">${s.note ? escAttr(s.note) : '—'}</span>`;
                 }
-                const compCells = t.comps.map(([k]) => {
+                const compCells = swTableComps(t).map(([k]) => {
                     const val = s.rel ? (s.rel.parts[k] || '') : '';
                     return `<td data-sort="${escAttr(val)}"><span class="swt-comp ${s.isLatest ? 'is-new' : 'is-old'}">${escAttr(val || '—')}</span></td>`;
                 }).join('');
-                const search = [a.id, s.v, TYPE_SHORT_LABEL[a.type] || a.type, s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
+                const search = [a.id, s.v, s.label, s.raw, TYPE_SHORT_LABEL[a.type] || a.type, s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
                 return `<tr class="${s.isLatest ? 'completed' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
@@ -13999,7 +14051,7 @@
                     <span class="media-widget-label">${escAttr(st.label)}</span>
                     <span class="media-size-pill">${escAttr(st.host)}</span>
                 </div>
-                <div class="sws-ver"><b>${escAttr(st.latestV)}</b>${st.prevV ? `<span class="sws-from">from ${escAttr(st.prevV)}</span>` : ''}</div>
+                ${swCardVersion(st)}
                 <div class="ssid-track" role="img" aria-label="${r.done.length} of ${r.total} on ${escAttr(st.latestV)}">
                     <div class="sw-fill-latest" style="width:${r.pct}%"></div>
                     <div class="sw-fill-behind" style="width:${100 - r.pct}%"></div>
@@ -14010,7 +14062,7 @@
                 </div>
                 <div class="sws-last">${last
                     ? `Latest <b>${escAttr(last.a.id)}</b> · ${escAttr(fmtDate(last.date) || '')}`
-                    : `<span class="sws-muted">Not started</span>`}</div>
+                    : `<span class="sws-muted">${complete ? 'On every aircraft' : 'Not started'}</span>`}</div>
             </button>`;
         }
 
@@ -14028,8 +14080,9 @@
             stdRows.push(['Middleware', 'Version', SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '', latestSwVersion(), '']);
             SW_TRACKS.forEach(t => {
                 const cur = swTrackLatest(t), prev = swTrackPrev(t) || { v: '', parts: {} };
-                stdRows.push([t.label, t.verLabel, prev.v, cur.v, cur.ref || '']);
-                t.comps.forEach(([k, l]) => stdRows.push(['', l, prev.parts[k] || '', cur.parts[k] || '', '']));
+                // Two-mode tracks (Taurus) go straight to their per-mode rows.
+                if (!t.modes) stdRows.push([t.label, t.verLabel, swRelLabel(prev), swRelLabel(cur), cur.ref || '']);
+                t.comps.forEach(([k, l], i) => stdRows.push([t.modes && i === 0 ? t.label : '', l, prev.parts[k] || '', cur.parts[k] || '', '']));
             });
             const stdHtml = `<table class="sws-std">
                 <thead><tr><th>Track</th><th>Item</th><th>Previous</th><th>Current</th></tr></thead>
@@ -14053,7 +14106,7 @@
                         <span class="d">${escAttr(swShortDate(x.s.date))}</span>
                         <b class="tl">${escAttr(x.a.id)}</b>
                         <span class="trk">${escAttr(x.st.label)}</span>
-                        ${swVerPill(x.s.v, true)}
+                        ${swVerPill(x.s.label, true)}
                         ${x.s.loc ? `<span class="loc">${escAttr(x.s.loc)}</span>` : ''}
                     </li>`).join('')}</ul>${recent.length > 8 ? `<div class="sws-muted sws-more">+${recent.length - 8} earlier</div>` : ''}`
                 : '<div class="sws-muted sws-empty">No updates recorded yet.</div>';
@@ -14080,11 +14133,11 @@
             const matrixRows = rowsData.map(({ a, states, n, lastIso }) => {
                 const cells = states.map((s, i) => {
                     const sort = (s.isLatest ? '1' : '0') + (s.date ? (dateSortKey(toISODate(s.date)) || '00000000') : '00000000');
-                    return `<td data-sort="${sort}"><div class="sws-cell">${swVerPill(s.v, s.isLatest)}${
+                    return `<td data-sort="${sort}"><div class="sws-cell">${swVerPill(s.label, s.isLatest)}${
                         s.isLatest && s.date && tracks[i].id !== 'middleware' ? `<span class="sws-cell-d">${escAttr(swShortDate(s.date))}</span>` : ''}</div></td>`;
                 }).join('');
                 const full = n === nTracks;
-                const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.v)).join(' ');
+                const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.label)).join(' ');
                 return `<tr data-n="${n}" data-full="${full ? 1 : 0}" data-search="${escAttr(search)}">
                     <td></td>
                     <td data-sort="${escAttr(a.id)}"><strong>${escAttr(a.id)}</strong></td>
@@ -29716,7 +29769,7 @@
                     const sub = rel ? t.comps.map(([k, l]) => rel.parts[k] ? `${l} ${rel.parts[k]}` : '').filter(Boolean).join(' · ') : '';
                     out.push({ iso, kind: 'software', tail: a.id, type: a.type || '',
                                location: a[t.id + 'Location'] || '', hm: '',
-                               title: `${t.name} ${v}`, sub });
+                               title: `${t.name} ${rel ? swRelLabel(rel) : v}`, sub });
                 });
             });
 

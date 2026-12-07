@@ -13,6 +13,13 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.256.0 — 2026-12-07 — UGO track, Taurus merged, sub-menu reordered
+
+- Order: Summary · Middleware (MODMAN) · UGO (IFE SERVER) · Taurus (MODEM #1) · Hughes (MODEM #2) · Thinkom (KANDU). KANDU's label is now Thinkom (fields stay `kandu*`).
+- UGO 6.3.1 is a track that REUSES the Media tab's `ugoVersion` (one truth); `norm` folds `dev-6.3.1` onto 6.3.1 with a DEV tag (AQJ, AS64, AS67, AS72). New `ugoDate/ugoLocation/ugoNote` rules.
+- Taurus is one track again: SE-IV and SE-IIc are operating modes loaded together. A release carries both 4-digit boot numbers + OPERs, stored `4054-3068` → `4063-3069`, shown `4063 · 3069`; the Summary card shows the two modes as one stacked pair. `taurus4*/taurus2c*` fields and rules removed; AQJ migrated.
+- Summary cards share a fixed version-block height so every bar sits on one line; a complete track with no dated load says "On every aircraft".
+
 ### v2.255.4 — 2026-12-07 — Middleware pill reads MODMAN
 
 - The Middleware card's host pill was "IFE server"; middleware runs on the MODMAN (user).
