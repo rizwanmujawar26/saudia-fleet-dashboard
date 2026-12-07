@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.255.4 — 2026-12-07 — Middleware pill reads MODMAN
+
+- The Middleware card's host pill was "IFE server"; middleware runs on the MODMAN (user).
+
 ### v2.255.3 — 2026-12-07 — MODEM pill
 
 - Hughes, Taurus SE-IV and Taurus SE-IIc cards read MODEM, not MODMAN (user).

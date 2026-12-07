@@ -9228,8 +9228,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.255.3';
-        const APP_BUILD    = '2026.12.07.04';
+        const APP_VERSION  = '2.255.4';
+        const APP_BUILD    = '2026.12.07.05';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13732,7 +13732,7 @@
         // same way: latest/previous version, and per aircraft {v, isLatest, date, loc}.
         function swSummaryTracks() {
             const mw = {
-                id: 'middleware', label: 'Middleware', name: 'Middleware', host: 'IFE server',
+                id: 'middleware', label: 'Middleware', name: 'Middleware', host: 'MODMAN',
                 latestV: latestSwVersion(), prevV: SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '',
                 state: a => ({ v: swVersionOf(a), isLatest: swVersionOf(a) === latestSwVersion(),
                                date: a.completionDate || '', loc: a.completionLocation || '' }),
