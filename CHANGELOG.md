@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.258.1 — 2026-12-16 — GROUND OPS renamed COMMISSION
+Sub-tab label and heading only; the internal view id stays `ground` (remembered in localStorage).
+
 ### v2.258.0 — 2026-12-16 — Software › GROUND OPS + modem IDs reconciled
 New **GROUND OPS** sub-tab (after SUMMARY) for the Saudia Technic engineers loading Taurus / Hughes / Thinkom on the
 aircraft: tail + type pill in one cell, MODMAN S/N (Kontron + ECL pill), Taurus TID and Hughes Chassis ID from the

@@ -6920,7 +6920,7 @@
         }
 
 
-        /* Software › Ground Ops (v2.258.0) */
+        /* Software › Commission (v2.258.0) */
         .sw-tail { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
         .swg-intro { margin: 0 2px 10px; display: flex; flex-direction: column; gap: 6px; }
         .swg-intro .sws-panel-h { margin: 0; }
@@ -7129,7 +7129,7 @@
                     <div class="avr-viewtoggle hw-viewtoggle sw-viewtoggle" role="tablist" aria-label="Software" id="swViewToggle"></div>
                 </div>
                 <div id="swSummary" class="sw-view" style="display:none;"></div>
-                <!-- GROUND OPS (v2.258.0) — the on-aircraft sheet for the Saudia Technic
+                <!-- COMMISSION (v2.258.0) — the on-aircraft sheet for the Saudia Technic
                      engineers loading Taurus / Hughes / Thinkom: tail + type, the MODMAN on
                      wing and its two modem IDs, beside the three versions. Phone-first: the
                      rows become cards under 640px. Reads /modmans only (locked). -->
@@ -9286,8 +9286,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.258.0';
-        const APP_BUILD    = '2026.12.16.01';
+        const APP_VERSION  = '2.258.1';
+        const APP_BUILD    = '2026.12.16.02';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13784,7 +13784,7 @@
         let swView = (() => { try { const v = localStorage.getItem('swView'); return SW_VIEWS.includes(v) ? v : 'summary'; } catch (e) { return 'summary'; } })();
         let swMatrixFilter = 'all';   // Summary table: all | current | behind
         let swMatrixQ = '';
-        let swGroundFilter = 'all';   // Ground Ops table: all | behind | current
+        let swGroundFilter = 'all';   // Commission table: all | behind | current
         let swGroundQ = '';
 
         function swTrackById(id) { return SW_TRACKS.find(t => t.id === id) || null; }
@@ -13913,7 +13913,7 @@
             };
             const tracks = swSummaryTracks();
             el.innerHTML = seg('summary', 'SUMMARY', '', 'Every software track at a glance')
-                + seg('ground', 'GROUND OPS', '', 'On-aircraft sheet: MODMAN, Taurus TID and Hughes Chassis ID per tail')
+                + seg('ground', 'COMMISSION', '', 'On-aircraft sheet: MODMAN, Taurus TID and Hughes Chassis ID per tail')
                 + tracks.map(st => seg(st.id, st.label.replace(/^[A-Za-z]+/, w => w.toUpperCase()), badgeFor(st),
                     `${st.name} — current standard ${st.latestV}`)).join('');
         }
@@ -14298,7 +14298,7 @@
         // Typing filters in place — no re-render, so the search box keeps its focus.
         function setSwMatrixQuery(v) { swMatrixQ = v || ''; applySwMatrixFilter(); }
 
-        // ---- Aircraft cell shared by Summary + Ground Ops ------------------------
+        // ---- Aircraft cell shared by Summary + Commission ------------------------
         // Tail and type in ONE cell (user, 2026-12-16): the registration bold, the type
         // as the Fleet page's coloured pill beside it, then the AOG pill if grounded.
         function swTypePill(a) {
@@ -14326,7 +14326,7 @@
             return escAttr(c);
         }
 
-        // ---- Ground Ops sub-tab (v2.258.0) -----------------------------------------
+        // ---- Commission sub-tab (v2.258.0) -----------------------------------------
         const SW_GROUND_TRACKS = ['taurus', 'hughes', 'kandu'];
         function renderSwGround() {
             const host = document.getElementById('swGround');
@@ -14371,7 +14371,7 @@
             const std = tracks.map(t => `<span class="swg-std-i"><span class="swg-std-l">${escAttr(t.label)}</span>${swVerPill(swRelLabel(swTrackLatest(t)), true)}</span>`).join('');
             host.innerHTML = `
                 <div class="swg-intro">
-                    <div class="sws-panel-h">🛠️ Ground Ops — on-aircraft loading sheet</div>
+                    <div class="sws-panel-h">🛠️ Commission — on-aircraft loading sheet</div>
                     <div class="swg-std"><span class="swg-std-cap">Load to</span>${std}</div>
                     ${reader ? '' : '<div class="swg-locked">🔒 MODMAN serials, Taurus TIDs and Hughes Chassis IDs are visible to signed-in team members only — sign in from the status bar at the foot of the page.</div>'}
                 </div>
