@@ -6919,6 +6919,42 @@
             .swt-strip .media-widget, .swt-strip .swt-std { flex-basis: 280px; min-width: 280px; max-width: 280px; }
         }
 
+
+        /* Software › Ground Ops (v2.258.0) */
+        .sw-tail { display: inline-flex; align-items: center; gap: 5px; white-space: nowrap; }
+        .swg-intro { margin: 0 2px 10px; display: flex; flex-direction: column; gap: 6px; }
+        .swg-intro .sws-panel-h { margin: 0; }
+        .swg-std { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 12px; font-size: 12px; color: #4a555f; }
+        .swg-std-cap { font-weight: 700; color: #6b7780; text-transform: uppercase; font-size: 10.5px; letter-spacing: .4px; }
+        .swg-std-i { display: inline-flex; align-items: center; gap: 5px; }
+        .swg-std-l { font-weight: 600; }
+        .swg-locked { font-size: 12px; color: #8a5a12; background: #fdf3e2; border-radius: 8px; padding: 6px 10px; }
+        .swg-table td.swg-id { font-variant-numeric: tabular-nums; white-space: nowrap; }
+        .swg-sn { margin-right: 5px; }
+        .swg-ch { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .2px; color: #4a555f; }
+        .swg-hit { color: #0f202d; font-weight: 800; }
+        .swg-ch .swg-hit { font-size: 13px; }
+        .swg-tid { font-size: 13.5px; }
+        .swg-lock { opacity: .55; }
+        @media (max-width: 640px) {
+            /* Phone: every row becomes a card — tail + type on top, then the IDs and
+               versions as label/value lines, big enough to read on the ramp. */
+            .swg-wrap { overflow: visible; }
+            .swg-table, .swg-table tbody, .swg-table tr, .swg-table td { display: block; width: auto; }
+            .swg-table { min-width: 0 !important; width: 100% !important; }
+            .swg-table thead { display: none; }
+            .swg-table tr { border: 1px solid #e3e8ee; border-radius: 12px; margin: 0 0 10px; padding: 8px 12px; background: #fff; }
+            .swg-table td { border: 0 !important; padding: 4px 0 !important; text-align: left !important; }
+            .swg-table td.swg-n { display: none; }
+            .swg-table td.swg-ac { font-size: 16px; padding-bottom: 6px !important; border-bottom: 1px solid #eef1f4 !important; margin-bottom: 4px; }
+            .swg-table td[data-label] { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+            .swg-table td[data-label]::before { content: attr(data-label); font-size: 11.5px; font-weight: 600; color: #6b7780; }
+            .swg-table td.swg-id { font-size: 14px; }
+            .swg-table .swg-ch { font-size: 13px; }
+            .swg-table .swg-ch .swg-hit { font-size: 15px; }
+            .swg-table .swg-tid { font-size: 16px; }
+        }
+
         /* Home › Software standard — one mini card per track, opens that sub-tab. */
         .home-sw { margin: 0 0 14px; }
         .hsw-head { display: flex; align-items: center; justify-content: space-between; margin: 0 2px 6px; }
@@ -7093,6 +7129,11 @@
                     <div class="avr-viewtoggle hw-viewtoggle sw-viewtoggle" role="tablist" aria-label="Software" id="swViewToggle"></div>
                 </div>
                 <div id="swSummary" class="sw-view" style="display:none;"></div>
+                <!-- GROUND OPS (v2.258.0) — the on-aircraft sheet for the Saudia Technic
+                     engineers loading Taurus / Hughes / Thinkom: tail + type, the MODMAN on
+                     wing and its two modem IDs, beside the three versions. Phone-first: the
+                     rows become cards under 640px. Reads /modmans only (locked). -->
+                <div id="swGround" class="sw-view" style="display:none;"></div>
                 <div id="swTrack" class="sw-view" style="display:none;">
                     <div id="swTrackHead"></div>
                     <div class="filterbar">
@@ -9245,8 +9286,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.257.1';
-        const APP_BUILD    = '2026.12.07.09';
+        const APP_VERSION  = '2.258.0';
+        const APP_BUILD    = '2026.12.16.01';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13738,11 +13779,13 @@
             },
         ];
         const SW_TRACK_SITES = ['Jeddah', 'Riyadh', 'Qatar'];
-        const SW_VIEWS = ['summary', 'middleware'].concat(SW_TRACKS.map(t => t.id));
+        const SW_VIEWS = ['summary', 'ground', 'middleware'].concat(SW_TRACKS.map(t => t.id));
         // The sub-tab on screen. Remembered per viewer (a convenience, never relied on).
         let swView = (() => { try { const v = localStorage.getItem('swView'); return SW_VIEWS.includes(v) ? v : 'summary'; } catch (e) { return 'summary'; } })();
         let swMatrixFilter = 'all';   // Summary table: all | current | behind
         let swMatrixQ = '';
+        let swGroundFilter = 'all';   // Ground Ops table: all | behind | current
+        let swGroundQ = '';
 
         function swTrackById(id) { return SW_TRACKS.find(t => t.id === id) || null; }
         function swTrackLatest(t) { return t.releases[t.releases.length - 1]; }
@@ -13870,6 +13913,7 @@
             };
             const tracks = swSummaryTracks();
             el.innerHTML = seg('summary', 'SUMMARY', '', 'Every software track at a glance')
+                + seg('ground', 'GROUND OPS', '', 'On-aircraft sheet: MODMAN, Taurus TID and Hughes Chassis ID per tail')
                 + tracks.map(st => seg(st.id, st.label.replace(/^[A-Za-z]+/, w => w.toUpperCase()), badgeFor(st),
                     `${st.name} — current standard ${st.latestV}`)).join('');
         }
@@ -13902,9 +13946,11 @@
             const show = (id, on) => { const n = document.getElementById(id); if (n) n.style.display = on ? '' : 'none'; };
             const isTrack = !!swTrackById(swView);
             show('swSummary', swView === 'summary');
+            show('swGround', swView === 'ground');
             show('swMiddleware', swView === 'middleware');
             show('swTrack', isTrack);
             if (swView === 'summary') renderSwSummary();
+            else if (swView === 'ground') renderSwGround();
             else if (isTrack) renderSwTrackView();
             applyEditButton('swTrackEditBtn', editMode && canEdit(), 'Edit', '💾 Save');
             renderHomeSoftware();
@@ -14190,8 +14236,7 @@
                 const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.label)).join(' ');
                 return `<tr class="${naRow ? 'swt-na-row' : ''}" data-n="${n}" data-full="${full ? 1 : 0}" data-na="${naRow ? 1 : 0}" data-search="${escAttr(search)}">
                     <td></td>
-                    <td data-sort="${escAttr(a.id)}"><strong>${escAttr(a.id)}</strong>${swAogPill(a.id)}</td>
-                    <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
+                    <td data-sort="${escAttr(a.id)}">${swTailCell(a)}</td>
                     ${cells}
                     <td data-sort="${naRow ? -1 : n}">${naRow
                         ? `<span class="sws-score na" title="${escAttr(swNaOf(a))}">N/A</span>`
@@ -14199,7 +14244,7 @@
                     <td data-sort="${lastIso ? lastIso.replace(/-/g, '') : '00000000'}">${lastIso ? `<span class="fleet-date">${escAttr(fmtDate(lastIso))}</span>` : '<span class="fleet-notset">—</span>'}</td>
                 </tr>`;
             }).join('');
-            const headCols = ['Aircraft', 'Type'].concat(tracks.map(st => st.label)).concat(['Current', 'Last update']);
+            const headCols = ['Aircraft'].concat(tracks.map(st => st.label)).concat(['Current', 'Last update']);
 
             host.innerHTML = `
                 <div class="media-widget-section">
@@ -14252,6 +14297,113 @@
         function setSwMatrixFilter(id) { swMatrixFilter = id; renderSwSummary(); }
         // Typing filters in place — no re-render, so the search box keeps its focus.
         function setSwMatrixQuery(v) { swMatrixQ = v || ''; applySwMatrixFilter(); }
+
+        // ---- Aircraft cell shared by Summary + Ground Ops ------------------------
+        // Tail and type in ONE cell (user, 2026-12-16): the registration bold, the type
+        // as the Fleet page's coloured pill beside it, then the AOG pill if grounded.
+        function swTypePill(a) {
+            const tc = TYPE_PILL_COLORS[a.type] || NEUTRAL_PILL;
+            return `<span class="type-pill" style="background:${tc.bg};color:${tc.fg};border-color:${tc.bd}">${escAttr(TYPE_SHORT_LABEL[a.type] || a.type || '')}</span>`;
+        }
+        function swTailCell(a) {
+            return `<span class="sw-tail"><strong>${escAttr(a.id)}</strong>${swTypePill(a)}${swAogPill(a.id)}</span>`;
+        }
+        // The Hughes Chassis ID carries the Taurus TID inside it (…000<TID>HNSJ3). Bold
+        // the digits that ARE the TID — leading zeros stay plain — so the engineer can
+        // match the two at a glance. Any ID that does not contain the TID (HBC+ boxes)
+        // is shown as stored, nothing bold.
+        function swChassisHtml(chassis, tid) {
+            const c = String(chassis || ''), t = String(tid || '').trim();
+            if (!c) return '';
+            if (!/^\d+$/.test(t)) return escAttr(c);
+            const re = /\d+/g; let m;
+            while ((m = re.exec(c))) {
+                if (Number(m[0]) !== Number(t)) continue;
+                const run = m[0], sig = run.replace(/^0+(?=\d)/, '');
+                const lead = run.slice(0, run.length - sig.length);
+                return escAttr(c.slice(0, m.index) + lead) + `<b class="swg-hit">${escAttr(sig)}</b>` + escAttr(c.slice(m.index + run.length));
+            }
+            return escAttr(c);
+        }
+
+        // ---- Ground Ops sub-tab (v2.258.0) -----------------------------------------
+        const SW_GROUND_TRACKS = ['taurus', 'hughes', 'kandu'];
+        function renderSwGround() {
+            const host = document.getElementById('swGround');
+            if (!host) return;
+            const reader = canReadRegisters();
+            const tracks = SW_GROUND_TRACKS.map(swTrackById).filter(Boolean);
+            const rows = swFleet().slice().sort((x, y) => x.id.localeCompare(y.id)).map(a => {
+                const states = tracks.map(t => swTrackState(t, a));
+                const na = !!swNaOf(a) && states.some(s => !s.isLatest);
+                const behind = states.filter(s => !s.isLatest).length;
+                const mm = reader ? modmanOnWing(a.id) : null;
+                return { a, states, na, behind, mm };
+            });
+            const counts = {
+                all: rows.length,
+                behind: rows.filter(r => r.behind && !r.na).length,
+                current: rows.filter(r => !r.behind).length,
+            };
+            const lock = '<span class="swg-lock" title="Sign in to see serials and modem IDs">🔒</span>';
+            const none = '<span class="fleet-notset">—</span>';
+            const body = rows.map(({ a, states, na, behind, mm }) => {
+                const tid = mm ? (mm.taurusNewTid || '') : '';
+                const kon = mm ? (mm.isAstronics || modmanIsAstroBox(mm) ? mm.astronicsSn : mm.kontronSn) : '';
+                const mmCell = !reader ? lock : (mm && kon
+                    ? `<span class="swg-v"><span class="swg-sn">${escAttr(kon)}</span>${eclipsePill(mm.eclipseSn)}</span>` : none);
+                const tidCell = !reader ? lock : (tid ? `<b class="swg-hit swg-tid">${escAttr(tid)}</b>` : none);
+                const chCell = !reader ? lock : (mm && mm.hnsChassisId ? `<span class="swg-ch">${swChassisHtml(mm.hnsChassisId, tid)}</span>` : none);
+                const verCells = states.map((s, i) => `<td class="swg-ver" data-label="${escAttr(tracks[i].label)}" data-sort="${s.isLatest ? 1 : 0}">${
+                    na && !s.isLatest ? `<span class="status-badge swt-na" title="${escAttr(swNaOf(a))}">N/A</span>` : swVerPill(s.label, s.isLatest)}</td>`).join('');
+                const search = [a.id, 'HZ-' + a.id, TYPE_SHORT_LABEL[a.type] || a.type, kon, mm && mm.eclipseSn, tid, mm && mm.hnsChassisId].filter(Boolean).join(' ');
+                return `<tr data-behind="${behind && !na ? 1 : 0}" data-current="${behind ? 0 : 1}" data-search="${escAttr(search)}">
+                    <td class="swg-n"></td>
+                    <td class="swg-ac" data-sort="${escAttr(a.id)}">${swTailCell(a)}</td>
+                    <td class="swg-id" data-label="MODMAN S/N" data-sort="${escAttr(kon || '')}">${mmCell}</td>
+                    <td class="swg-id" data-label="Taurus TID" data-sort="${escAttr(String(tid).padStart(4, '0'))}">${tidCell}</td>
+                    <td class="swg-id swg-chc" data-label="Hughes Chassis ID" data-sort="${escAttr(mm ? mm.hnsChassisId || '' : '')}">${chCell}</td>
+                    ${verCells}
+                </tr>`;
+            }).join('');
+            const head = ['Aircraft', 'MODMAN S/N', 'Taurus TID', 'Hughes Chassis ID'].concat(tracks.map(t => t.label));
+            const pill = (id, label) => `<button type="button" class="qf-btn sws-pill ${swGroundFilter === id ? 'active' : ''}" onclick="setSwGroundFilter('${id}')">${label} <span class="fb-count">${counts[id]}</span></button>`;
+            const std = tracks.map(t => `<span class="swg-std-i"><span class="swg-std-l">${escAttr(t.label)}</span>${swVerPill(swRelLabel(swTrackLatest(t)), true)}</span>`).join('');
+            host.innerHTML = `
+                <div class="swg-intro">
+                    <div class="sws-panel-h">🛠️ Ground Ops — on-aircraft loading sheet</div>
+                    <div class="swg-std"><span class="swg-std-cap">Load to</span>${std}</div>
+                    ${reader ? '' : '<div class="swg-locked">🔒 MODMAN serials, Taurus TIDs and Hughes Chassis IDs are visible to signed-in team members only — sign in from the status bar at the foot of the page.</div>'}
+                </div>
+                <div class="sws-matrix-bar">
+                    <div class="sws-pills">${pill('all', 'All')}${pill('behind', 'Needs update')}${pill('current', 'Up to date')}</div>
+                    <input type="search" class="sws-search" id="swGroundSearch" placeholder="Search tail, S/N, TID or chassis" value="${escAttr(swGroundQ)}" oninput="setSwGroundQuery(this.value)">
+                </div>
+                <div class="table-scroll-wrapper table-freeze swg-wrap">
+                    <table class="aircraft-table sw-compact swg-table" id="swGroundTable">
+                        <thead><tr><th>#</th>${head.map((c, i) => `<th class="sortable-th" data-col="${i + 1}" data-label="${escAttr(c)}" onclick="sortTable('swGroundTable', ${i + 1})">${escAttr(c)}</th>`).join('')}</tr></thead>
+                        <tbody id="swGroundBody">${body}</tbody>
+                    </table>
+                </div>
+                <p class="bl-hint table-count" id="swGroundCount" style="padding: 0 4px 16px;"></p>`;
+            applySwGroundFilter();
+        }
+        function applySwGroundFilter() {
+            const rows = document.querySelectorAll('#swGroundBody tr');
+            const q = (swGroundQ || '').trim().toLowerCase();
+            rows.forEach(r => {
+                let ok = swGroundFilter === 'all'
+                    || (swGroundFilter === 'behind' && r.dataset.behind === '1')
+                    || (swGroundFilter === 'current' && r.dataset.current === '1');
+                if (ok && q) { const hay = (r.dataset.search || '').toLowerCase(); ok = q.split(/\s+/).every(w => hay.includes(w)); }
+                r.style.display = ok ? '' : 'none';
+            });
+            renumberVisibleRows('swGroundTable');
+            const shown = Array.from(rows).filter(r => r.style.display !== 'none').length;
+            setTableCount('swGroundCount', shown, rows.length, 'aircraft');
+        }
+        function setSwGroundFilter(id) { swGroundFilter = id; renderSwGround(); }
+        function setSwGroundQuery(v) { swGroundQ = v || ''; applySwGroundFilter(); }
 
         // ---- Home: Software standard card ----------------------------------
         function renderHomeSoftware() {

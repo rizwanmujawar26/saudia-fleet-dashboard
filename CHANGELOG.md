@@ -13,6 +13,18 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.258.0 — 2026-12-16 — Software › GROUND OPS + modem IDs reconciled
+New **GROUND OPS** sub-tab (after SUMMARY) for the Saudia Technic engineers loading Taurus / Hughes / Thinkom on the
+aircraft: tail + type pill in one cell, MODMAN S/N (Kontron + ECL pill), Taurus TID and Hughes Chassis ID from the
+on-wing `/modmans` record (`modmanOnWing`), then the three track versions. The chassis digits that equal the TID are
+bold (`swChassisHtml`), as is the TID. All / Needs update / Up to date pills + search (tail, S/N, TID, chassis). Under
+640px each row is a card. Serial columns read 🔒 when signed out (`canReadRegisters`). SUMMARY matrix: Aircraft and
+Type merged into one cell (`swTailCell`). ⚠️ `.aircraft-table` carries a 900px min-width — a card layout must reset it.
+Data (admin, each change in `/audit` with Undo), reconciled against the Satcom team's MODMAN S/N tracking sheet of
+2026-12-14 (active boxes only — 55 tails, all now match): one `/modmans` chassis typo fixed; `/aircraftModem` brought
+in line with the register for 53 tails (15 had no record, 4 missing chassis, 4 wrong chassis, 1 stale TID from a
+removed box, missing Hughes ESNs filled).
+
 ### v2.257.1 — 2026-12-07 — AOG pill on the Software lists
 
 - `swAogPill(id)`: a small red AOG pill beside the registration on the Middleware table, every track table and the Summary matrix, read live from `ops.state === 'aog'` (only AOG — C-checks are not flagged). Today: AS65, ASI.
