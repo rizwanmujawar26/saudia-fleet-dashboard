@@ -6928,14 +6928,36 @@
         .swg-std-cap { font-weight: 700; color: #6b7780; text-transform: uppercase; font-size: 10.5px; letter-spacing: .4px; }
         .swg-std-i { display: inline-flex; align-items: center; gap: 5px; }
         .swg-std-l { font-weight: 600; }
-        .swg-locked { font-size: 12px; color: #8a5a12; background: #fdf3e2; border-radius: 8px; padding: 6px 10px; }
         .swg-table td.swg-id { font-variant-numeric: tabular-nums; white-space: nowrap; }
         .swg-sn { margin-right: 5px; }
         .swg-ch { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 12px; letter-spacing: .2px; color: #4a555f; }
         .swg-hit { color: #0f202d; font-weight: 800; }
         .swg-ch .swg-hit { font-size: 13px; }
         .swg-tid { font-size: 13.5px; }
-        .swg-lock { opacity: .55; }
+        /* Status chip: the one thing the maintenance team must read first. */
+        .swg-st { display: inline-flex; align-items: center; gap: 7px; padding: 4px 10px 4px 7px; border-radius: 10px; border: 1px solid; line-height: 1.15; white-space: nowrap; text-align: left; }
+        .swg-st-i { display: inline-grid; place-items: center; width: 20px; height: 20px; border-radius: 50%; font-size: 12px; font-weight: 800; flex: none; }
+        .swg-st-t { display: flex; flex-direction: column; }
+        .swg-st-t b { font-size: 11px; font-weight: 800; letter-spacing: .5px; text-transform: uppercase; }
+        .swg-st-t small { font-size: 10.5px; font-weight: 600; opacity: .85; }
+        .swg-st-done { background: #e8f5ec; border-color: #b9dfc5; color: #11602a; }
+        .swg-st-done .swg-st-i { background: #1e7e34; color: #fff; }
+        .swg-st-todo { background: #fff4e0; border-color: #f3c97a; color: #7a4a00; }
+        .swg-st-todo .swg-st-i { background: #e8930c; color: #fff; }
+        .swg-st-na { background: #f0f1f2; border-color: #d9dcdf; color: #4f565d; }
+        .swg-st-na .swg-st-i { background: #8a939b; color: #fff; font-size: 10px; }
+        .swg-ac-st { display: none; }
+        .swg-table tbody tr.swg-row-done > td { background: #f4fbf6; }
+        .swg-table tbody tr.swg-row-done > td.swg-n { box-shadow: inset 4px 0 0 #1e7e34; }
+        .swg-table tbody tr.swg-row-todo > td.swg-n { box-shadow: inset 4px 0 0 #e8930c; }
+        .swg-table tbody tr.swg-row-na > td { background: #f7f8f9; color: #8a939b; }
+        .swg-table tbody tr.swg-row-na > td.swg-n { box-shadow: inset 4px 0 0 #a8b0b7; }
+        .swg-legend { display: flex; flex-wrap: wrap; gap: 4px 16px; font-size: 12px; color: #4a555f; }
+        .swg-legend > span { display: inline-flex; align-items: center; gap: 6px; }
+        .swg-dot { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
+        .swg-dot-done { background: #1e7e34; } .swg-dot-todo { background: #e8930c; } .swg-dot-na { background: #a8b0b7; }
+        .swg-pill-todo.active { background: #b86e00; border-color: #b86e00; }
+        .swg-pill-done.active { background: #1e7e34; border-color: #1e7e34; }
         @media (max-width: 640px) {
             /* Phone: every row becomes a card — tail + type on top, then the IDs and
                versions as label/value lines, big enough to read on the ramp. */
@@ -6945,7 +6967,15 @@
             .swg-table thead { display: none; }
             .swg-table tr { border: 1px solid #e3e8ee; border-radius: 12px; margin: 0 0 10px; padding: 8px 12px; background: #fff; }
             .swg-table td { border: 0 !important; padding: 4px 0 !important; text-align: left !important; }
-            .swg-table td.swg-n { display: none; }
+            .swg-table td.swg-n, .swg-table td.swg-stc { display: none; }
+            .swg-ac-in { display: flex; align-items: center; justify-content: space-between; gap: 8px; flex-wrap: wrap; }
+            .swg-ac-st { display: inline-flex; }
+            .swg-table tr.swg-row { border-left-width: 6px; }
+            .swg-table tbody tr.swg-row-done { border-color: #b9dfc5; border-left-color: #1e7e34; background: #f4fbf6; }
+            .swg-table tbody tr.swg-row-todo { border-color: #f3c97a; border-left-color: #e8930c; }
+            .swg-table tbody tr.swg-row-na { border-left-color: #a8b0b7; background: #f7f8f9; }
+            .swg-table tbody tr.swg-row > td, .swg-table tbody tr.swg-row > td.swg-n { background: transparent !important; box-shadow: none !important; }
+            .swg-table tbody tr.swg-row-done td[data-label] { opacity: .8; }
             .swg-table td.swg-ac { font-size: 16px; padding-bottom: 6px !important; border-bottom: 1px solid #eef1f4 !important; margin-bottom: 4px; }
             .swg-table td[data-label] { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
             .swg-table td[data-label]::before { content: attr(data-label); font-size: 11.5px; font-weight: 600; color: #6b7780; }
@@ -9061,6 +9091,10 @@
         // node, keyed by tail: { taurus: {...}, hughes: {...} }. Only the aircraft editor
         // reads it. /modmans remains the authoritative modem register.
         let aircraftModemLive = {};
+        // /commission/{tail} (v2.259.0): the PUBLIC copy of the four IDs the Software ›
+        // COMMISSION sheet shows (MODMAN S/N, ECL S/N, Taurus TID, Hughes Chassis ID),
+        // derived from the locked /modmans by an editor's browser (syncCommissionPublic).
+        let commissionLive = {};
         // ===== Media load history =====
         // One record per load: { aircraft, cycle, loadedAt, source, loggedAt }.
         //
@@ -9286,8 +9320,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.258.1';
-        const APP_BUILD    = '2026.12.16.02';
+        const APP_VERSION  = '2.259.0';
+        const APP_BUILD    = '2026.12.16.03';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9556,10 +9590,11 @@
             // to LOW_TRAFFIC_POLL_MS late, and since the Media widgets are built from
             // it, every monthly card was missing for the first 25 seconds of each page
             // load — the strip looked broken.
-            Promise.all(['hardware', 'units', 'activities', 'issues', 'mediaLoads', 'modmans', 'fleetSpecs', 'avr', 'configs', 'assets', 'mediaCycles', 'flights', 'aircraftModem', 'mediaCycleDisks'].map(n =>
+            Promise.all(['hardware', 'units', 'activities', 'issues', 'mediaLoads', 'modmans', 'fleetSpecs', 'avr', 'configs', 'assets', 'mediaCycles', 'flights', 'aircraftModem', 'mediaCycleDisks', 'commission'].map(n =>
                 nodeReadUrl(n).then(u => u ? fetch(u).then(r => r.ok ? r.json() : null) : null).catch(() => null)
-            )).then(([hw, un, ac, is, ml, mm, fs, av, cf, as, mc, fl, am, md]) => {
+            )).then(([hw, un, ac, is, ml, mm, fs, av, cf, as, mc, fl, am, md, cm]) => {
                 flightsLive    = fl || {};
+                commissionLive = cm || {};
                 mediaCycleDisksLive = md || {};
                 aircraftModemLive = am || {};
                 hardwareLive   = hw || {};
@@ -9632,6 +9667,7 @@
                 flights:    d => { flightsLive = d || {}; },
                 aircraftModem: d => { aircraftModemLive = d || {}; },
                 mediaCycleDisks: d => { mediaCycleDisksLive = d || {}; },
+                commission: d => { commissionLive = d || {}; },
             };
             let changed = false;
             let cyclesMoved = false;
@@ -9664,6 +9700,8 @@
                 if (cyclesMoved && !mediaEditMode) populateMediaTable();  // widgets read /mediaCycles
             }
             autoSnapshotClosedCycles();   // an editor may have signed in since the last poll
+            syncCommissionPublic();       // keep the public COMMISSION copy in step with /modmans
+            if (changed && swView === 'ground' && document.getElementById('aircraft')?.classList.contains('active')) renderSwGround();
         }
 
         function startLowTrafficPoll() {
@@ -9683,6 +9721,7 @@
                 mediaCycles: JSON.stringify(Object.keys(mediaCyclesLive).length ? mediaCyclesLive : null),
                 flights:    JSON.stringify(Object.keys(flightsLive).length ? flightsLive : null),
                 aircraftModem: JSON.stringify(Object.keys(aircraftModemLive).length ? aircraftModemLive : null),
+                commission: JSON.stringify(Object.keys(commissionLive).length ? commissionLive : null),
                 mediaCycleDisks: JSON.stringify(Object.keys(mediaCycleDisksLive).length ? mediaCycleDisksLive : null),
             };
             setInterval(pollLowTrafficNodes, LOW_TRAFFIC_POLL_MS);
@@ -10270,7 +10309,7 @@
         // silently drops null-valued fields, so a raw null "before" would vanish and the
         // entry could no longer say the field was empty. ⚠️ Writes outside the page —
         // the Firebase console, the admin CLI scripts — are NOT logged.
-        const AUDIT_SKIP_NODES = ['audit', 'visits', 'passcodes', 'presence', 'accessLog'];   // passcodes: codes must never reach /audit (viewers read it)
+        const AUDIT_SKIP_NODES = ['audit', 'visits', 'passcodes', 'presence', 'accessLog', 'commission'];   // commission: a derived copy — the real change is audited on /modmans   // passcodes: codes must never reach /audit (viewers read it)
         const AUDIT_MAX_PATH_READS = 8;
         const auditRawFetch = window.fetch.bind(window);
         let auditUndoOf = null;   // set around an Undo write so its entry names what it reverted
@@ -13784,7 +13823,7 @@
         let swView = (() => { try { const v = localStorage.getItem('swView'); return SW_VIEWS.includes(v) ? v : 'summary'; } catch (e) { return 'summary'; } })();
         let swMatrixFilter = 'all';   // Summary table: all | current | behind
         let swMatrixQ = '';
-        let swGroundFilter = 'all';   // Commission table: all | behind | current
+        let swGroundFilter = 'all';   // Commission table: all | todo | done | na
         let swGroundQ = '';
 
         function swTrackById(id) { return SW_TRACKS.find(t => t.id === id) || null; }
@@ -14326,57 +14365,115 @@
             return escAttr(c);
         }
 
-        // ---- Commission sub-tab (v2.258.0) -----------------------------------------
+        // ---- Commission sub-tab (v2.258.0; public + status v2.259.0) ----------------
         const SW_GROUND_TRACKS = ['taurus', 'hughes', 'kandu'];
+        // The four IDs for a tail, in the public /commission shape {sn, ecl, tid, chassis}.
+        // From the live /modmans when this browser can read it (freshest), else from the
+        // public copy — so a signed-out engineer sees exactly what an editor sees.
+        function commissionIdsFromModman(r) {
+            if (!r) return null;
+            const sn = (r.isAstronics || modmanIsAstroBox(r)) ? r.astronicsSn : r.kontronSn;
+            const o = { sn: sn || '', ecl: r.eclipseSn || '', tid: r.taurusNewTid || '', chassis: r.hnsChassisId || '' };
+            Object.keys(o).forEach(k => { o[k] = String(o[k]).trim(); if (!o[k]) delete o[k]; });
+            return Object.keys(o).length ? o : null;
+        }
+        function commissionIdsOf(tail) {
+            if (canReadRegisters() && Object.keys(modmansLive || {}).length) return commissionIdsFromModman(modmanOnWing(tail));
+            return commissionLive[tail] || null;
+        }
+        // Editor-only, self-healing: derive the public copy from every on-wing MODMAN and
+        // PATCH only the tails that differ (null removes a tail with no box on wing). Runs
+        // after every poll, so any /modmans change by any route reaches the public page
+        // within one poll of an editor having the dashboard open.
+        let commissionSyncBusy = false;
+        async function syncCommissionPublic() {
+            if (commissionSyncBusy || !canEdit() || !Object.keys(modmansLive || {}).length) return;
+            const want = {};
+            satcomRows().forEach(r => {
+                if (!r.aircraft || !(r.status === 'active' || r.status === 'fault')) return;
+                if (!/^[A-Z0-9]{2,8}$/.test(r.aircraft)) return;
+                const ids = commissionIdsFromModman(r);
+                if (ids) want[r.aircraft] = ids;
+            });
+            const body = {};
+            const canon = o => o ? JSON.stringify(Object.keys(o).sort().map(k => [k, String(o[k])])) : 'null';
+            const tails = new Set(Object.keys(want).concat(Object.keys(commissionLive || {})));
+            tails.forEach(t => {
+                if (canon(want[t]) !== canon((commissionLive || {})[t])) body[t] = want[t] || null;
+            });
+            if (!Object.keys(body).length) return;
+            commissionSyncBusy = true;
+            try {
+                const token = await getIdToken();
+                if (!token) return;
+                const res = await fetch(`${FIREBASE_DB_URL}/commission.json?auth=${token}`, { method: 'PATCH', body: JSON.stringify(body) });
+                if (!res.ok) return;
+                // Mirror locally — the node is polled, so the copy would otherwise look stale.
+                Object.entries(body).forEach(([t, v]) => { if (v) commissionLive[t] = v; else delete commissionLive[t]; });
+                lowTrafficSnapshot.commission = JSON.stringify(Object.keys(commissionLive).length ? commissionLive : null);
+            } catch (e) { /* the next poll retries */ }
+            finally { commissionSyncBusy = false; }
+        }
+
+        // One status per aircraft, in the maintenance team's words (user, 2026-12-16:
+        // "no confusion — they should know which aircraft to avoid"):
+        //   done → ✓ COMPLETE · No action      (green — leave this aircraft alone)
+        //   todo → ⚠ LOAD REQUIRED · <tracks>  (amber — this aircraft needs a visit)
+        //   na   → ⛔ NOT AVAILABLE · <reason> (grey — out of service, do not plan)
+        function swGroundStatus(a, states, tracks) {
+            const behind = tracks.filter((t, i) => !states[i].isLatest).map(t => t.label);
+            if (!behind.length) return { k: 'done', icon: '✓', label: 'Complete', sub: 'No action required', behind };
+            if (swNaOf(a)) return { k: 'na', icon: '⛔', label: 'Not available', sub: swNaOf(a), behind };
+            return { k: 'todo', icon: '⚠', label: 'Load required', sub: behind.join(' · '), behind };
+        }
+        function swGroundChip(st) {
+            return `<span class="swg-st swg-st-${st.k}" title="${escAttr(st.label + ' — ' + st.sub)}"><span class="swg-st-i" aria-hidden="true">${st.icon}</span><span class="swg-st-t"><b>${escAttr(st.label)}</b><small>${escAttr(st.sub)}</small></span></span>`;
+        }
         function renderSwGround() {
             const host = document.getElementById('swGround');
             if (!host) return;
-            const reader = canReadRegisters();
             const tracks = SW_GROUND_TRACKS.map(swTrackById).filter(Boolean);
             const rows = swFleet().slice().sort((x, y) => x.id.localeCompare(y.id)).map(a => {
                 const states = tracks.map(t => swTrackState(t, a));
-                const na = !!swNaOf(a) && states.some(s => !s.isLatest);
-                const behind = states.filter(s => !s.isLatest).length;
-                const mm = reader ? modmanOnWing(a.id) : null;
-                return { a, states, na, behind, mm };
+                return { a, states, st: swGroundStatus(a, states, tracks), ids: commissionIdsOf(a.id) };
             });
-            const counts = {
-                all: rows.length,
-                behind: rows.filter(r => r.behind && !r.na).length,
-                current: rows.filter(r => !r.behind).length,
-            };
-            const lock = '<span class="swg-lock" title="Sign in to see serials and modem IDs">🔒</span>';
+            const counts = { all: rows.length, todo: 0, done: 0, na: 0 };
+            rows.forEach(r => { counts[r.st.k]++; });
             const none = '<span class="fleet-notset">—</span>';
-            const body = rows.map(({ a, states, na, behind, mm }) => {
-                const tid = mm ? (mm.taurusNewTid || '') : '';
-                const kon = mm ? (mm.isAstronics || modmanIsAstroBox(mm) ? mm.astronicsSn : mm.kontronSn) : '';
-                const mmCell = !reader ? lock : (mm && kon
-                    ? `<span class="swg-v"><span class="swg-sn">${escAttr(kon)}</span>${eclipsePill(mm.eclipseSn)}</span>` : none);
-                const tidCell = !reader ? lock : (tid ? `<b class="swg-hit swg-tid">${escAttr(tid)}</b>` : none);
-                const chCell = !reader ? lock : (mm && mm.hnsChassisId ? `<span class="swg-ch">${swChassisHtml(mm.hnsChassisId, tid)}</span>` : none);
+            const stOrder = { todo: 1, na: 2, done: 3 };
+            const body = rows.map(({ a, states, st, ids }) => {
+                const tid = ids ? (ids.tid || '') : '';
+                const mmCell = ids && ids.sn ? `<span class="swg-v"><span class="swg-sn">${escAttr(ids.sn)}</span>${eclipsePill(ids.ecl)}</span>` : none;
+                const tidCell = tid ? `<b class="swg-hit swg-tid">${escAttr(tid)}</b>` : none;
+                const chCell = ids && ids.chassis ? `<span class="swg-ch">${swChassisHtml(ids.chassis, tid)}</span>` : none;
                 const verCells = states.map((s, i) => `<td class="swg-ver" data-label="${escAttr(tracks[i].label)}" data-sort="${s.isLatest ? 1 : 0}">${
-                    na && !s.isLatest ? `<span class="status-badge swt-na" title="${escAttr(swNaOf(a))}">N/A</span>` : swVerPill(s.label, s.isLatest)}</td>`).join('');
-                const search = [a.id, 'HZ-' + a.id, TYPE_SHORT_LABEL[a.type] || a.type, kon, mm && mm.eclipseSn, tid, mm && mm.hnsChassisId].filter(Boolean).join(' ');
-                return `<tr data-behind="${behind && !na ? 1 : 0}" data-current="${behind ? 0 : 1}" data-search="${escAttr(search)}">
+                    st.k === 'na' && !s.isLatest ? `<span class="status-badge swt-na" title="${escAttr(swNaOf(a))}">N/A</span>` : swVerPill(s.label, s.isLatest)}</td>`).join('');
+                const search = [a.id, 'HZ-' + a.id, TYPE_SHORT_LABEL[a.type] || a.type, ids && ids.sn, ids && ids.ecl, tid, ids && ids.chassis, st.label].filter(Boolean).join(' ');
+                return `<tr class="swg-row swg-row-${st.k}" data-st="${st.k}" data-search="${escAttr(search)}">
                     <td class="swg-n"></td>
-                    <td class="swg-ac" data-sort="${escAttr(a.id)}">${swTailCell(a)}</td>
-                    <td class="swg-id" data-label="MODMAN S/N" data-sort="${escAttr(kon || '')}">${mmCell}</td>
+                    <td class="swg-ac" data-sort="${escAttr(a.id)}"><div class="swg-ac-in">${swTailCell(a)}<span class="swg-ac-st">${swGroundChip(st)}</span></div></td>
+                    <td class="swg-stc" data-sort="${stOrder[st.k]}${escAttr(a.id)}">${swGroundChip(st)}</td>
+                    <td class="swg-id" data-label="MODMAN S/N" data-sort="${escAttr(ids && ids.sn || '')}">${mmCell}</td>
                     <td class="swg-id" data-label="Taurus TID" data-sort="${escAttr(String(tid).padStart(4, '0'))}">${tidCell}</td>
-                    <td class="swg-id swg-chc" data-label="Hughes Chassis ID" data-sort="${escAttr(mm ? mm.hnsChassisId || '' : '')}">${chCell}</td>
+                    <td class="swg-id swg-chc" data-label="Hughes Chassis ID" data-sort="${escAttr(ids && ids.chassis || '')}">${chCell}</td>
                     ${verCells}
                 </tr>`;
             }).join('');
-            const head = ['Aircraft', 'MODMAN S/N', 'Taurus TID', 'Hughes Chassis ID'].concat(tracks.map(t => t.label));
-            const pill = (id, label) => `<button type="button" class="qf-btn sws-pill ${swGroundFilter === id ? 'active' : ''}" onclick="setSwGroundFilter('${id}')">${label} <span class="fb-count">${counts[id]}</span></button>`;
+            const head = ['Aircraft', 'Status', 'MODMAN S/N', 'Taurus TID', 'Hughes Chassis ID'].concat(tracks.map(t => t.label));
+            const pill = (id, label, cls) => `<button type="button" class="qf-btn sws-pill swg-pill ${cls || ''} ${swGroundFilter === id ? 'active' : ''}" onclick="setSwGroundFilter('${id}')">${label} <span class="fb-count">${counts[id]}</span></button>`;
             const std = tracks.map(t => `<span class="swg-std-i"><span class="swg-std-l">${escAttr(t.label)}</span>${swVerPill(swRelLabel(swTrackLatest(t)), true)}</span>`).join('');
             host.innerHTML = `
                 <div class="swg-intro">
                     <div class="sws-panel-h">🛠️ Commission — on-aircraft loading sheet</div>
                     <div class="swg-std"><span class="swg-std-cap">Load to</span>${std}</div>
-                    ${reader ? '' : '<div class="swg-locked">🔒 MODMAN serials, Taurus TIDs and Hughes Chassis IDs are visible to signed-in team members only — sign in from the status bar at the foot of the page.</div>'}
+                    <div class="swg-legend">
+                        <span><span class="swg-dot swg-dot-todo"></span><b>Load required</b> — visit this aircraft</span>
+                        <span><span class="swg-dot swg-dot-done"></span><b>Complete</b> — no action, skip it</span>
+                        ${counts.na ? '<span><span class="swg-dot swg-dot-na"></span><b>Not available</b> — out of service</span>' : ''}
+                    </div>
                 </div>
                 <div class="sws-matrix-bar">
-                    <div class="sws-pills">${pill('all', 'All')}${pill('behind', 'Needs update')}${pill('current', 'Up to date')}</div>
+                    <div class="sws-pills">${pill('all', 'All')}${pill('todo', '⚠ Load required', 'swg-pill-todo')}${pill('done', '✓ Complete', 'swg-pill-done')}${counts.na ? pill('na', 'Not available') : ''}</div>
                     <input type="search" class="sws-search" id="swGroundSearch" placeholder="Search tail, S/N, TID or chassis" value="${escAttr(swGroundQ)}" oninput="setSwGroundQuery(this.value)">
                 </div>
                 <div class="table-scroll-wrapper table-freeze swg-wrap">
@@ -14392,9 +14489,7 @@
             const rows = document.querySelectorAll('#swGroundBody tr');
             const q = (swGroundQ || '').trim().toLowerCase();
             rows.forEach(r => {
-                let ok = swGroundFilter === 'all'
-                    || (swGroundFilter === 'behind' && r.dataset.behind === '1')
-                    || (swGroundFilter === 'current' && r.dataset.current === '1');
+                let ok = swGroundFilter === 'all' || r.dataset.st === swGroundFilter;
                 if (ok && q) { const hay = (r.dataset.search || '').toLowerCase(); ok = q.split(/\s+/).every(w => hay.includes(w)); }
                 r.style.display = ok ? '' : 'none';
             });

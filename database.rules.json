@@ -96,6 +96,18 @@
       }
     },
 
+    "commission": {
+      ".read": true,
+      "$tail": {
+        ".write": "auth != null && root.child('editors').child(auth.uid).val() === true",
+        ".validate": "$tail.matches(/^[A-Z0-9]{2,8}$/)",
+        "sn":      { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "ecl":     { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "tid":     { ".validate": "newData.isString() && newData.val().length <= 20" },
+        "chassis": { ".validate": "newData.isString() && newData.val().length <= 60" },
+        "$other":  { ".validate": false }
+      }
+    },
     "aircraftModem": {
       ".read": "auth != null && (root.child('editors').child(auth.uid).val() === true || root.child('viewers').child(auth.uid).val() === true)",
 

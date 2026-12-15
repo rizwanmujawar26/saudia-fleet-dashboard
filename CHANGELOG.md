@@ -13,6 +13,20 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.259.0 — 2026-12-16 — COMMISSION: public, with a status per aircraft
+- **Status first** (user: the maintenance team must know at a glance which aircraft to skip): every aircraft carries one
+  chip — ✓ COMPLETE · No action required (green), ⚠ LOAD REQUIRED · <tracks behind> (amber), ⛔ NOT AVAILABLE · <swNa
+  reason> (grey). Desktop: a Status column + green-tinted rows + a coloured edge. Phone: the chip sits in the card head
+  beside the tail, and the card itself is green / amber / grey with a thick left edge. Legend line + pills All · Load
+  required · Complete · Not available. `swGroundStatus`, `swGroundChip`.
+- **Public** (user: everything on the Software pages visible to all, signed in or not): new public node
+  **`/commission/{tail}`** = `{sn, ecl, tid, chassis}` only — MAC, ESN, shop data stay locked in `/modmans`. It is a
+  DERIVED copy: `syncCommissionPublic()` runs after every poll in an editor's browser and PATCHes only the tails that
+  differ (null for a tail with no box on wing), so any `/modmans` change reaches it within one poll. In
+  `AUDIT_SKIP_NODES` (the real change is audited on `/modmans`). Readers with register access render from `/modmans`
+  directly (`commissionIdsOf`). Seeded as admin from `/modmans` (59 tails incl. the four A321XLR). Rules + backup /
+  restore / verify lists updated; not added to Raj's feed (it already carries `/modmans`).
+
 ### v2.258.1 — 2026-12-16 — GROUND OPS renamed COMMISSION
 Sub-tab label and heading only; the internal view id stays `ground` (remembered in localStorage).
 
