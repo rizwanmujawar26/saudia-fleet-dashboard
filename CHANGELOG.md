@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.279.2 — 2026-12-21 — Home software cards: Modman and Wireless IFE
+- Named by unit, each showing its Middleware (2.1.0, 6.1.0); Wireless IFE counts Middleware + UGO + Tiles.
+
 ### v2.279.1 — 2026-12-21 — Modman supporting software corrected
 - ISP VM 3.1.0 → 3.2.2, MSP VM 5.2.2 → 5.2.5. MOS row removed: it is the MSP VM, not a separate item.
 

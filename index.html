@@ -9485,8 +9485,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.279.1';
-        const APP_BUILD    = '2026.12.21.01';
+        const APP_VERSION  = '2.279.2';
+        const APP_BUILD    = '2026.12.21.02';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -15126,11 +15126,15 @@
             const fleet = swFleet();
             if (!fleet.length) { el.hidden = true; return; }
             const tracks = swSummaryTracks();
+            // The first two cards are named by UNIT and show that unit's Middleware (user,
+            // 2026-12-21); Wireless IFE counts an aircraft only when all three IFE software are current.
+            const HOME_UNIT = { middleware: () => latestSwVersion(), ugo: () => IFE_PARTS.mw.releases[IFE_PARTS.mw.releases.length - 1] };
             const items = tracks.map(st => {
-                const r = swRollout(st, fleet);
+                const r = swRollout(st, fleet, true);
+                const unit = HOME_UNIT[st.id], label = unit ? SW_CARD[st.id].label : st.label, ver = unit ? unit() : st.latestV;
                 const complete = r.done.length === r.total;
-                return `<button type="button" class="hsw-item${complete ? ' is-complete' : ''}" onclick="openSoftwareView('${st.id}')" title="${escAttr(st.name)} — open on the Software tab">
-                    <span class="hsw-top"><span class="hsw-name">${escAttr(st.label)}</span><span class="hsw-ver">${escAttr(st.latestV)}</span></span>
+                return `<button type="button" class="hsw-item${complete ? ' is-complete' : ''}" onclick="openSoftwareView('${st.id}')" title="${escAttr(unit ? `${label} — Middleware ${ver}` : st.name)} — open on the Software tab">
+                    <span class="hsw-top"><span class="hsw-name">${escAttr(label)}</span><span class="hsw-ver">${escAttr(ver)}</span></span>
                     <span class="hsw-bar"><i style="width:${r.pct}%"></i></span>
                     <span class="hsw-foot"><b>${r.done.length}/${r.total}</b>${complete ? ' ✓' : ''}${r.last && !complete ? ` · <span class="hsw-last">${escAttr(r.last.a.id)} ${escAttr(swShortDate(r.last.date))}</span>` : ''}</span>
                 </button>`;
