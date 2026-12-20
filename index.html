@@ -6650,6 +6650,12 @@
         .hw-locked-icon { font-size: 28px; margin-bottom: 8px; }
         .hw-locked-title { font-size: 16px; font-weight: 700; margin-bottom: 6px; }
         .hw-locked-text { font-size: 13px; line-height: 1.5; color: #5b6772; }
+        .hw-locked-btn { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-width: 160px; height: 40px;
+            margin-top: 16px; padding: 0 22px; border: 0; border-radius: 999px; cursor: pointer;
+            font: inherit; font-size: 14px; font-weight: 600; color: #fff; background: #006936; }
+        .hw-locked-btn:hover { background: #0c6d3e; }
+        .hw-locked-btn svg { width: 16px; height: 16px; flex: none; }
+        .hw-locked-help { margin-top: 10px; font-size: 12.5px; color: #7c8894; }
 
         /* ===== v2.250.0 — Sign in (passcode + team email) and Passcode access ===== */
         .signin-card { background: #fff; border-radius: 12px; padding: 24px; width: 92%; max-width: 360px; max-height: 94vh; overflow-y: auto; box-shadow: 0 10px 40px rgba(0,0,0,0.3); box-sizing: border-box; }
@@ -8357,7 +8363,7 @@
             </div>
 
             <div id="signInPaneEmail" class="signin-pane" hidden>
-                <p class="signin-lead">For team members: edit the dashboard and see the Change Log. Ask the fleet lead if you need access.</p>
+                <p class="signin-lead">For team members: edit the dashboard and see the Change Log. Contact NSG for login details.</p>
                 <input type="email" id="signInEmail" placeholder="Email" autocomplete="username" class="signin-input" style="margin-bottom:10px;">
                 <input type="password" id="signInPassword" placeholder="Password" autocomplete="current-password" class="signin-input" style="margin-bottom:12px;">
                 <!-- v2.248.0 — self-service password link. Firebase reset links expire after ~1 hour and that cannot be
@@ -9438,8 +9444,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.268.1';
-        const APP_BUILD    = '2026.12.20.18';
+        const APP_VERSION  = '2.269.0';
+        const APP_BUILD    = '2026.12.20.19';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9684,7 +9690,9 @@
         function lockedNoticeHtml() {
             return `<div class="hw-locked-notice"><div class="hw-locked-icon" aria-hidden="true">🔒</div>
                 <div class="hw-locked-title">Sign in to view equipment records</div>
-                <div class="hw-locked-text">Serial numbers, MODMAN / modem identifiers, the SIM register and the support-kit assets are visible to signed-in team members only. Use <b>Sign in</b> in the status bar.</div></div>`;
+                <div class="hw-locked-text">Serial numbers, MODMAN / modem identifiers, the SIM register and the support-kit assets are visible to signed-in team members only.</div>
+                <button type="button" class="hw-locked-btn" onclick="signInForTabs()">${HOME_HELLO_SIGNIN_SVG}Sign in</button>
+                <div class="hw-locked-help">Contact NSG for login details.</div></div>`;
         }
 
         function connectLiveSync() {
@@ -10730,7 +10738,6 @@
         // only) that input gets inputmode="none" so the system keyboard never covers the keypad;
         // on a computer it stays numeric, so typing, pasting and Backspace just work.
         const PASSCODE_LEN = 6;
-        const SIGNIN_MODE_KEY = 'fleetSignInMode';
         const PASSCODE_NAME_STORE = 'fleetPasscodeName';
         let signInMode = 'passcode';
         let pcBusy = false;
@@ -10789,12 +10796,10 @@
                 if (e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); focusPcCode(); }
             });
             document.getElementById('pcName').addEventListener('input', () => pcShowError(''));
-            try { signInMode = localStorage.getItem(SIGNIN_MODE_KEY) === 'email' ? 'email' : 'passcode'; } catch (e) { /* default */ }
         }
 
         function setSignInMode(mode, opts) {
             signInMode = mode === 'email' ? 'email' : 'passcode';
-            try { localStorage.setItem(SIGNIN_MODE_KEY, signInMode); } catch (e) { /* non-fatal */ }
             const isPc = signInMode === 'passcode';
             [['signInTabPasscode', isPc], ['signInTabEmail', !isPc]].forEach(([id, on]) => {
                 const t = document.getElementById(id);
@@ -10838,7 +10843,7 @@
                 pcBusy = false;
                 submitBtn.textContent = 'Sign in';
                 overlay.style.display = 'flex';
-                setSignInMode(signInMode);
+                setSignInMode('passcode');      // always the way in; team email is one tap away (user, 2026-12-20)
 
                 function cleanup(result) {
                     overlay.style.display = 'none';
@@ -10864,7 +10869,7 @@
                         await signIn(email, password);
                         if (!authUser.canEdit && !authUser.canView) {
                             signOut();
-                            pcShowError('Signed in, but this account has no access to the dashboard. Ask the fleet lead for access.');
+                            pcShowError('Signed in, but this account has no access to the dashboard. Contact NSG for login details.');
                             return;
                         }
                         cleanup(true);
@@ -10896,7 +10901,7 @@
                         await signIn(email, code, { passcodeName: name, persist: document.getElementById('pcKeep').checked });
                         if (!authUser.canView && !authUser.canEdit) {
                             signOut();
-                            throw new Error('This passcode is switched off at the moment. Ask the fleet lead to turn it back on.');
+                            throw new Error('This passcode is switched off at the moment. Contact NSG to turn it back on.');
                         }
                         try { localStorage.setItem(PASSCODE_NAME_STORE, name); } catch (e) { /* non-fatal */ }
                         passcodeTouch(true);
@@ -10906,7 +10911,7 @@
                         let msg = err.message;
                         if (/^(INVALID_LOGIN_CREDENTIALS|INVALID_PASSWORD|EMAIL_NOT_FOUND)/.test(c)) msg = 'That name and passcode don’t match. Check both and try again.';
                         else if (c.startsWith('TOO_MANY_ATTEMPTS')) msg = 'Too many tries. Wait a few minutes, then try again.';
-                        else if (c.startsWith('USER_DISABLED')) msg = 'This passcode has been switched off. Ask the fleet lead.';
+                        else if (c.startsWith('USER_DISABLED')) msg = 'This passcode has been switched off. Contact NSG for login details.';
                         pcShowError(msg);
                         pcCode.value = '';
                         wrap.classList.remove('shake'); void wrap.offsetWidth; wrap.classList.add('shake');
@@ -11001,7 +11006,7 @@
             } catch (e) { return; }
             if (!allowed) {
                 signOut();
-                setSyncStatus('🔒 Your passcode has been switched off — ask the fleet lead if you still need access.', '#e0a800');
+                setSyncStatus('🔒 Your passcode has been switched off — contact NSG if you still need access.', '#e0a800');
                 return;
             }
             passcodeTouch(false);
@@ -22877,7 +22882,7 @@
             // Signed out: the same public figures, opened by the way in. There is no
             // self-service sign-up — a passcode comes from an admin — so it says that.
             if (!isSignedIn()) out.push({ k: 'signin', tone: 'green', icon: '🔑',
-                html: '<b>Sign in for all details</b> · New? Ask the fleet lead for access', go: 'signin' });
+                html: '<b>Sign in for all details</b> · Contact NSG for login details', go: 'signin' });
             // 0 — what an editor posted, important first (a locked node: empty when signed out).
             liveNotices().forEach(n => out.push({ k: 'n:' + n.id, tone: n.tone === 'important' ? 'red' : n.tone === 'good' ? 'green' : 'notice',
                 icon: NOTICE_ICON[n.tone] || NOTICE_ICON.info, html: n.tone === 'important' ? `<b>${escAttr(n.text)}</b>` : escAttr(n.text), go: '' }));

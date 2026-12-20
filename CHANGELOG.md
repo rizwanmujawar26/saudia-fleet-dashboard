@@ -13,6 +13,11 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.269.0 — 2026-12-20 — Sign in button on Hardware, passcode first, "Contact NSG"
+- The locked Hardware notice has its own Sign in button.
+- The sign-in box always opens on Passcode; it used to reopen on whichever way was used last.
+- "Ask the fleet lead" wording is now "Contact NSG for login details" everywhere.
+
 ### v2.268.1 — 2026-12-20 — Reports printed while signed out say so
 - Both reports print "Hardware details not included. This copy was made without signing in." under the logos. Print only;
   absent when signed in.
