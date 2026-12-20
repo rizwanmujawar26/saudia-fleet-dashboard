@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.267.0 — 2026-12-20 — Home bar runs when signed out, with a sign-in message
+- Visitors get the same rotating messages (public figures only; posted messages stay behind sign-in) plus a first message,
+  "Sign in for all details · New? Ask the fleet lead for access", which opens the sign-in box.
+
 ### v2.266.0 — 2026-12-20 — Home bar: AOG and planned apart, every tail in view
 - "5 aircraft grounded · … +2" is now two messages: `3 AOG · …` (red) and `2 planned C-Check · …` (blue; "planned" alone when
   the reasons differ). "open IFC issues" reads `N IFC issues`.
