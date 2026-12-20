@@ -9476,8 +9476,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.273.1';
-        const APP_BUILD    = '2026.12.20.27';
+        const APP_VERSION  = '2.274.0';
+        const APP_BUILD    = '2026.12.20.28';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14256,7 +14256,11 @@
             {
                 id: 'ugo', label: 'UGO', name: 'UGO', host: 'IFE SERVER',
                 what: 'UGO — the IFE server application software',
-                verLabel: 'Version',
+                // Its page is the Wireless IFE category: the standard card lists all three IFE
+                // software, the rollout and the table below it track UGO.
+                page: 'Wireless IFE',
+                pageWhat: 'Middleware is the primary software; UGO and Airmap Tiles are secondary. The table tracks UGO.',
+                verLabel: 'UGO version',
                 norm: v => String(v || '').replace(/^dev-/i, ''),
                 // The whole fleet is on 6.3.1 (user), so an aircraft with no ugoVersion
                 // defaults to it — not to releases[0], the 6.3.0 it replaced.
@@ -14532,7 +14536,8 @@
             const cur = swTrackLatest(t), prev = swTrackPrev(t);
             // A two-mode track (Taurus) lists each mode's boot + OPER instead of the
             // combined '4063 · 3069' line, which would only repeat them.
-            const rows = (t.modes ? [] : [[t.verLabel, prev ? swRelLabel(prev) : '', swRelLabel(cur)]])
+            const group = t.page && swRefGroups().find(([g]) => g === t.page);
+            const rows = group ? group[1].map(([, item, o, n]) => [item, o, n]) : (t.modes ? [] : [[t.verLabel, prev ? swRelLabel(prev) : '', swRelLabel(cur)]])
                 .concat(t.comps.map(([k, l]) => [l, prev ? (prev.parts[k] || '') : '', cur.parts[k] || '']));
             return `<div class="media-widget swt-std">
                 <div class="media-widget-head">
@@ -14558,7 +14563,8 @@
                     ? `<div class="swt-last-tail">${escAttr(last.a.id)}</div>
                        <div class="swt-last-sub">${escAttr(fmtDate(last.date) || '')}${age ? ` <span class="age-pill">${age}</span>` : ''}</div>
                        <div class="swt-last-type">${escAttr(TYPE_SHORT_LABEL[last.a.type] || last.a.type || '')}</div>`
-                    : `<div class="swt-last-none">No aircraft on ${escAttr(st.latestV)} yet</div>`}
+                    : `<div class="swt-last-none">${!r.done.length ? `No aircraft on ${escAttr(st.latestV)} yet`
+                        : `${r.done.length} of ${r.total} aircraft on ${escAttr(st.latestV)}.<br>No update dates recorded.`}</div>`}
             </div>`;
         }
 
@@ -14572,8 +14578,8 @@
             const head = document.getElementById('swTrackHead');
             if (head) head.innerHTML = `
                 <div class="swt-title">
-                    <span class="swt-name">${escAttr(t.name)}</span>
-                    <span class="swt-what">${escAttr(t.what)}</span>
+                    <span class="swt-name">${escAttr(t.page || t.name)}</span>
+                    <span class="swt-what">${escAttr(t.pageWhat || t.what)}</span>
                 </div>
                 <div class="media-widget-section">
                     <span class="filter-group-label">Rollout</span>

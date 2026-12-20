@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.274.0 — 2026-12-20 — Wireless IFE page
+- The UGO page is titled Wireless IFE and its standard card lists Middleware, UGO and Airmap Tiles. Rollout and table still track UGO.
+- "Latest update" said "No aircraft on 6.3.1 yet" with all 54 on it, because no date was recorded. It now says that instead.
+
 ### v2.273.1 — 2026-12-20 — Reference standard: Modem & Antenna box
 - Thinkom sits with Taurus and Hughes in "Modem & Antenna"; the other box is Modman & Wireless IFE. Airmap Tiles previous reads 1.0.
 
