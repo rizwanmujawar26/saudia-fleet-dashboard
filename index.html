@@ -6986,6 +6986,8 @@
         .sws-mode b { font-size: 15px; font-weight: 800; color: #0f202d; letter-spacing: -0.3px; line-height: 1.25; }
         .sws-unit .sws-mode-l { flex-basis: 66px; }
         .swt-dev { color: #6f42c1; }
+        /* Four dropdowns in one row: narrower, so Comments stays on screen at 1280. */
+        .sw-track-table .swt-ife-row .edit-select { min-width: 0; width: 112px; }
         .sws-figs { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
         .sws-pct { font-weight: 800; color: #4a555f; }
         .sws-card.is-complete .sws-pct { color: #1e7e34; }
@@ -9483,8 +9485,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.278.0';
-        const APP_BUILD    = '2026.12.20.35';
+        const APP_VERSION  = '2.279.0';
+        const APP_BUILD    = '2026.12.20.36';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13694,6 +13696,7 @@
                     { node: 'ac', key: 'simRoaming',     label: 'SIM Roaming', kind: 'select', opts: [['', '— none —'], ['active', 'Active'], ['inactive', 'Inactive']] },
                     { node: 'ac', key: 'swVersion',      label: 'Middleware Version', kind: 'text', re: /^[0-9]+\.[0-9]+\.[0-9]+$/, hint: 'x.y.z' },
                     { node: 'ac', key: 'ugoVersion',     label: 'UGO Version', kind: 'text', re: /^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$/ },
+                    { node: 'ac', key: 'ifeMwVersion',   label: 'IFE Middleware', kind: 'text', re: /^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$/ },
                     { node: 'ac', key: 'tilesVersion',   label: 'Tiles Version', kind: 'text', re: /^[0-9A-Za-z][0-9A-Za-z.-]{0,19}$/ },
                     { node: 'ac', key: 'iphoStatus',     label: 'IPHO', kind: 'select', opts: [['', '— none —'], ['completed', 'Completed']] },
                     { node: 'ac', key: 'mg101Status',    label: 'MG101 Provisioning', kind: 'select', opts: [['', '— none —'], ['provisioned', 'Provisioned'], ['done', 'Done']] },
@@ -13878,7 +13881,7 @@
         }
         const AC_MOVE_FLEET = ['type', 'fit', 'scope', 'system', 'fleetStatus', 'comments', 'delivered', 'upcoming'];
         const AC_MOVE_AC = ['completionDate', 'otaPatchUTC', 'otaPatch3UTC', 'otaPatch4UTC', 'otaPatch5UTC', 'completionLocation', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'note', 'swVersion', 'retrofitLocation', 'retrofitStart', 'retrofitEnd', 'wifiVisibility', 'activatedDate', 'activationLocation', 'simRoaming', 'ugoVersion', 'tilesVersion', 'ops', 'opsLog', 'maintenance', 'media',
-            'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurusVersion', 'taurusDate', 'taurusLocation', 'taurusNote', 'ugoDate', 'ugoLocation', 'ugoNote', 'swNa', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
+            'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurusVersion', 'taurusDate', 'taurusLocation', 'taurusNote', 'ugoDate', 'ugoLocation', 'ugoNote', 'ifeMwVersion', 'swNa', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
         const AC_MOVE_SPEC = ['manufacturer', 'family', 'variant', 'engineMfr', 'engineModel', 'engineQty', 'seatConfig', 'seatBusiness', 'seatEconomy', 'seatTotal', 'deliveryDate', 'msn', 'remark', 'ifcPrevious', 'ifcNote', 'deliveryFlight'];
 
         async function acPatch(path, body, token) {
@@ -13958,7 +13961,7 @@
 
             // ── /aircraft (flat + deep-path leaves; never a group path beside a leaf) ──
             const acBody = {};
-            ['activatedDate', 'activationLocation', 'wifiVisibility', 'simRoaming', 'swVersion', 'ugoVersion', 'tilesVersion', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'otaPatchUTC', 'note', 'retrofitStart', 'retrofitEnd', 'retrofitLocation', 'completionDate', 'completionLocation'].forEach(k => {
+            ['activatedDate', 'activationLocation', 'wifiVisibility', 'simRoaming', 'swVersion', 'ugoVersion', 'tilesVersion', 'ifeMwVersion', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'otaPatchUTC', 'note', 'retrofitStart', 'retrofitEnd', 'retrofitLocation', 'completionDate', 'completionLocation'].forEach(k => {
                 if (c.ac[k] !== undefined) acBody[k] = c.ac[k] === '' ? null : c.ac[k];
             });
             // Operations Retired ⇄ Status Decommissioned: whichever was just changed decides.
@@ -14273,7 +14276,7 @@
                 // Its page is the Wireless IFE category: the standard card lists all three IFE
                 // software, the rollout and the table below it track UGO.
                 page: 'Wireless IFE',
-                pageWhat: 'Middleware, UGO and Airmap Tiles on the IFE server. Status covers UGO and Tiles.',
+                pageWhat: 'Middleware, UGO and Airmap Tiles on the IFE server. Status covers all three.',
                 verLabel: 'UGO version',
                 norm: v => String(v || '').replace(/^dev-/i, ''),
                 // The whole fleet is on 6.3.1 (user), so an aircraft with no ugoVersion
@@ -14335,7 +14338,7 @@
         // full (user, 2026-12-20). `long` on a Summary track overrides its short label in
         // the tables; the cards (too narrow, and tagged MODMAN) and Home keep the short one.
         // The reference standard groups them by unit, the main software first, then its supporting ones
-        // (user, 2026-12-20). ISP VM, MSP VM, the IFE middleware and Airmap Tiles are REFERENCE
+        // (user, 2026-12-20). ISP VM, MSP VM and MOS are REFERENCE
         // ONLY: no per-aircraft field, no count. Middleware, UGO and Tiles read the live
         // standards, so only the plain [previous, current] pairs here need editing by hand.
         const SW_MODMAN_MW = 'MODMAN Middleware';
@@ -14346,8 +14349,6 @@
             ispVm:  ['1.1.1', '1.2.1'],     // MV-SVA-ISP-MD-…, Display Interactive
             mspVm:  ['3.3.1', '4.6.0'],     // SES-MSP-VM-…, SES
             mos:    ['5.2.2', '5.2.5'],     // SES Multi-Orbit Switcher, runs inside the Modman
-            ifeMw:  ['6.0.1', '6.1.0'],     // SL-SVA-SF-…
-            tilesPrev: '1.0',               // current = TILES_LATEST
         };
         function swRefGroups() {
             const ugo = SW_TRACKS.find(t => t.id === 'ugo');
@@ -14359,9 +14360,9 @@
                     ['MOS', ...SW_REF_ONLY.mos],
                 ]],
                 ['Wireless IFE', [
-                    ['Middleware', ...SW_REF_ONLY.ifeMw],
+                    ['Middleware', ...IFE_PARTS.mw.releases.slice(-2)],
                     ['UGO', swRelLabel(swTrackPrev(ugo)), swRelLabel(swTrackLatest(ugo))],
-                    ['Airmap Tiles', SW_REF_ONLY.tilesPrev, TILES_LATEST],
+                    ['Airmap Tiles', ...IFE_PARTS.tiles.releases.slice(-2)],
                 ]],
             ];
         }
@@ -14456,15 +14457,18 @@
         function swIsNa(a, s) { return !!swNaOf(a) && !s.isLatest; }
         // Rollout of one track over the software fleet: who is on the standard, who is
         // not, and the most recent aircraft to reach it. N/A aircraft sit apart (`na`).
-        function swRollout(st, fleet) {
+        // `unit` = judge the whole box, not the track: Wireless IFE is done only when Middleware,
+        // UGO and Tiles all are (the menu tab and its Summary widget).
+        function swRollout(st, fleet, unit) {
             fleet = fleet || swFleet();
             const done = [], pending = [], na = [];
             let last = null;
             fleet.forEach(a => {
                 const s = st.state(a);
                 if (swIsNa(a, s)) { na.push(a); return; }
-                (s.isLatest ? done : pending).push(a);
-                if (s.isLatest && s.date) {
+                const ok = s.isLatest && (!unit || st.id !== 'ugo' || (ifePartOf('mw', a).isLatest && ifePartOf('tiles', a).isLatest));
+                (ok ? done : pending).push(a);
+                if (ok && s.date) {
                     const k = toISODate(s.date) || '';
                     if (!last || k > last.iso) last = { iso: k, a, date: s.date, loc: s.loc };
                 }
@@ -14537,7 +14541,7 @@
             // the fleet ("1/42"); a full rollout reads as a tick so it stops asking for
             // attention.
             const badgeFor = st => {
-                const r = swRollout(st, fleet);
+                const r = swRollout(st, fleet, true);
                 return r.done.length === r.total ? '✓' : `${r.done.length}/${r.total}`;
             };
             const tracks = swSummaryTracks();
@@ -14624,24 +14628,38 @@
 
         // Wireless IFE page: a widget each for the server's Middleware, UGO and Airmap Tiles
         // (user, 2026-12-20). They carry the versions, so this page has no Current standard box.
-        // ⚠️ IFE Middleware has no per-aircraft field: the user confirmed the WHOLE fleet is on
-        //   6.1.0, so its count is simply the fleet. A 6.2 rollout needs a real field (and rule) first.
-        const TILES_RELEASES = ['1.0', '2.0'];   // oldest first, like SW_TRACKS releases; last = TILES_LATEST
-        // No record → the current standard, like UGO's baseline (whole fleet on it, user).
-        function tilesStateOf(a) {
-            const v = a.tilesVersion || TILES_LATEST;
-            return { v, recorded: !!a.tilesVersion, isLatest: v === TILES_LATEST };
+        // Each is set per aircraft on /aircraft/{tail}: ifeMwVersion · ugoVersion · tilesVersion.
+        // To start a rollout, ADD the new version at the end of `releases`; never move
+        // `baseline` — it is what the user confirmed the whole fleet had on 20-Dec-2026, and it
+        // is what an aircraft with nothing recorded is taken to be on.
+        const IFE_PARTS = {
+            mw:    { field: 'ifeMwVersion', col: 'Middleware', releases: ['6.0.1', '6.1.0'], baseline: '6.1.0' },
+            tiles: { field: 'tilesVersion', col: 'Tiles version', releases: ['1.0', '2.0'], baseline: '2.0' },
+        };
+        function ifePartOf(key, a) {
+            const p = IFE_PARTS[key], v = a[p.field] || p.baseline;
+            return { v, recorded: !!a[p.field], isLatest: v === p.releases[p.releases.length - 1] };
+        }
+        function ifePartCell(key, a, rowEdit) {
+            const p = IFE_PARTS[key], s = ifePartOf(key, a), latest = p.releases[p.releases.length - 1];
+            return `<td data-sort="${escAttr(s.v)}"${s.recorded ? '' : ' title="Fleet standard — not set on this aircraft"'}>${rowEdit
+                ? `<select class="edit-select" data-id="${escAttr(a.id)}" data-field="${p.field}" onchange="handleAircraftEdit(this)">${
+                    [...new Set(p.releases.concat(s.v))].reverse().map(v => `<option value="${escAttr(v)}" ${v === s.v ? 'selected' : ''}>${escAttr(v)}${v === latest ? ' (current)' : ''}</option>`).join('')}</select>`
+                : swVerPill(s.v, s.isLatest)}</td>`;
+        }
+        function ifePartCard(key, label, all, base) {
+            const r = IFE_PARTS[key].releases, on = a => ifePartOf(key, a).isLatest;
+            return swCard({ ...base, label, doneList: all.filter(on), pendingList: all.filter(a => !on(a)),
+                            doneLabel: r[r.length - 1], pendLabel: r[r.length - 2] });
         }
         function swIfeCards(t, r) {
             const all = r.done.concat(r.pending);
-            const [mwPrev, mwCur] = SW_REF_ONLY.ifeMw;
             const isDev = a => swTrackState(t, a).dev;
             const base = { doneWord: 'Updated', allDoneMsg: 'Whole fleet on the current standard', naList: r.na };
-            return swCard({ ...base, label: 'Middleware', doneList: all, pendingList: [], doneLabel: mwCur, pendLabel: mwPrev })
+            return ifePartCard('mw', 'Middleware', all, base)
                  + swCard({ ...base, label: 'UGO', doneList: r.done.filter(a => !isDev(a)), devList: r.done.filter(isDev), pendingList: r.pending,
                             doneLabel: swRelLabel(swTrackLatest(t)), pendLabel: swRelLabel(swTrackPrev(t)) })
-                 + swCard({ ...base, label: 'Airmap Tiles', doneList: all.filter(a => tilesStateOf(a).isLatest), pendingList: all.filter(a => !tilesStateOf(a).isLatest),
-                            doneLabel: TILES_LATEST, pendLabel: SW_REF_ONLY.tilesPrev });
+                 + ifePartCard('tiles', 'Airmap Tiles', all, base);
         }
         function renderSwTrackView() {
             const t = swTrackById(swView);
@@ -14672,8 +14690,8 @@
 
             // Header — the same reading order as Middleware: the date it happened first.
             const thead = document.getElementById('swTrackThead');
-            const cols = [t.id === 'ugo' ? 'Install Date' : 'Update Date', 'Aircraft', 'Status', t.verLabel]
-                .concat(t.id === 'ugo' ? ['Tiles version'] : [])
+            const cols = [t.id === 'ugo' ? 'Install Date' : 'Update Date', 'Aircraft', 'Status']
+                .concat(t.id === 'ugo' ? [IFE_PARTS.mw.col, t.verLabel, IFE_PARTS.tiles.col] : [t.verLabel])
                 .concat(swTableComps(t).map(c => c[1])).concat(['Site', 'Comments']);
             if (thead) thead.innerHTML = '<tr><th>#</th>' + cols.map((c, i) => {
                 const n = i + 1;
@@ -14697,8 +14715,8 @@
             tbody.innerHTML = rows.map(({ a, s }, idx) => {
                 const gone = isRetired(a), rowEdit = editMode && !gone;   // a retired record is frozen
                 const na = gone;
-                const tiles = t.id === 'ugo' ? tilesStateOf(a) : null;   // Wireless IFE only
-                const ok = s.isLatest && (!tiles || tiles.isLatest);
+                const ife = t.id === 'ugo';   // the Wireless IFE page: three software on one server
+                const ok = s.isLatest && (!ife || (ifePartOf('mw', a).isLatest && ifePartOf('tiles', a).isLatest));
                 const status = gone ? 'retired' : !ok ? 'pending' : s.dev ? 'dev' : 'updated';
                 const id = escAttr(a.id);
                 const f = k => `${t.id}${k}`;
@@ -14736,21 +14754,19 @@
                 else if (status === 'dev') statusCell = '<span class="status-badge swt-devst" title="On the DEV (lab) build of the current version">Dev version</span>';
                 else if (ok) statusCell = '<span class="status-badge status-completed">Updated</span>';
                 else statusCell = '<span class="status-badge swt-pending">Pending</span>';
-                const tilesCell = !tiles ? '' : `<td data-sort="${escAttr(tiles.v)}">${rowEdit
-                    ? `<select class="edit-select" data-id="${id}" data-field="tilesVersion" onchange="handleAircraftEdit(this)">${
-                        [...new Set(TILES_RELEASES.concat(tiles.v))].reverse().map(v => `<option value="${escAttr(v)}" ${v === tiles.v ? 'selected' : ''}>${escAttr(v)}${v === TILES_LATEST ? ' (current)' : ''}</option>`).join('')}</select>`
-                    : swVerPill(tiles.v, tiles.isLatest) + (tiles.recorded ? '' : '<span class="swt-assumed" title="Not recorded — shown on the fleet standard">baseline</span>')}</td>`;
+                const mwCell = ife ? ifePartCell('mw', a, rowEdit) : '';
+                const tilesCell = ife ? ifePartCell('tiles', a, rowEdit) : '';
                 const compCells = swTableComps(t).map(([k]) => {
                     const val = s.rel ? (s.rel.parts[k] || '') : '';
                     return `<td data-sort="${escAttr(val)}"><span class="swt-comp ${s.isLatest ? 'is-new' : 'is-old'}">${escAttr(val || '—')}</span></td>`;
                 }).join('');
-                const search = [a.id, s.v, s.label, s.raw, TYPE_SHORT_LABEL[a.type] || a.type, tiles ? tiles.v : '', s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
-                return `<tr class="${ok ? 'completed' : ''}${na ? ' swt-na-row' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
+                const search = [a.id, s.v, s.label, s.raw, TYPE_SHORT_LABEL[a.type] || a.type, ife ? ifePartOf('mw', a).v + ' ' + ifePartOf('tiles', a).v : '', s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
+                return `<tr class="${ok ? 'completed' : ''}${na ? ' swt-na-row' : ''}${ife ? ' swt-ife-row' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
                     <td data-sort="${id}">${swTailCell(a)}</td>
                     <td data-sort="${status}">${statusCell}</td>
-                    <td data-sort="${escAttr(s.v)}">${verCell}</td>
+                    ${mwCell}<td data-sort="${escAttr(s.v)}">${verCell}</td>
                     ${tilesCell}${compCells}
                     <td data-sort="${escAttr(s.loc)}">${siteCell}</td>
                     <td class="col-comment" data-sort="${escAttr(s.note)}">${noteCell}</td>
@@ -14821,7 +14837,7 @@
             if (!host) return;
             const fleet = swListFleet();   // lists retired too; the rollouts below do not count them
             const tracks = swSummaryTracks();
-            const rolls = tracks.map(st => swRollout(st));
+            const rolls = tracks.map(st => swRollout(st, null, true));
             const cards = tracks.map((st, i) => swSummaryCard(st, rolls[i])).join('');
 
             // Reference standard — what "up to date" means, component by component, so

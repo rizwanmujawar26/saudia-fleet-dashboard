@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.279.0 — 2026-12-20 — IFE Middleware set per aircraft
+- New `/aircraft/{tail}/ifeMwVersion` (rules deployed): its own column, edit choice and real count on the Wireless IFE page.
+- Nothing recorded = 6.1.0, the version the whole fleet was confirmed on. Versions for Middleware and Tiles live in `IFE_PARTS`.
+
 ### v2.278.0 — 2026-12-20 — Wireless IFE: UGO and Tiles apart, DEV shown as its own share
 - A widget each for Middleware, UGO and Airmap Tiles. UGO on the DEV build is its own purple share of the bar
   and its own status, never Pending.
