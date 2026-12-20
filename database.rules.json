@@ -313,6 +313,23 @@
       }
     },
 
+    "notices": {
+      ".read": "auth != null && (root.child('editors').child(auth.uid).val() === true || root.child('viewers').child(auth.uid).val() === true)",
+
+      "$id": {
+        ".write": "auth != null && root.child('editors').child(auth.uid).val() === true",
+        ".validate": "newData.hasChildren(['text', 'tone', 'createdAt'])",
+
+        "text":      { ".validate": "newData.isString() && newData.val().length >= 1 && newData.val().length <= 90" },
+        "tone":      { ".validate": "newData.isString() && newData.val().matches(/^(info|important|good)$/)" },
+        "until":     { ".validate": "newData.isString() && newData.val().matches(/^[0-9]{2}-[A-Z][a-z]{2}-[0-9]{4}$/)" },
+        "createdAt": { ".validate": "newData.isString() && newData.val().length <= 30" },
+        "createdBy": { ".validate": "newData.isString() && newData.val().length <= 120" },
+
+        "$other":    { ".validate": false }
+      }
+    },
+
     "flights": {
       ".read": true,
 

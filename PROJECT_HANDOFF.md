@@ -1951,6 +1951,13 @@ gives the Fleet column its badge, the Timeline its pinned entry and the Fleet
 Composition strip its red card. A new state joins all three by being added to
 `OPS_STATES` with that flag — there is nothing else to wire.
 
+### Home bar carousel and /notices (v2.262.0)
+
+`homeHighlights()` returns the messages, each with a stable `k`; `homeHelloKey` holds the one
+on show. A new automatic message is one `out.push({ k, tone, icon, html, go })` there (`go`
+may be `tab:fleet`). `/notices/{id}`: text (≤ 90), tone (info|important|good), until
+(DD-Mon-YYYY, inclusive), createdAt, createdBy. Locked: in `LOCKED_NODES`, dropped at sign-out.
+
 ### Upcoming (v2.261.0)
 
 `/fleet/{tail}/upcoming: true` beside `delivered: false` — the next airframe(s) due. NOT an

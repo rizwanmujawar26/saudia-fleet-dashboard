@@ -13,6 +13,13 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.262.0 — 2026-12-20 — Home bar rotates by itself + posted messages
+- The highlight on the Home greeting bar is a carousel: 6 s each, one fixed width and text size, paused while pointed at,
+  focused, off screen, or under reduced motion. `n/N ›` still steps by hand. Position is kept by message key.
+- New standing messages: next delivery, WiFi fleet size, latest media cycle, newest aircraft in service.
+- **Posted messages**: editors use 📣 to add a message (Update / Important / Good news, optional last day). New locked
+  node `/notices`; only signed-in people see them.
+
 ### v2.261.4 — 2026-12-20 — Greeting bar no longer says "All clear" before the data is in
 - It was painted at sign-in, ahead of the fleet data, and repainted only once a minute: "All clear · 0 aircraft". It now
   reads "Loading fleet status…" until /aircraft, /fleet and /issues are read, and repaints with every data refresh.

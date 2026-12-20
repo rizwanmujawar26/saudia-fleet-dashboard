@@ -18,7 +18,7 @@
 
 const FEED_DB = 'https://saudia-fleet-dashboard-default-rtdb.firebaseio.com';
 const FEED_NODES = ['fleet', 'fleetSpecs', 'configs', 'aircraft', 'aircraftModem', 'activities', 'issues',
-  'hardware', 'units', 'mediaLoads', 'mediaCycles', 'mediaCycleDisks', 'modmans', 'avr', 'assets', 'flights', 'audit'];
+  'hardware', 'units', 'mediaLoads', 'mediaCycles', 'mediaCycleDisks', 'modmans', 'avr', 'assets', 'flights', 'notices', 'audit'];
 const FEED_HOUR = 6;                 // daily refresh, Asia/Riyadh (appsscript.json timeZone)
 const FEED_CHANGES_KEEP_DAYS = 90;   // rows older than this drop off the Changes tab
 const FEED_CELL_MAX = 45000;         // Sheets refuses cells over 50,000 characters
@@ -323,6 +323,9 @@ function buildTabs(d, nowMs) {
     'Distance (km)', 'FR24 id', 'Note'], entries(d.flights).map(([id, f]) =>
     [id, f.tail, f.date, f.kind, f.flight, f.callsign, [f.fromIata, f.from].filter(Boolean).join(' '),
       [f.toIata, f.to].filter(Boolean).join(' '), f.dep, f.durMin, f.distanceKm, f.fr24Id, f.note].map(txt)));
+
+  add('Home messages', ['Id', 'Message', 'Type', 'Show until', 'Posted', 'Posted by'], entries(d.notices).map(([id, n]) =>
+    [id, n.text, n.tone, n.until, fmtStamp(n.createdAt), n.createdBy].map(txt)));
 
   // Edit log — the dashboard's own /audit trail for the last 7 days (who changed what).
   const since = (nowMs || Date.now()) - 7 * 864e5, edits = [];
