@@ -9445,8 +9445,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.269.1';
-        const APP_BUILD    = '2026.12.20.20';
+        const APP_VERSION  = '2.269.2';
+        const APP_BUILD    = '2026.12.20.21';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -18120,7 +18120,7 @@
                 wifiRow,
                 // Roaming PLAN (Global/Local) from the fitted SIM, as a pill — not the
                 // active/inactive toggle. Global reads blue, Local grey.
-                ['SIM roaming', (rm => rm ? (rm === 'global' ? 'Global' : 'Local') : '')(simRoamingOf(tail)),
+                !isSignedIn() ? ['SIM roaming', 'Sign in to view', 'pill-grey'] : ['SIM roaming', (rm => rm ? (rm === 'global' ? 'Global' : 'Local') : '')(simRoamingOf(tail)),
                     (rm => rm === 'global' ? 'pill-blue' : (rm === 'local' ? 'pill-grey' : ''))(simRoamingOf(tail))],
             ];
             return {
@@ -19322,7 +19322,8 @@
             if (!isHbcAc) {
                 const comm = c => c === 'done' ? ['ok', 'Commissioned'] : c === 'todo' ? ['warn', 'Pending'] : ['na', 'N/A'];
                 const simOn = simCards().find(x => x.tailShown === v.aircraft && (x.status === 'active' || x.status === 'fault'));
-                const links = [
+                // Signed out the registers are locked, not empty: never report that as "not fitted".
+                const links = !isSignedIn() ? ['Taurus', 'Hughes', '4G SIM'].map(n => [n, ['na', 'Sign in to view']]) : [
                     ['Taurus', modman ? comm(modman.commTaurus) : ['na', 'No MODMAN']],
                     ['Hughes', modman ? comm(modman.commHughes) : ['na', 'No MODMAN']],
                     ['4G SIM', !simOn ? ['na', 'Not fitted'] : simOn.status === 'fault' ? ['bad', 'Faulty'] : ['ok', 'Active']],
@@ -19330,7 +19331,8 @@
                 const ICO = { ok: '\u2713', warn: '!', bad: '\u2715', na: '\u2013' };
                 const PILL = { ok: 'pill-green', warn: 'pill-amber', bad: 'pill-red', na: 'pill-grey' };
                 const okN = links.filter(l => l[1][0] === 'ok').length;
-                const sum = `<span class="sh-r"><span class="pill ${okN === links.length ? 'pill-green' : 'pill-amber'}">${okN} of ${links.length} active</span></span>`;
+                const sum = !isSignedIn() ? '<span class="sh-r"><span class="pill pill-grey">Details hidden</span></span>'
+                    : `<span class="sh-r"><span class="pill ${okN === links.length ? 'pill-green' : 'pill-amber'}">${okN} of ${links.length} active</span></span>`;
                 connCard = `<div class="spec-card spec-wide conn-card"><div class="spec-head">Modems${sum}</div><div class="conn-row">${links.map(([name, [k, label]]) =>
                     `<div class="conn-item conn-${k}"><span class="conn-ico">${ICO[k]}</span><span class="conn-name">${name}</span><span class="pill ${PILL[k]} conn-st">${label}</span></div>`).join('')}</div></div>`;
             }

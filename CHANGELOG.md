@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.269.2 — 2026-12-20 — Signed-out visit report no longer says "No MODMAN"
+- The Modems strip read "No MODMAN / Not fitted / 0 of 3 active" when the registers were only locked. Signed out it now reads
+  "Sign in to view" with "Details hidden"; SIM Roaming likewise instead of a dash. Signed-in reports are unchanged.
+
 ### v2.269.1 — 2026-12-20 — Caution only where something is hidden
 - The signed-out caution is off Software, Media and Fleet. It stays on Home, Hardware, Maintenance and the reports.
 
