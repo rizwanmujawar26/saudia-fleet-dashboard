@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.261.4 — 2026-12-20 — Greeting bar no longer says "All clear" before the data is in
+- It was painted at sign-in, ahead of the fleet data, and repainted only once a minute: "All clear · 0 aircraft". It now
+  reads "Loading fleet status…" until /aircraft, /fleet and /issues are read, and repaints with every data refresh.
+
 ### v2.261.3 — 2026-12-20 — Fleet order: AOG below
 - AOG aircraft sit below the in-service and C-check aircraft, above the upcoming ones, in the default Fleet order.
 

@@ -9338,8 +9338,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.261.3';
-        const APP_BUILD    = '2026.12.20.05';
+        const APP_VERSION  = '2.261.4';
+        const APP_BUILD    = '2026.12.20.06';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9362,6 +9362,10 @@
         // unreachable, so the page still renders offline.
         let fleetRoster = aircraftStatic.slice();
 
+        // Which nodes have really been read. The greeting bar claims "All clear" only once
+        // all three it is judged on are in: an unread store looks exactly like an empty one.
+        const nodesRead = new Set();
+        function fleetStatusKnown() { return ['aircraft', 'fleet', 'issues'].every(n => nodesRead.has(n)); }
         function setFleetRoster(data) {
             const rows = Object.entries(data || {}).map(([id, v]) => ({
                 id, type: v.type,
@@ -9377,7 +9381,7 @@
                 // placeholder registration shown as UNKNOWN until the real tail is set.
                 delivered: v.delivered, upcoming: !!v.upcoming, regUnknown: !!v.regUnknown,
             }));
-            if (rows.length) fleetRoster = rows.sort((a, b) => a.id.localeCompare(b.id));
+            if (rows.length) { fleetRoster = rows.sort((a, b) => a.id.localeCompare(b.id)); nodesRead.add('fleet'); }
         }
 
         function rebuildAircraftData() {
@@ -9587,6 +9591,7 @@
                 .then(r => r.json())
                 .then(data => {
                     aircraftLive = data || {};
+                    if (data && !data.error) nodesRead.add('aircraft');
                     markDataSync();
                     renderAll();
                     startLiveStream();
@@ -9619,6 +9624,7 @@
                 unitsLive      = un || {};
                 activitiesLive = ac || {};
                 issuesLive     = is || {};
+                if (is) nodesRead.add('issues');   // null may be a failed read; the poll settles it
                 mediaLoadsLive = ml || {};
                 modmansLive    = mm || {};
                 fleetSpecsLive = fs || {};
@@ -9701,6 +9707,7 @@
                     const res = await fetchWithTimeout(url, {}, 15000);
                     if (!res.ok) continue;
                     const text = await res.text();
+                    nodesRead.add(node);
                     if (lowTrafficSnapshot[node] === text) continue;   // nothing moved
                     lowTrafficSnapshot[node] = text;
                     assign(JSON.parse(text));
@@ -22777,6 +22784,7 @@
 
         // Ranked list of what is worth saying right now. Each: { tone, icon, html, go }.
         function homeHighlights() {
+            if (!fleetStatusKnown()) return [{ tone: '', icon: '⏳', html: 'Loading fleet status…', go: 'list' }];
             const out = [];
             const regs = list => {
                 const shown = list.slice(0, 3).map(escAttr).join(' · ');
@@ -31066,6 +31074,7 @@
             if (maintCard) maintCard.closest('.metric-card').classList.toggle('alert-clear', maintCount === 0);
 
             renderTimeline();
+            renderHomeHello();  // its highlight counts the same data; the minute timer is too slow
             renderSysBar();     // fleet count and the open panel follow the same data
             updateTabCounts();  // the menu badges read the same figures
         }
