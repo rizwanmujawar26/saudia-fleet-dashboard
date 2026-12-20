@@ -7318,7 +7318,7 @@
                                 <th class="sortable-th" data-col="5" data-label="OTA PATCH#5" onclick="sortAircraftTable(5)">OTA PATCH#5</th>
                                 <th class="sortable-th" data-col="6" data-label="Aircraft" onclick="sortAircraftTable(6)">Aircraft</th>
                                 <th class="sortable-th" data-col="7" data-label="Status" onclick="sortAircraftTable(7)">Status</th>
-                                <th class="sortable-th" data-col="8" data-label="Middleware" onclick="sortAircraftTable(8)">Middleware</th>
+                                <th class="sortable-th" data-col="8" data-label="MODMAN Middleware" onclick="sortAircraftTable(8)">MODMAN Middleware</th>
                                 <th class="sortable-th" data-col="9" data-label="Middleware Site" onclick="sortAircraftTable(9)">Middleware Site</th>
                                 <th class="sortable-th col-comment" data-col="10" data-label="Comments" onclick="sortAircraftTable(10)">Comments</th>
                             </tr>
@@ -9473,8 +9473,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.271.0';
-        const APP_BUILD    = '2026.12.20.23';
+        const APP_VERSION  = '2.272.0';
+        const APP_BUILD    = '2026.12.20.24';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14309,6 +14309,16 @@
                 ],
             },
         ];
+        // The IFE server runs its OWN middleware (host OS), beside the MODMAN one that the
+        // dashboard has always called "Middleware" — so on the Software page both are named in
+        // full (user, 2026-12-20). `long` on a Summary track overrides its short label in
+        // the sub-menu and tables; the cards (too narrow, and tagged MODMAN) and Home keep the short one.
+        // IFE middleware (main) and Tiles (support) are REFERENCE ONLY: rows in the Summary's
+        // standard table, no per-aircraft field, no count. The whole fleet is on 6.1.0 (user).
+        // ⚠️ A new release = move `cur` to `prev` here (Tiles' current is TILES_LATEST).
+        const SW_MODMAN_MW = 'MODMAN Middleware';
+        const IFE_MIDDLEWARE = { label: 'IFE Middleware', prev: '6.0.1', cur: '6.1.0' };
+        const IFE_TILES = { label: 'Tiles / Maps', prev: 'HD V2' };
         const SW_TRACK_SITES = ['Jeddah', 'Riyadh', 'Qatar'];
         const SW_VIEWS = ['summary', 'ground', 'middleware'].concat(SW_TRACKS.map(t => t.id));
         // The sub-tab on screen. Remembered per viewer (a convenience, never relied on).
@@ -14350,7 +14360,7 @@
         // same way: latest/previous version, and per aircraft {v, isLatest, date, loc}.
         function swSummaryTracks() {
             const mw = {
-                id: 'middleware', label: 'Middleware', name: 'Middleware', host: 'MODMAN',
+                id: 'middleware', label: 'Middleware', long: SW_MODMAN_MW, name: SW_MODMAN_MW, host: 'MODMAN',
                 latestV: latestSwVersion(), prevV: SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '',
                 state: a => ({ v: swVersionOf(a), label: swVersionOf(a), isLatest: swVersionOf(a) === latestSwVersion(),
                                date: a.completionDate || '', loc: a.completionLocation || '' }),
@@ -14449,7 +14459,7 @@
             const tracks = swSummaryTracks();
             el.innerHTML = seg('summary', 'SUMMARY', '', 'Every software track at a glance')
                 + seg('ground', 'COMMISSION', '', 'On-aircraft sheet: MODMAN, Taurus TID and Hughes Chassis ID per tail')
-                + tracks.map(st => seg(st.id, st.label.replace(/^[A-Za-z]+/, w => w.toUpperCase()), badgeFor(st),
+                + tracks.map(st => seg(st.id, (st.long || st.label).toUpperCase(), badgeFor(st),
                     `${st.name} — current standard ${st.latestV}`)).join('');
         }
 
@@ -14702,13 +14712,15 @@
             // Two boxes side by side, so the fleet table below stays in view: modem
             // software (Taurus, Hughes) on the right, everything else on the left.
             const stdRows = [], stdModem = [];
-            stdRows.push(['Middleware', 'Version', SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '', latestSwVersion(), '']);
+            stdRows.push([SW_MODMAN_MW, 'Main software', SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '', latestSwVersion(), '']);
+            stdRows.push([IFE_MIDDLEWARE.label, 'Main software', IFE_MIDDLEWARE.prev, IFE_MIDDLEWARE.cur, '']);
             SW_TRACKS.forEach(t => {
                 const cur = swTrackLatest(t), prev = swTrackPrev(t) || { v: '', parts: {} };
                 const rows = ['taurus', 'hughes'].includes(t.id) ? stdModem : stdRows;
                 // Two-mode tracks (Taurus) go straight to their per-mode rows.
-                if (!t.modes) rows.push([t.label, t.verLabel, swRelLabel(prev), swRelLabel(cur), cur.ref || '']);
+                if (!t.modes) rows.push([t.label, t.id === 'ugo' ? 'IFE support' : t.verLabel, swRelLabel(prev), swRelLabel(cur), cur.ref || '']);
                 t.comps.forEach(([k, l], i) => rows.push([t.modes && i === 0 ? t.label : '', l, prev.parts[k] || '', cur.parts[k] || '', '']));
+                if (t.id === 'ugo') rows.push([IFE_TILES.label, 'IFE support', IFE_TILES.prev, TILES_LATEST, '']);
             });
             const stdHtml = rows => `<table class="sws-std">
                 <thead><tr><th>Track</th><th>Item</th><th>Previous</th><th>Current</th></tr></thead>
@@ -14758,7 +14770,7 @@
                     <td data-sort="${lastIso ? lastIso.replace(/-/g, '') : '00000000'}">${lastIso ? `<span class="fleet-date">${escAttr(fmtDate(lastIso))}</span>` : '<span class="fleet-notset">—</span>'}</td>
                 </tr>`;
             }).join('');
-            const headCols = ['Aircraft'].concat(tracks.map(st => st.label)).concat(['Current', 'Last update']);
+            const headCols = ['Aircraft'].concat(tracks.map(st => st.long || st.label)).concat(['Current', 'Last update']);
 
             // A live refresh redraws the page: keep a phone's swipe position.
             const refScroll = (host.querySelector('.sws-grid') || { scrollLeft: 0 }).scrollLeft;

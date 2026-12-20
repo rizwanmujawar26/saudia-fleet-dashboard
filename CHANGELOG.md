@@ -13,6 +13,11 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.272.0 — 2026-12-20 — IFE server middleware and Tiles on the Software Summary
+- Reference table: IFE Middleware 6.0.1 → 6.1.0 (main) and Tiles / Maps HD V2 → 2.0 (support, beside UGO). Reference only:
+  no per-aircraft field and no count.
+- The MODMAN one is now "MODMAN Middleware" on the Software page, so the two are not confused. Home and reports keep "Middleware".
+
 ### v2.271.0 — 2026-12-20 — Admin, Editor and Viewer roles, set on the Access page
 - The Access chip opens "People and roles" (admins only): everyone with access, grouped by role, with a role menu on each row.
   Add a person by passcode (Viewer or Editor) or by email account (any role; Firebase emails a set-password link).
