@@ -9478,8 +9478,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.276.0';
-        const APP_BUILD    = '2026.12.20.33';
+        const APP_VERSION  = '2.277.0';
+        const APP_BUILD    = '2026.12.20.34';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14600,7 +14600,7 @@
             const age = last ? activationAge(last.date) : '';
             return `<div class="media-widget swt-last">
                 <div class="media-widget-head">
-                    <span class="media-widget-label">Latest update</span>
+                    <span class="media-widget-label">${st.id === 'ugo' ? 'Latest install' : 'Latest update'}</span>
                     ${last && last.loc ? `<span class="media-size-pill">${escAttr(last.loc)}</span>` : ''}
                 </div>
                 ${last
@@ -14612,6 +14612,22 @@
             </div>`;
         }
 
+        // Wireless IFE page: one widget for the server's Middleware, one for UGO + Airmap Tiles
+        // (user, 2026-12-20). They carry the versions, so this page has no Current standard box.
+        // ⚠️ IFE Middleware has no per-aircraft field: the user confirmed the WHOLE fleet is on
+        //   6.1.0, so its count is simply the fleet. A 6.2 rollout needs a real field first.
+        function swIfeCards(t, r) {
+            const all = r.done.concat(r.pending);
+            const [mwPrev, mwCur] = SW_REF_ONLY.ifeMw;
+            const ugoCur = swRelLabel(swTrackLatest(t)), ugoPrev = swRelLabel(swTrackPrev(t));
+            const onBoth = a => swTrackState(t, a).isLatest && (a.tilesVersion || TILES_LATEST) === TILES_LATEST;
+            const msg = 'Whole fleet on the current standard';
+            return swCard({ label: 'Middleware', doneList: all, pendingList: [], doneWord: 'Updated',
+                            doneLabel: mwCur, pendLabel: mwPrev, allDoneMsg: msg, naList: r.na })
+                 + swCard({ label: 'UGO & Airmap Tiles', doneList: all.filter(onBoth), pendingList: all.filter(a => !onBoth(a)), doneWord: 'Updated',
+                            doneLabel: `UGO ${ugoCur} · Tiles ${TILES_LATEST}`, pendLabel: `${ugoPrev} · ${SW_REF_ONLY.tilesPrev}`,
+                            allDoneMsg: msg, naList: r.na });
+        }
         function renderSwTrackView() {
             const t = swTrackById(swView);
             if (!t) return;
@@ -14628,13 +14644,13 @@
                 <div class="media-widget-section">
                     <span class="filter-group-label">Rollout</span>
                     <div class="media-widget-strip sw-strip swt-strip">
-                        ${swCard({
+                        ${t.id === 'ugo' ? swIfeCards(t, r) : swCard({
                             label: `${t.label} ${swRelLabel(cur)}`, doneList: r.done, pendingList: r.pending,
                             doneWord: 'Updated', doneLabel: swRelLabel(cur), pendLabel: prev ? swRelLabel(prev) : 'older',
                             allDoneMsg: 'Whole fleet on the current standard',
                             naList: r.na,
                         })}
-                        ${swStandardCard(t)}
+                        ${t.id === 'ugo' ? '' : swStandardCard(t)}
                         ${swLatestCard(st, r)}
                     </div>
                 </div>`;

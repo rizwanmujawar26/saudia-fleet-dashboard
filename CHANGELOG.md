@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.277.0 — 2026-12-20 — Wireless IFE page: two software widgets
+- One widget for Middleware (6.1.0), one for UGO + Airmap Tiles (counted only when both are current).
+  They carry current and previous versions, so the Current standard box is gone from this page.
+
 ### v2.276.0 — 2026-12-20 — Install dates for the Wireless IFE software
 - With no recorded UGO date, the install date is the first IFE server fitment or the activation
   date, whichever is earlier (`ifeSwInstall`). Derived, nothing written; later server swaps do not move it.
