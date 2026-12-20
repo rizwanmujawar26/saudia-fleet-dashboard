@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.1 — 2026-12-21 — ISP VM / MSP VM widgets on Modman; Modman status = Middleware
+- Software › Modman: an ISP VM and an MSP VM widget after Middleware.
+- The Modman menu tab, Summary and Home cards count Middleware only again; ISP/MSP stay in the Summary table.
+
 ### v2.280.0 — 2026-12-21 — ISP VM and MSP VM tracked per aircraft; Summary table grouped
 - New `/aircraft/{tail}/ispVmVersion` and `mspVmVersion` (rules deployed; unset = 3.2.2 / 5.2.5). Edited on Software › Modman,
   stacked MW · ISP · MSP in one "Modman Software" column (two more columns made the table 1275px in 1163px at 1280).

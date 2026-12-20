@@ -9493,8 +9493,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.280.0';
-        const APP_BUILD    = '2026.12.21.03';
+        const APP_VERSION  = '2.280.1';
+        const APP_BUILD    = '2026.12.21.04';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14230,6 +14230,9 @@
                     doneLabel: latest, pendLabel,
                     allDoneMsg: 'Whole fleet on the latest build',
                 }) +
+                // ISP VM and MSP VM, each its own widget (user, 2026-12-21).
+                ifePartCard('isp', 'ISP VM', active, { doneWord: 'Updated', allDoneMsg: 'Whole fleet on the current standard' }) +
+                ifePartCard('msp', 'MSP VM', active, { doneWord: 'Updated', allDoneMsg: 'Whole fleet on the current standard' }) +
                 swCard({
                     label: 'OTA Patch #2', doneList: ota2.done, pendingList: ota2.pending,
                     doneWord: 'Applied', doneLabel: 'Applied', pendLabel: 'Not yet',
@@ -14642,9 +14645,11 @@
             isp:   { field: 'ispVmVersion', col: 'ISP VM', releases: ['3.1.0', '3.2.2'], baseline: '3.2.2' },
             msp:   { field: 'mspVmVersion', col: 'MSP VM', releases: ['5.2.2', '5.2.5'], baseline: '5.2.5' },
         };
-        // A unit is current only when every part of it is (menu tab, Summary and Home cards).
+        // What the menu tab, Summary and Home cards count. Modman = its Middleware ONLY (user,
+        // 2026-12-21): ISP VM and MSP VM have their own widgets on the Modman page and their own
+        // Summary-table columns. Wireless IFE = all its parts.
         function swUnitOk(id, a) {
-            if (id === 'middleware') return ifePartOf('isp', a).isLatest && ifePartOf('msp', a).isLatest;
+            if (id === 'middleware') return true;
             if (id === 'ugo') return ifePartOf('mw', a).isLatest && ifePartOf('tiles', a).isLatest;
             return true;
         }
