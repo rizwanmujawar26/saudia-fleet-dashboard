@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.276.0 — 2026-12-20 — Install dates for the Wireless IFE software
+- With no recorded UGO date, the install date is the first IFE server fitment or the activation
+  date, whichever is earlier (`ifeSwInstall`). Derived, nothing written; later server swaps do not move it.
+
 ### v2.275.0 — 2026-12-20 — Summary widgets: Modman and Wireless IFE
 - Middleware → Modman (Kontron 4783, Middleware 2.1.0); UGO → Wireless IFE (Kontron 4608, Middleware 6.1.0 and UGO 6.3.1).
   The progress under them still tracks the MODMAN middleware and UGO.

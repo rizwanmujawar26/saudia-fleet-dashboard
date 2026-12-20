@@ -9478,8 +9478,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.275.0';
-        const APP_BUILD    = '2026.12.20.32';
+        const APP_VERSION  = '2.276.0';
+        const APP_BUILD    = '2026.12.20.33';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9949,7 +9949,7 @@
             if (reportTookOver) return;
             const nodes = {
                 hardware:   d => { hardwareLive = d || {}; },
-                units:      d => { unitsLive = d || {}; },
+                units:      d => { unitsLive = d || {}; unitsMoved = true; },
                 activities: d => { activitiesLive = d || {}; },
                 issues:     d => { issuesLive = d || {}; },
                 mediaLoads: d => { mediaLoadsLive = d || {}; },
@@ -9967,6 +9967,7 @@
             };
             let changed = false;
             let cyclesMoved = false;
+            let unitsMoved = false;
 
             for (const [node, assign] of Object.entries(nodes)) {
                 try {
@@ -9987,7 +9988,7 @@
                 } catch (e) { /* a missed poll is harmless; the next one catches up */ }
             }
 
-            if (await pollHwPublic()) changed = true;
+            if (await pollHwPublic()) { changed = true; unitsMoved = true; }
             autoDeliverLanded();          // /flights or /fleetSpecs may have moved; an editor may have signed in
             if (changed) {
                 markDataSync();
@@ -9995,6 +9996,7 @@
                 if (!satcomEditMode) renderSatcomPage();  // MODMAN register reads /modmans
                 if (!fleetEditMode) populateFleetTable();  // Aircraft Age reads /fleetSpecs
                 updateMetrics();          // the Timeline reads activities
+                if (unitsMoved && !editMode) renderSoftwareViews();   // IFE install dates read /units
                 if (cyclesMoved && !mediaEditMode) populateMediaTable();  // widgets read /mediaCycles
             }
             autoSnapshotClosedCycles();   // an editor may have signed in since the last poll
@@ -14382,17 +14384,40 @@
             const t = swTrackById(m[1]);
             return t ? { t, kind: m[2] } : null;
         }
+        // Wireless IFE software is loaded with the server, so with no recorded ugoDate its install
+        // date is the FIRST time an IFE server went on the aircraft, else activation (user,
+        // 2026-12-20). The EARLIER of the two: a server register that starts after activation
+        // (ASAH) is missing its first box. Derived, never written — a corrected fitment or
+        // activation date corrects it. A later server swap does not move it.
+        function ifeSwInstall(a) {
+            let iso = '', src = '';
+            Object.values(unitsLive || {}).forEach(u => {
+                if (!u || (u.lruId !== 'ife_server' && u.lruId !== 'lf_ife_server')) return;
+                Object.values(u.fitments || {}).forEach(f => {
+                    if (!f || f.aircraft !== a.id) return;
+                    const d = toISODate(f.fittedDate || '');
+                    if (d && (!iso || d < iso)) { iso = d; src = 'First IFE server install'; }
+                });
+            });
+            const act = toISODate(a.activatedDate || '');
+            if (act && (!iso || act < iso)) { iso = act; src = 'Activation date'; }
+            return iso ? { date: fmtDate(iso), src } : null;
+        }
         function swTrackState(t, a) {
             const raw = (a && a[t.id + 'Version']) || '';
             // No record → the track's `baseline` if it names one, else its oldest release.
             const v = (t.norm ? t.norm(raw) : raw) || t.baseline || t.releases[0].v;
             const rel = t.releases.find(r => r.v === v) || null;
+            const isLatest = v === swTrackLatest(t).v;
+            const own = (a && a[t.id + 'Date']) || '';
+            const auto = t.id === 'ugo' && a && !own && isLatest ? ifeSwInstall(a) : null;
             return {
                 v, rel, raw, recorded: !!raw,
                 label: rel ? swRelLabel(rel) : v,
                 dev: !!raw && /^dev-/i.test(raw),
-                isLatest: v === swTrackLatest(t).v,
-                date: (a && a[t.id + 'Date']) || '',
+                isLatest,
+                date: own || (auto ? auto.date : ''),
+                dateSrc: auto ? auto.src : '',   // set only when the date is derived
                 loc: (a && a[t.id + 'Location']) || '',
                 note: (a && a[t.id + 'Note']) || '',
             };
@@ -14616,7 +14641,7 @@
 
             // Header — the same reading order as Middleware: the date it happened first.
             const thead = document.getElementById('swTrackThead');
-            const cols = ['Update Date', 'Aircraft', 'Status', t.verLabel]
+            const cols = [t.id === 'ugo' ? 'Install Date' : 'Update Date', 'Aircraft', 'Status', t.verLabel]
                 .concat(swTableComps(t).map(c => c[1])).concat(['Site', 'Comments']);
             if (thead) thead.innerHTML = '<tr><th>#</th>' + cols.map((c, i) => {
                 const n = i + 1;
@@ -14661,7 +14686,7 @@
                     const shown = fmtDate(s.date);
                     const age = activationAge(s.date);
                     dateCell = shown
-                        ? `<span class="fleet-date">${escAttr(shown)}</span>${age ? `<span class="age-pill" title="Time since the update">${age}</span>` : ''}`
+                        ? `<span class="fleet-date"${s.dateSrc ? ` title="${escAttr(s.dateSrc)}"` : ''}>${escAttr(shown)}</span>${age ? `<span class="age-pill" title="Time since the ${t.id === 'ugo' ? 'install' : 'update'}">${age}</span>` : ''}`
                         : (s.isLatest ? '<span class="fleet-notset">Date not set</span>' : '<span class="fleet-notset">—</span>');
                     // An unrecorded aircraft is ASSUMED to be on the baseline — say so,
                     // quietly, so nobody reads it as a verified load.
@@ -14786,7 +14811,7 @@
                 const lastIso = tracks.reduce((m, st, i) => {
                     if (st.id === 'middleware') return m;
                     const s = states[i];
-                    const k = s.isLatest && s.date ? (toISODate(s.date) || '') : '';
+                    const k = s.isLatest && s.date && !s.dateSrc ? (toISODate(s.date) || '') : '';
                     return k > m ? k : m;
                 }, '');
                 return { a, states, n, lastIso, naRow };
@@ -14804,7 +14829,7 @@
                     if (naRow && !s.isLatest) return `<td data-sort="0"><div class="sws-cell"><span class="status-badge swt-na" title="${escAttr(swNaOf(a))}">N/A</span></div></td>`;
                     const sort = (s.isLatest ? '1' : '0') + (s.date ? (dateSortKey(toISODate(s.date)) || '00000000') : '00000000');
                     return `<td data-sort="${sort}"><div class="sws-cell">${swVerPill(s.label, s.isLatest)}${
-                        s.isLatest && s.date && tracks[i].id !== 'middleware' ? `<span class="sws-cell-d">${escAttr(swShortDate(s.date))}</span>` : ''}</div></td>`;
+                        s.isLatest && s.date && tracks[i].id !== 'middleware' ? `<span class="sws-cell-d"${s.dateSrc ? ` title="${escAttr(s.dateSrc)}"` : ''}>${escAttr(swShortDate(s.date))}</span>` : ''}</div></td>`;
                 }).join('');
                 const full = n === nTracks && !isRetired(a);
                 const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.label)).join(' ');
