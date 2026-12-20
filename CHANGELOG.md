@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.274.2 — 2026-12-20 — MOS in the Modem & Antenna box
+- SES Multi-Orbit Switcher 5.2.2 → 5.2.5, reference only (`SW_REF_ONLY.mos`).
+
 ### v2.274.1 — 2026-12-20 — Reference boxes redesigned
 - The two Summary reference boxes share one column grid, with the unit name spanning its rows and a light column head.
   "Primary" and "Secondary" are gone, also from the Wireless IFE page.

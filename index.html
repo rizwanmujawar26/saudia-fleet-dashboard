@@ -9476,8 +9476,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.274.1';
-        const APP_BUILD    = '2026.12.20.29';
+        const APP_VERSION  = '2.274.2';
+        const APP_BUILD    = '2026.12.20.30';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14331,6 +14331,7 @@
         const SW_REF_ONLY = {
             ispVm:  ['1.1.1', '1.2.1'],     // MV-SVA-ISP-MD-…, Display Interactive
             mspVm:  ['3.3.1', '4.6.0'],     // SES-MSP-VM-…, SES
+            mos:    ['5.2.2', '5.2.5'],     // SES Multi-Orbit Switcher — in the Modem & Antenna box (user)
             ifeMw:  ['6.0.1', '6.1.0'],     // SL-SVA-SF-…
             tilesPrev: '1.0',               // current = TILES_LATEST
         };
@@ -14750,7 +14751,7 @@
                 // Two-mode tracks (Taurus) go straight to their per-mode rows.
                 return [t.label, (t.modes ? [] : [[t.verLabel, swRelLabel(prev), swRelLabel(cur)]])
                     .concat(t.comps.map(([k, l]) => [l, prev.parts[k] || '', cur.parts[k] || '']))];
-            });
+            }).concat([['MOS', [['Software', ...SW_REF_ONLY.mos]]]]);
             const stdHtml = groups => `<table class="sws-std">
                 <colgroup><col class="c-g"><col class="c-i"><col class="c-v"><col class="c-v"></colgroup>
                 <thead><tr><th></th><th>Software</th><th>Previous</th><th>Current</th></tr></thead>
