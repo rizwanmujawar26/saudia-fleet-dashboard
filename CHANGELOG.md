@@ -13,6 +13,13 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.270.0 — 2026-12-20 — Signed out: same reports and Timeline, numbers masked
+- New public node `/hwPublic`: which box went on or off which aircraft and when, with "has a serial" flags instead of serials.
+  The rules refuse any other field. Kept in step by an editor's tab (`syncHwPublic`), like `/commission`.
+- Signed out, `unitsLive` / `modmansLive` are filled from it with masked numbers, so the AVR, MLR, Timeline and dossier
+  render exactly as signed in. Removal reasons, shop findings and disk custodians read "Sign in to view".
+- ⚠️ The stand-ins are dropped the moment someone signs in (`dropMaskedRegisters`), so a mask can never be saved.
+
 ### v2.269.2 — 2026-12-20 — Signed-out visit report no longer says "No MODMAN"
 - The Modems strip read "No MODMAN / Not fitted / 0 of 3 active" when the registers were only locked. Signed out it now reads
   "Sign in to view" with "Details hidden"; SIM Roaming likewise instead of a dash. Signed-in reports are unchanged.

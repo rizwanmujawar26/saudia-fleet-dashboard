@@ -63,7 +63,7 @@ print('Snapshot integrity: OK (all checksums match)')
 PY
 echo
 
-NODES="fleet fleetSpecs configs aircraft activities issues hardware units mediaLoads modmans avr assets mediaCycles visits flights aircraftModem commission audit mediaCycleDisks accessLog notices"
+NODES="fleet fleetSpecs configs aircraft activities issues hardware units mediaLoads modmans avr assets mediaCycles visits flights aircraftModem commission audit mediaCycleDisks accessLog notices hwPublic"
 [ -z "$ONLY" ] || NODES="$(echo "$ONLY" | tr ',' ' ')"
 
 echo "Would restore:"

@@ -9445,8 +9445,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.269.2';
-        const APP_BUILD    = '2026.12.20.21';
+        const APP_VERSION  = '2.270.0';
+        const APP_BUILD    = '2026.12.20.22';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9678,6 +9678,128 @@
             const token = await getIdToken();
             return token ? `${FIREBASE_DB_URL}/${path}.json?auth=${token}` : null;
         }
+        // ===== /hwPublic — the registers without their numbers (v2.270.0) =====
+        // Signed-out reports and the Timeline keep every hardware row; only the numbers are
+        // masked. ⚠️ The public node holds NO serial at all: it stores "this box has one"
+        // flags, and the dots are drawn here. The rules refuse any other field, so a real
+        // serial cannot be published by mistake. Reasons and shop findings are flags too.
+        const HW_MASK = { sn: '\u2022'.repeat(8), ecl: '\u2022'.repeat(3), id: '\u2022'.repeat(6),
+            sim: ['', '', ''].map(() => '\u2022'.repeat(6)).join(' '), text: 'Sign in to view' };
+        const HW_PUBLIC_MS = 300000;
+        let hwPublicLive = {};
+        let hwPublicText = '';
+        let hwPublicAt = 0;
+        let hwMaskedOn = false;        // unitsLive / modmansLive currently hold masked stand-ins
+        let hwPublicBusy = false;
+        // Nothing to show at all: signed out AND the public copy has not been read.
+        function hwHidden() { return !canReadRegisters() && !hwMaskedOn; }
+        function applyMaskedRegisters() {
+            if (canReadRegisters() || !hwPublicLive.units || !hwPublicLive.modmans) return;
+            const u = {}, m = {};
+            Object.entries(hwPublicLive.units).forEach(([id, r]) => {
+                const fitments = {};
+                Object.entries(r.fitments || {}).forEach(([fid, { reason, finding, ...f }]) => {
+                    fitments[fid] = { ...f, ...(reason ? { removalReason: HW_MASK.text } : {}), ...(finding ? { shopFinding: HW_MASK.text } : {}) };
+                });
+                u[id] = { lruId: r.lruId, serial: SIM_LRU_IDS.includes(r.lruId) ? HW_MASK.sim : HW_MASK.sn, ...(r.alt ? { altSerial: HW_MASK.ecl } : {}), fitments };
+            });
+            Object.entries(hwPublicLive.modmans).forEach(([id, { has, reason, finding, ...r }]) => {
+                const h = new Set(String(has || '').split(','));
+                const rec = { ...r };
+                if (h.has('k')) rec.kontronSn = HW_MASK.sn;
+                if (h.has('e')) rec.eclipseSn = HW_MASK.ecl;
+                if (h.has('a')) rec.astronicsSn = HW_MASK.sn;
+                if (h.has('g')) rec.taurusNewMgId = HW_MASK.ecl;
+                if (h.has('t')) rec.taurusNewTid = HW_MASK.ecl;
+                if (h.has('c')) rec.hnsChassisId = HW_MASK.id;
+                if (h.has('n')) rec.hnsEsn = HW_MASK.id;
+                if (h.has('m')) rec.hnsMac = HW_MASK.id;
+                if (reason) rec.removalReason = HW_MASK.text;
+                if (finding) rec.shopFinding = HW_MASK.text;
+                m[id] = rec;
+            });
+            unitsLive = u; modmansLive = m; hwMaskedOn = true;
+        }
+        // ⚠️ Must run the moment someone signs in: a stand-in must never reach a save.
+        function dropMaskedRegisters() {
+            if (!hwMaskedOn) return;
+            unitsLive = {}; modmansLive = {}; hwMaskedOn = false;
+        }
+        // What the public copy should hold, from the real registers.
+        function hwPublicWant() {
+            const want = {};
+            const keep = (o, keys) => { const r = {}; keys.forEach(k => { if (o[k]) r[k] = String(o[k]); }); return r; };
+            Object.entries(unitsLive).forEach(([id, u]) => {
+                const fitments = {};
+                Object.entries(u.fitments || {}).forEach(([fid, f]) => {
+                    if (!f.aircraft) return;
+                    fitments[fid] = keep(f, ['aircraft', 'position', 'fittedDate', 'removedDate', 'state', 'roaming', 'condition', 'shopStatus', 'loggedAt']);
+                    if (f.removalReason) fitments[fid].reason = true;
+                    if (f.shopFinding) fitments[fid].finding = true;
+                });
+                if (!u.serial || !u.lruId || !Object.keys(fitments).length) return;
+                want['units/' + id] = { lruId: u.lruId, ...(u.altSerial ? { alt: true } : {}), fitments };
+            });
+            Object.entries(modmansLive).forEach(([id, m]) => {
+                if (!m.aircraft) return;
+                const r = keep(m, ['aircraft', 'status', 'installDate', 'removalDate', 'commTaurus', 'commHughes', 'shopStatus']);
+                r.has = [['k', m.kontronSn], ['e', m.eclipseSn], ['a', m.astronicsSn], ['g', m.taurusNewMgId || m.taurusOldMgId],
+                    ['t', m.taurusNewTid || m.taurusOldTid], ['c', m.hnsChassisId], ['n', m.hnsEsn], ['m', m.hnsMac]].filter(x => x[1]).map(x => x[0]).join(',') || '-';
+                if (m.removalReason) r.reason = true;
+                if (m.shopFinding) r.finding = true;
+                want['modmans/' + id] = r;
+            });
+            mediaReportCycles().forEach(c => {
+                const disks = {};
+                // Their ids ARE serials, so the public copy numbers them instead.
+                mediaDisksForCycle(c).forEach((k, i) => {
+                    disks['d' + String(i + 1).padStart(3, '0')] = { ...keep(k, ['type', 'make', 'totalSize', 'location']),
+                        ...(k.mfrSerial ? { mfr: true } : {}), ...(k.custodian ? { custodian: true } : {}), on: true };
+                });
+                if (Object.keys(disks).length) want['disks/' + c] = disks;
+            });
+            return want;
+        }
+        // An editor's tab keeps the public copy in step, like syncCommissionPublic().
+        async function syncHwPublic() {
+            if (hwPublicBusy || !canEdit() || hwMaskedOn || !hwPublicAt) return;
+            if ([unitsLive, modmansLive, assetsLive, mediaCycleDisksLive].some(s => !Object.keys(s || {}).length)) return;
+            const canon = o => JSON.stringify(o, (k, v) => v && typeof v === 'object' ? Object.keys(v).sort().reduce((r, x) => (r[x] = v[x], r), {}) : v);
+            const want = hwPublicWant(), have = {}, body = {};
+            ['units', 'modmans', 'disks'].forEach(s => Object.entries(hwPublicLive[s] || {}).forEach(([id, v]) => { have[s + '/' + id] = v; }));
+            new Set(Object.keys(want).concat(Object.keys(have))).forEach(k => {
+                if (canon(want[k] || null) !== canon(have[k] || null)) body[k] = want[k] || null;
+            });
+            if (!Object.keys(body).length) return;
+            hwPublicBusy = true;
+            try {
+                const token = await getIdToken();
+                if (!token) return;
+                const res = await fetch(`${FIREBASE_DB_URL}/hwPublic.json?auth=${token}`, { method: 'PATCH', body: JSON.stringify(body) });
+                if (!res.ok) return;
+                Object.entries(body).forEach(([k, v]) => {
+                    const [s, id] = k.split('/');
+                    hwPublicLive[s] = hwPublicLive[s] || {};
+                    if (v) hwPublicLive[s][id] = v; else delete hwPublicLive[s][id];
+                });
+            } catch (e) { /* the next poll retries */ }
+            finally { hwPublicBusy = false; }
+        }
+        // Re-read every few minutes by those who use it: visitors (to show) and editors (to compare).
+        async function pollHwPublic() {
+            if ((canReadRegisters() && !canEdit()) || Date.now() - hwPublicAt < HW_PUBLIC_MS) return false;
+            try {
+                const res = await fetchWithTimeout(`${FIREBASE_DB_URL}/hwPublic.json`, {}, 15000);
+                if (!res.ok) return false;
+                const text = await res.text();
+                hwPublicAt = Date.now();
+                if (text === hwPublicText) return false;
+                hwPublicText = text;
+                hwPublicLive = JSON.parse(text) || {};
+                applyMaskedRegisters();
+                return !canReadRegisters();
+            } catch (e) { return false; }
+        }
         // Signing out drops the locked stores at once, so no serial lingers on screen.
         function clearLockedStores() {
             unitsLive = {};
@@ -9687,6 +9809,8 @@
             mediaCycleDisksLive = {};
             noticesLive = {};
             LOCKED_NODES.forEach(n => { delete lowTrafficSnapshot[n]; });
+            hwMaskedOn = false;
+            applyMaskedRegisters();
         }
         function lockedNoticeHtml() {
             return `<div class="hw-locked-notice"><div class="hw-locked-icon" aria-hidden="true">🔒</div>
@@ -9723,9 +9847,9 @@
             // to LOW_TRAFFIC_POLL_MS late, and since the Media widgets are built from
             // it, every monthly card was missing for the first 25 seconds of each page
             // load — the strip looked broken.
-            Promise.all(['hardware', 'units', 'activities', 'issues', 'mediaLoads', 'modmans', 'fleetSpecs', 'avr', 'configs', 'assets', 'mediaCycles', 'flights', 'aircraftModem', 'mediaCycleDisks', 'commission', 'notices'].map(n =>
+            Promise.all(['hardware', 'units', 'activities', 'issues', 'mediaLoads', 'modmans', 'fleetSpecs', 'avr', 'configs', 'assets', 'mediaCycles', 'flights', 'aircraftModem', 'mediaCycleDisks', 'commission', 'notices', 'hwPublic'].map(n =>
                 nodeReadUrl(n).then(u => u ? fetch(u).then(r => r.ok ? r.json() : null) : null).catch(() => null)
-            )).then(([hw, un, ac, is, ml, mm, fs, av, cf, as, mc, fl, am, md, cm, nt]) => {
+            )).then(([hw, un, ac, is, ml, mm, fs, av, cf, as, mc, fl, am, md, cm, nt, hp]) => {
                 noticesLive    = nt || {};
                 flightsLive    = fl || {};
                 commissionLive = cm || {};
@@ -9743,6 +9867,8 @@
                 configsLive    = cf || {};
                 assetsLive     = as || {};
                 mediaCyclesLive = mc || {};
+                if (hp) { hwPublicLive = hp; hwPublicAt = Date.now(); }
+                applyMaskedRegisters();    // signed out: masked stand-ins for units and modmans
                 rebuildMediaCycles();      // the Media widgets and reports read MEDIA_CYCLES
                 markDataSync();
                 rebuildAircraftData();     // current media is derived from the log
@@ -9814,7 +9940,7 @@
                     const url = await nodeReadUrl(node);
                     if (!url) {
                         // Locked and not signed in: make sure nothing of it is held.
-                        if (lowTrafficSnapshot[node] !== undefined) { delete lowTrafficSnapshot[node]; assign(null); changed = true; }
+                        if (lowTrafficSnapshot[node] !== undefined) { delete lowTrafficSnapshot[node]; assign(null); applyMaskedRegisters(); changed = true; }
                         continue;
                     }
                     const res = await fetchWithTimeout(url, {}, 15000);
@@ -9828,6 +9954,7 @@
                 } catch (e) { /* a missed poll is harmless; the next one catches up */ }
             }
 
+            if (await pollHwPublic()) changed = true;
             autoDeliverLanded();          // /flights or /fleetSpecs may have moved; an editor may have signed in
             if (changed) {
                 markDataSync();
@@ -9838,6 +9965,7 @@
                 if (cyclesMoved && !mediaEditMode) populateMediaTable();  // widgets read /mediaCycles
             }
             autoSnapshotClosedCycles();   // an editor may have signed in since the last poll
+            syncHwPublic();               // …and the public register without its numbers
             syncCommissionPublic();       // keep the public COMMISSION copy in step with /modmans
             if (changed && swView === 'ground' && document.getElementById('aircraft')?.classList.contains('active')) renderSwGround();
         }
@@ -10448,7 +10576,7 @@
         // silently drops null-valued fields, so a raw null "before" would vanish and the
         // entry could no longer say the field was empty. ⚠️ Writes outside the page —
         // the Firebase console, the admin CLI scripts — are NOT logged.
-        const AUDIT_SKIP_NODES = ['audit', 'visits', 'passcodes', 'presence', 'accessLog', 'commission'];   // commission: a derived copy — the real change is audited on /modmans   // passcodes: codes must never reach /audit (viewers read it)
+        const AUDIT_SKIP_NODES = ['audit', 'visits', 'passcodes', 'presence', 'accessLog', 'commission', 'hwPublic'];   // commission, hwPublic: a derived copy — the real change is audited on /modmans   // passcodes: codes must never reach /audit (viewers read it)
         const AUDIT_MAX_PATH_READS = 8;
         const auditRawFetch = window.fetch.bind(window);
         let auditUndoOf = null;   // set around an Undo write so its entry names what it reverted
@@ -11652,6 +11780,7 @@
 
         async function signInForTabs() {
             const signedIn = await promptSignIn();
+            if (canReadRegisters()) dropMaskedRegisters();   // before anything can be edited
             if (signedIn) onSignedInTracking();
             // Full repaint, the same one signOut() runs — NOT just applyTabVisibility().
             // The page Edit buttons are painted only by updateAuthUI(); a render repaints
@@ -18120,7 +18249,7 @@
                 wifiRow,
                 // Roaming PLAN (Global/Local) from the fitted SIM, as a pill — not the
                 // active/inactive toggle. Global reads blue, Local grey.
-                !isSignedIn() ? ['SIM roaming', 'Sign in to view', 'pill-grey'] : ['SIM roaming', (rm => rm ? (rm === 'global' ? 'Global' : 'Local') : '')(simRoamingOf(tail)),
+                hwHidden() ? ['SIM roaming', 'Sign in to view', 'pill-grey'] : ['SIM roaming', (rm => rm ? (rm === 'global' ? 'Global' : 'Local') : '')(simRoamingOf(tail)),
                     (rm => rm === 'global' ? 'pill-blue' : (rm === 'local' ? 'pill-grey' : ''))(simRoamingOf(tail))],
             ];
             return {
@@ -19323,7 +19452,7 @@
                 const comm = c => c === 'done' ? ['ok', 'Commissioned'] : c === 'todo' ? ['warn', 'Pending'] : ['na', 'N/A'];
                 const simOn = simCards().find(x => x.tailShown === v.aircraft && (x.status === 'active' || x.status === 'fault'));
                 // Signed out the registers are locked, not empty: never report that as "not fitted".
-                const links = !isSignedIn() ? ['Taurus', 'Hughes', '4G SIM'].map(n => [n, ['na', 'Sign in to view']]) : [
+                const links = hwHidden() ? ['Taurus', 'Hughes', '4G SIM'].map(n => [n, ['na', 'Sign in to view']]) : [
                     ['Taurus', modman ? comm(modman.commTaurus) : ['na', 'No MODMAN']],
                     ['Hughes', modman ? comm(modman.commHughes) : ['na', 'No MODMAN']],
                     ['4G SIM', !simOn ? ['na', 'Not fitted'] : simOn.status === 'fault' ? ['bad', 'Faulty'] : ['ok', 'Active']],
@@ -19331,7 +19460,7 @@
                 const ICO = { ok: '\u2713', warn: '!', bad: '\u2715', na: '\u2013' };
                 const PILL = { ok: 'pill-green', warn: 'pill-amber', bad: 'pill-red', na: 'pill-grey' };
                 const okN = links.filter(l => l[1][0] === 'ok').length;
-                const sum = !isSignedIn() ? '<span class="sh-r"><span class="pill pill-grey">Details hidden</span></span>'
+                const sum = hwHidden() ? '<span class="sh-r"><span class="pill pill-grey">Details hidden</span></span>'
                     : `<span class="sh-r"><span class="pill ${okN === links.length ? 'pill-green' : 'pill-amber'}">${okN} of ${links.length} active</span></span>`;
                 connCard = `<div class="spec-card spec-wide conn-card"><div class="spec-head">Modems${sum}</div><div class="conn-row">${links.map(([name, [k, label]]) =>
                     `<div class="conn-item conn-${k}"><span class="conn-ico">${ICO[k]}</span><span class="conn-name">${name}</span><span class="pill ${PILL[k]} conn-st">${label}</span></div>`).join('')}</div></div>`;
@@ -19787,7 +19916,7 @@
     <span class="sp"></span>
     <span class="stamp">Downloaded ${escAttr(stamp)}</span>
   </div>
-  ${reportCautionHtml('avr', id, 'Hardware details, including serial numbers and equipment records,')}
+  ${reportCautionHtml('avr', id)}
 
   <div class="sheet">
     <div class="rpt-header">
@@ -19901,6 +20030,10 @@
         }
 
         function mediaDisksForCycle(cycle) {
+            if (!canReadRegisters()) {               // signed out: the public copy, numbers masked
+                return Object.entries((hwPublicLive.disks || {})[cycle] || {}).map(([id, k]) => ({ id, type: k.type, make: k.make, totalSize: k.totalSize,
+                    location: k.location, nsgSerial: HW_MASK.sn, mfrSerial: k.mfr ? HW_MASK.sn : '', custodian: k.custodian ? HW_MASK.text : '' }));
+            }
             const mc = MEDIA_CYCLES[cycle] || {};
             if (mc.disksSnapshotAt) {
                 return Object.entries(mediaCycleDisksLive[cycle] || mc.disks || {}).map(([id, a]) => ({ id, ...a }))
@@ -20130,7 +20263,7 @@
                 t50: reach(50), t90: reach(90), t100: reach(100),
                 median, daily, peak: { day: peakDay + 1, iso: isoOfDay(peakDay + 1), n: daily[peakDay] || 0 },
                 weeks, busiestWeek, byType, missing, late: lateLoads.length, lateLoads,
-                journey, durations, disks: mediaDisksForCycle(cycle), disksHidden: !canReadRegisters(), disksLocked: !!mc.disksSnapshotAt, disksSnapshotAt: mc.disksSnapshotAt || '', disksISO: iso('disksToTeam'),
+                journey, durations, disks: mediaDisksForCycle(cycle), disksHidden: hwHidden(), disksLocked: !!mc.disksSnapshotAt, disksSnapshotAt: mc.disksSnapshotAt || '', disksISO: iso('disksToTeam'),
                 isoOfDay,
             };
         }
@@ -20760,7 +20893,7 @@
     <span class="sp"></span>
     <span class="stamp">Generated ${escAttr(stamp)}</span>
   </div>
-  ${reportCautionHtml('mlr', cycle, 'Hardware details, including the media disk records,')}
+  ${reportCautionHtml('mlr', cycle)}
   <div class="sheet">
     <div class="rpt-header">
       <img src="${saudiaReportLogo()}" alt="Saudia">
@@ -23117,11 +23250,11 @@
         // Caution for signed-out visitors (v2.268.0): the equipment registers are locked, so
         // pages and reports simply lack those figures — say so rather than look incomplete.
         function hwCautionInner() {
-            return '<i aria-hidden="true">⚠️</i><span class="hwc-t"><b>Hardware details are hidden.</b> Sign in to view serial numbers, modem identifiers and equipment records.</span>';
+            return '<i aria-hidden="true">⚠️</i><span class="hwc-t"><b>Serial numbers are masked.</b> Sign in to view the full hardware details.</span>';
         }
         // The reports' version: on screen only, above the page, so it is seen before printing.
         // Its button returns to the dashboard's sign-in, which then reopens the same report.
-        function reportCautionHtml(kind, id, what) {
+        function reportCautionHtml(kind, id) {
             if (isSignedIn()) return '';
             const to = `${location.origin + location.pathname}?r=${Date.now()}#signin=${kind}:${encodeURIComponent(id)}`;
             return `<style>
@@ -23133,7 +23266,7 @@
   @media screen and (max-width:860px) { .rpt-caution { margin:12px 12px 0; } }
   @media print { .rpt-caution { display:none; } }
 </style>
-  <div class="rpt-caution" role="note"><i aria-hidden="true">⚠️</i><span><b>This report is incomplete.</b> ${what} are hidden because you are not signed in. Sign in before printing to include them.</span><a href="${escAttr(to)}">Sign in</a></div>`;
+  <div class="rpt-caution" role="note"><i aria-hidden="true">⚠️</i><span><b>Serial numbers are masked in this report.</b> Sign in before printing to include the full hardware details.</span><a href="${escAttr(to)}">Sign in</a></div>`;
         }
         // Its printed counterpart, under the logos: a PDF made while signed out says what it lacks.
         function reportPrintNoteHtml() {
@@ -23142,7 +23275,7 @@
   .rpt-print-note { display:none; }
   @media print { .rpt-print-note { display:block; margin:8px 0 0; font-size:10.5px; font-weight:600; color:#6b4a00; text-align:center; } }
 </style>
-    <div class="rpt-print-note">Hardware details not included. This copy was made without signing in.</div>`;
+    <div class="rpt-print-note">${hwHidden() ? 'Hardware details not included.' : 'Serial numbers are masked.'} This copy was made without signing in.</div>`;
         }
         // #signin=avr:<id> / #signin=mlr:<cycle> — from a report's caution. Runs once the data is in.
         async function openSignInFromHash() {
@@ -24303,6 +24436,7 @@
         // so a spare (no aircraft) Astronics box still has its key.
         function modmanBoxKey(r) {
             const k = normSerialKey((r && (r.astronicsSn || r.kontronSn)) || '');
+            if (k.includes('\u2022')) return '';     // masked: every box would look the same
             // Placeholder serials ('0', 'N/A' on the HBC+ records) identify no box.
             return /^(0+|n\/?a|-+)$/.test(k) ? '' : k;
         }
@@ -26305,7 +26439,7 @@
             const el = document.getElementById('hwViewToggle');
             if (!el) return;
             const seg = (id, label, n, active) =>
-                `<button class="avr-vt-btn ${active ? 'active' : ''}" role="tab" onclick="setHwView('${id}')">${escAttr(label)}${n ? ` <span class="avr-vt-badge">${n}</span>` : ''}</button>`;
+                `<button class="avr-vt-btn ${active ? 'active' : ''}" role="tab" onclick="setHwView('${id}')">${escAttr(label)}${n && (id === 'aircraft' || canReadRegisters()) ? ` <span class="avr-vt-badge">${n}</span>` : ''}</button>`;
             // Order (user, 2026-09-17): AIRCRAFT · ASSETS · SIM · MODMAN · SERVER · …
             // AIRCRAFT is the whole-fleet view (Active + In Retrofit = 46), moved here from
             // the filter bar; ASSETS second; the LRU groups follow in HW_GROUPS order.
@@ -30273,6 +30407,8 @@
             rows.forEach(r => {
                 const sub = norm(r.sub), tail = r.tail || '';
                 if (!tail && !sub) { out.push(r); return; }   // too thin to dedupe safely
+                // Masked serials all read alike, so two boxes swapped on one day would fold into one.
+                if (String(r.sub || '').includes('\u2022')) { out.push(r); return; }
                 const key = [r.kind, tail, r.iso || '', norm(r.title), sub].join('|');
                 if (!seen.has(key)) { seen.set(key, out.length); out.push(r); return; }
                 const i = seen.get(key);
