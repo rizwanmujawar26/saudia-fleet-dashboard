@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.264.0 — 2026-12-20 — Media table: aircraft cell matches Software Summary
+- `swTailCell()` — tail + coloured type pill + AOG / RETIRED pill. The separate Type column is gone (the Type filter stays).
+
 ### v2.263.2 — 2026-12-20 — Fleet menu count in the aircraft emoji's blue
 
 ### v2.263.1 — 2026-12-20 — Software Summary: reference boxes swipe sideways on a phone

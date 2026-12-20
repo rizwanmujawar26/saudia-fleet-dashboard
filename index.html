@@ -1835,6 +1835,9 @@
             background: rgba(40, 167, 69, 0.08);
         }
 
+        #mediaTable .sw-tail strong { font-size: 14px; color: var(--ds-ink); letter-spacing: 0.2px; }
+        #mediaTable .swt-na-row .sw-tail strong { color: inherit; }
+
         #mediaTable td:not(.col-comment) {
             white-space: nowrap;
         }
@@ -7320,12 +7323,11 @@
                                 <th>#</th>
                                 <th class="sortable-th" data-col="1" data-label="Loading Date" onclick="sortTable('mediaTable', 1)">Loading Date</th>
                                 <th class="sortable-th" data-col="2" data-label="Aircraft" onclick="sortTable('mediaTable', 2)">Aircraft</th>
-                                <th class="sortable-th" data-col="3" data-label="Type" onclick="sortTable('mediaTable', 3)">Type</th>
-                                <th class="sortable-th" data-col="4" data-label="Status" onclick="sortTable('mediaTable', 4)">Status</th>
-                                <th class="sortable-th" data-col="5" data-label="Media Loaded" onclick="sortTable('mediaTable', 5)">Media Loaded</th>
-                                <th class="sortable-th" data-col="6" data-label="UGO" onclick="sortTable('mediaTable', 6)">UGO</th>
-                                <th class="sortable-th" data-col="7" data-label="TILES" onclick="sortTable('mediaTable', 7)">TILES</th>
-                                <th class="sortable-th col-comment" data-col="8" data-label="Comments" onclick="sortTable('mediaTable', 8)">Comments</th>
+                                <th class="sortable-th" data-col="3" data-label="Status" onclick="sortTable('mediaTable', 3)">Status</th>
+                                <th class="sortable-th" data-col="4" data-label="Media Loaded" onclick="sortTable('mediaTable', 4)">Media Loaded</th>
+                                <th class="sortable-th" data-col="5" data-label="UGO" onclick="sortTable('mediaTable', 5)">UGO</th>
+                                <th class="sortable-th" data-col="6" data-label="TILES" onclick="sortTable('mediaTable', 6)">TILES</th>
+                                <th class="sortable-th col-comment" data-col="7" data-label="Comments" onclick="sortTable('mediaTable', 7)">Comments</th>
                             </tr>
                         </thead>
                         <tbody id="mediaTableBody">
@@ -9418,8 +9420,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.263.2';
-        const APP_BUILD    = '2026.12.20.11';
+        const APP_VERSION  = '2.264.0';
+        const APP_BUILD    = '2026.12.20.12';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -16552,8 +16554,7 @@
                 row.innerHTML = `
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
-                    <td data-sort="${aircraft.id}"><strong>${aircraft.id}</strong>${swRetiredPill(aircraft.id)}</td>
-                    <td>${TYPE_SHORT_LABEL[aircraft.type] || aircraft.type}</td>
+                    <td data-sort="${aircraft.id}">${swTailCell(aircraft)}</td>
                     <td data-sort="${cycleSortKey(effective.mediaCycle)}">${statusCell}</td>
                     <td data-sort="${escAttr(effective.mediaSource || '')}">${loadedCell}</td>
                     <td data-sort="${escAttr(ugoValue || '')}">${ugoCell}</td>
