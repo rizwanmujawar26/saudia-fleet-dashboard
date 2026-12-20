@@ -9424,8 +9424,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.264.1';
-        const APP_BUILD    = '2026.12.20.13';
+        const APP_VERSION  = '2.265.0';
+        const APP_BUILD    = '2026.12.20.14';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -12476,7 +12476,6 @@
                     { id: 'swstatus', label: 'Status', options: [
                         { v: 'updated', l: 'Updated' },
                         { v: 'pending', l: 'Pending' },
-                        { v: 'na', l: 'N/A' },
                         { v: 'retired', l: 'Retired' },
                     ] },
                     // A function, not a value: FILTER_BARS is built before SW_TRACK_SITES is declared (TDZ).
@@ -14022,13 +14021,11 @@
                 state: a => swTrackState(t, a), track: t,
             })));
         }
-        // N/A for software updates (v2.257.0, user 2026-12-07): /aircraft/{tail}/swNa holds
-        // the reason (e.g. AOG). It is ONE flag for every track — the aircraft is not
-        // available for a load at all. It only removes an aircraft that is still BEHIND:
-        // one already on the current standard keeps counting, so Middleware/UGO stay
-        // complete while the new rollouts drop it from their count until it is cleared.
-        const SW_NA_REASON = 'AOG — out of service';
-        function swNaOf(a) { return isRetired(a) ? 'Retired — not counted' : ((a && a.swNa) || ''); }
+        // ONE counting rule for media and every software track (user, 2026-12-20): RETIRED
+        // is left out, everything else counts — an AOG aircraft included, shown by its AOG
+        // pill. The v2.257.0 per-aircraft N/A flag (/aircraft/{tail}/swNa) is no longer
+        // read: it took AS65 out of the new tracks only, so the totals said 54 and 53.
+        function swNaOf(a) { return isRetired(a) ? 'Retired — not counted' : ''; }
         function swIsNa(a, s) { return !!swNaOf(a) && !s.isLatest; }
         // Rollout of one track over the software fleet: who is on the standard, who is
         // not, and the most recent aircraft to reach it. N/A aircraft sit apart (`na`).
@@ -14241,8 +14238,8 @@
             if (!tbody) return;
             tbody.innerHTML = rows.map(({ a, s }, idx) => {
                 const gone = isRetired(a), rowEdit = editMode && !gone;   // a retired record is frozen
-                const na = gone || swIsNa(a, s);
-                const status = gone ? 'retired' : s.isLatest ? 'updated' : (na ? 'na' : 'pending');
+                const na = gone;
+                const status = gone ? 'retired' : s.isLatest ? 'updated' : 'pending';
                 const id = escAttr(a.id);
                 const f = k => `${t.id}${k}`;
                 const dateSort = s.date ? (dateSortKey(toISODate(s.date)) || '99999999') : '99999999';
@@ -14271,18 +14268,11 @@
                     siteCell = `<span class="view-text">${escAttr(s.loc || '—')}</span>`;
                     noteCell = `<span class="comment-text">${s.note ? escAttr(s.note) : '—'}</span>`;
                 }
-                // Status: Updated / Pending / N/A. In Edit mode an aircraft not yet updated
-                // gets an Eligible ⇄ N/A switch — ONE flag (swNa) shared by every track.
-                const naReason = swNaOf(a);
+                // Status: Updated / Pending / Retired.
                 let statusCell;
                 if (gone) statusCell = '<span class="status-badge ops-retired" title="Retired — not counted">Retired</span>';
                 else if (s.isLatest) statusCell = '<span class="status-badge status-completed">Updated</span>';
-                else if (rowEdit) statusCell = `<select class="edit-select" data-id="${id}" data-field="swNa" onchange="handleAircraftEdit(this)" title="N/A applies to every software track">
-                        <option value="" ${!naReason ? 'selected' : ''}>Pending</option>
-                        <option value="${escAttr(naReason || SW_NA_REASON)}" ${naReason ? 'selected' : ''}>N/A</option></select>`;
-                else statusCell = na
-                    ? `<span class="status-badge swt-na" title="${escAttr(naReason)} — not counted until cleared">N/A</span>`
-                    : '<span class="status-badge swt-pending">Pending</span>';
+                else statusCell = '<span class="status-badge swt-pending">Pending</span>';
                 const compCells = swTableComps(t).map(([k]) => {
                     const val = s.rel ? (s.rel.parts[k] || '') : '';
                     return `<td data-sort="${escAttr(val)}"><span class="swt-comp ${s.isLatest ? 'is-new' : 'is-old'}">${escAttr(val || '—')}</span></td>`;
@@ -14392,7 +14382,7 @@
             const rowsData = fleet.map(a => {
                 const states = tracks.map(st => st.state(a));
                 const n = states.filter(s => s.isLatest).length;
-                const naRow = isRetired(a) || (!!swNaOf(a) && n < tracks.length);
+                const naRow = isRetired(a);
                 const lastIso = tracks.reduce((m, st, i) => {
                     if (st.id === 'middleware') return m;
                     const s = states[i];
@@ -14423,7 +14413,7 @@
                     <td data-sort="${escAttr(a.id)}">${swTailCell(a)}</td>
                     ${cells}
                     <td data-sort="${naRow ? -1 : n}">${naRow
-                        ? `<span class="sws-score na" title="${escAttr(swNaOf(a))}">${isRetired(a) ? 'Retired' : 'N/A'}</span>`
+                        ? `<span class="sws-score na" title="${escAttr(swNaOf(a))}">Retired</span>`
                         : `<span class="sws-score ${full ? 'ok' : 'behind'}">${full ? '✓ ' : ''}${n}/${nTracks}</span>`}</td>
                     <td data-sort="${lastIso ? lastIso.replace(/-/g, '') : '00000000'}">${lastIso ? `<span class="fleet-date">${escAttr(fmtDate(lastIso))}</span>` : '<span class="fleet-notset">—</span>'}</td>
                 </tr>`;
@@ -14449,7 +14439,7 @@
                 </div>
                 <div class="sws-matrix-bar">
                     <div class="sws-panel-h">✈️ Fleet software status</div>
-                    <div class="sws-pills">${pill('all', 'All')}${pill('current', 'Up to date')}${pill('behind', 'Needs update')}${counts.na ? pill('na', 'N/A') : ''}</div>
+                    <div class="sws-pills">${pill('all', 'All')}${pill('current', 'Up to date')}${pill('behind', 'Needs update')}${counts.na ? pill('na', 'Retired') : ''}</div>
                     <input type="search" class="sws-search" id="swMatrixSearch" placeholder="Search aircraft or version" value="${escAttr(swMatrixQ)}" oninput="setSwMatrixQuery(this.value)">
                 </div>
                 <div class="table-scroll-wrapper table-freeze">
@@ -14568,12 +14558,11 @@
         // "no confusion — they should know which aircraft to avoid"):
         //   done → ✓ COMPLETE · No action      (green — leave this aircraft alone)
         //   todo → ⚠ LOAD REQUIRED · <tracks>  (amber — this aircraft needs a visit)
-        //   na   → ⛔ NOT AVAILABLE · <reason> (grey — out of service, do not plan)
+        //   na   → ⛔ RETIRED                  (grey — no longer in the fleet)
         function swGroundStatus(a, states, tracks) {
             const behind = tracks.filter((t, i) => !states[i].isLatest).map(t => t.label);
             if (isRetired(a)) return { k: 'na', icon: '⛔', label: 'Retired', sub: 'No longer in the fleet', behind };
             if (!behind.length) return { k: 'done', icon: '✓', label: 'Complete', sub: 'No action required', behind };
-            if (swNaOf(a)) return { k: 'na', icon: '⛔', label: 'Not available', sub: swNaOf(a), behind };
             return { k: 'todo', icon: '⚠', label: 'Load required', sub: behind.join(' · '), behind };
         }
         function swGroundChip(st) {
@@ -14619,11 +14608,11 @@
                     <div class="swg-legend">
                         <span><span class="swg-dot swg-dot-todo"></span><b>Load required</b> — visit this aircraft</span>
                         <span><span class="swg-dot swg-dot-done"></span><b>Complete</b> — no action, skip it</span>
-                        ${counts.na ? '<span><span class="swg-dot swg-dot-na"></span><b>Not available</b> — out of service or retired</span>' : ''}
+                        ${counts.na ? '<span><span class="swg-dot swg-dot-na"></span><b>Retired</b> — no longer in the fleet</span>' : ''}
                     </div>
                 </div>
                 <div class="sws-matrix-bar">
-                    <div class="sws-pills">${pill('all', 'All')}${pill('todo', '⚠ Load required', 'swg-pill-todo')}${pill('done', '✓ Complete', 'swg-pill-done')}${counts.na ? pill('na', 'Not available') : ''}</div>
+                    <div class="sws-pills">${pill('all', 'All')}${pill('todo', '⚠ Load required', 'swg-pill-todo')}${pill('done', '✓ Complete', 'swg-pill-done')}${counts.na ? pill('na', 'Retired') : ''}</div>
                     <input type="search" class="sws-search" id="swGroundSearch" placeholder="Search tail, S/N, TID or chassis" value="${escAttr(swGroundQ)}" oninput="setSwGroundQuery(this.value)">
                 </div>
                 <div class="table-scroll-wrapper table-freeze swg-wrap">
