@@ -9424,8 +9424,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.265.0';
-        const APP_BUILD    = '2026.12.20.14';
+        const APP_VERSION  = '2.266.0';
+        const APP_BUILD    = '2026.12.20.15';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -22858,10 +22858,6 @@
             // 0 — what an editor posted, important first.
             liveNotices().forEach(n => out.push({ k: 'n:' + n.id, tone: n.tone === 'important' ? 'red' : n.tone === 'good' ? 'green' : 'notice',
                 icon: NOTICE_ICON[n.tone] || NOTICE_ICON.info, html: n.tone === 'important' ? `<b>${escAttr(n.text)}</b>` : escAttr(n.text), go: '' }));
-            const regs = list => {
-                const shown = list.slice(0, 3).map(escAttr).join(' · ');
-                return list.length > 3 ? `${shown} +${list.length - 3}` : shown;
-            };
             // 1 — a special flight in the air.
             try {
                 flightEntries().map(f => ({ f, d: flightPhaseOf(f) })).filter(x => x.d && x.d.phase === 'enroute').forEach(({ f, d }) => {
@@ -22872,14 +22868,21 @@
                         go: 'live' });
                 });
             } catch (e) {}
-            // 2 — grounded aircraft.
+            // 2 — out of service, unplanned (AOG) and planned apart (user, 2026-12-20). A message
+            // with `tails` names as many as its width holds — see homeHelloPaint().
             const grounded = opsOutFleet().map(a => a.id);
-            if (grounded.length) out.push({ k: 'ground', tone: 'red', icon: '🛬',
-                html: `<b>${grounded.length} aircraft grounded</b> · ${regs(grounded)}`, go: 'watch' });
+            const aog = grounded.filter(id => opsOf(id).state === 'aog');
+            const planned = grounded.filter(id => opsOf(id).state !== 'aog');
+            if (aog.length) out.push({ k: 'aog', tone: 'red', icon: '🛬', html: `<b>${aog.length} AOG</b>`, tails: aog, go: 'watch' });
+            if (planned.length) {
+                const kinds = [...new Set(planned.map(id => opsDef(opsOf(id).state).label))];
+                out.push({ k: 'planned', tone: 'blue', icon: '🗓️',
+                    html: `<b>${planned.length} planned${kinds.length === 1 ? ' ' + escAttr(kinds[0]) : ''}</b>`, tails: planned, go: 'watch' });
+            }
             // 3 — open IFC/W-IFE service issues.
             const maint = issueEntries().filter(issueIsOpen).map(i => i.tail).filter(Boolean);
             if (maint.length) out.push({ k: 'issues', tone: 'amber', icon: '🔧',
-                html: `<b>${maint.length} open IFC ${maint.length === 1 ? 'issue' : 'issues'}</b> · ${regs([...new Set(maint)])}`, go: 'watch' });
+                html: `<b>${maint.length} IFC ${maint.length === 1 ? 'issue' : 'issues'}</b>`, tails: [...new Set(maint)], go: 'watch' });
             // 3b — a software rollout under way (v2.255.0): any track started but not
             // finished, most recent first.
             try {
@@ -23048,11 +23051,17 @@
             const main = el.querySelector('.hh-hl-main'), next = el.querySelector('.hh-hl-next');
             main.classList.toggle('is-still', !h.go);
             main.innerHTML = `<i>${h.icon}</i><span class="t">${h.html}</span>`;
-            main.title = main.querySelector('.t').textContent;
+            const t = main.querySelector('.t'), tails = h.tails || [];
+            const withTails = n => `${h.html} · ${tails.slice(0, n).map(escAttr).join(' · ')}${n < tails.length ? ` +${tails.length - n}` : ''}`;
+            if (tails.length) t.innerHTML = withTails(tails.length);
+            main.title = t.textContent;      // always the full list
             main.onclick = () => homeHelloGo(h.go);
             next.hidden = hls.length < 2;
             next.textContent = `${i + 1}/${hls.length} ›`;
             next.setAttribute('aria-label', `Next message (${i + 1} of ${hls.length})`);
+            // Every tail shows when it fits; "+N" only for what truly does not. Measured last,
+            // because the counter's own width decides how much room the text has.
+            for (let n = tails.length - 1; n > 0 && (t.scrollWidth > t.clientWidth || t.scrollHeight > t.clientHeight + 1); n--) t.innerHTML = withTails(n);
             if (isNew) { void el.offsetWidth; el.classList.add('is-new'); }
         }
         function homeHelloNext(ev) {

@@ -13,6 +13,11 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.266.0 — 2026-12-20 — Home bar: AOG and planned apart, every tail in view
+- "5 aircraft grounded · … +2" is now two messages: `3 AOG · …` (red) and `2 planned C-Check · …` (blue; "planned" alone when
+  the reasons differ). "open IFC issues" reads `N IFC issues`.
+- The tail list is fitted to the measured width, so "+N" appears only when the names truly do not fit.
+
 ### v2.265.0 — 2026-12-20 — One eligible count for media and all software
 - Rule (user): retired aircraft are left out; AOG aircraft count for media and every software track. All five software
   tracks and Media now share one total. AS65 was missing from Taurus / Hughes / Thinkom through its `swNa` flag.
