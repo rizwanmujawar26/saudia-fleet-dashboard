@@ -9473,8 +9473,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.272.0';
-        const APP_BUILD    = '2026.12.20.24';
+        const APP_VERSION  = '2.272.1';
+        const APP_BUILD    = '2026.12.20.25';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14312,11 +14312,14 @@
         // The IFE server runs its OWN middleware (host OS), beside the MODMAN one that the
         // dashboard has always called "Middleware" — so on the Software page both are named in
         // full (user, 2026-12-20). `long` on a Summary track overrides its short label in
-        // the sub-menu and tables; the cards (too narrow, and tagged MODMAN) and Home keep the short one.
+        // the tables; the cards (too narrow, and tagged MODMAN) and Home keep the short one.
         // IFE middleware (main) and Tiles (support) are REFERENCE ONLY: rows in the Summary's
         // standard table, no per-aircraft field, no count. The whole fleet is on 6.1.0 (user).
         // ⚠️ A new release = move `cur` to `prev` here (Tiles' current is TILES_LATEST).
         const SW_MODMAN_MW = 'MODMAN Middleware';
+        // Sub-menu = the main CATEGORIES (user, 2026-12-20): Summary · Commission · Modman ·
+        // Wireless IFE · Taurus · Hughes · Thinkom. Track ids and table labels are unchanged.
+        const SW_MENU_LABEL = { middleware: 'Modman', ugo: 'Wireless IFE' };
         const IFE_MIDDLEWARE = { label: 'IFE Middleware', prev: '6.0.1', cur: '6.1.0' };
         const IFE_TILES = { label: 'Tiles / Maps', prev: 'HD V2' };
         const SW_TRACK_SITES = ['Jeddah', 'Riyadh', 'Qatar'];
@@ -14459,7 +14462,7 @@
             const tracks = swSummaryTracks();
             el.innerHTML = seg('summary', 'SUMMARY', '', 'Every software track at a glance')
                 + seg('ground', 'COMMISSION', '', 'On-aircraft sheet: MODMAN, Taurus TID and Hughes Chassis ID per tail')
-                + tracks.map(st => seg(st.id, (st.long || st.label).toUpperCase(), badgeFor(st),
+                + tracks.map(st => seg(st.id, (SW_MENU_LABEL[st.id] || st.label).toUpperCase(), badgeFor(st),
                     `${st.name} — current standard ${st.latestV}`)).join('');
         }
 

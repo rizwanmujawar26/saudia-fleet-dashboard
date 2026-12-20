@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.272.1 — 2026-12-20 — Software sub-menu by category
+- Summary · Commission · Modman · Wireless IFE · Taurus · Hughes · Thinkom. "Modman" was Middleware, "Wireless IFE" was UGO;
+  same pages behind them (`SW_MENU_LABEL`).
+
 ### v2.272.0 — 2026-12-20 — IFE server middleware and Tiles on the Software Summary
 - Reference table: IFE Middleware 6.0.1 → 6.1.0 (main) and Tiles / Maps HD V2 → 2.0 (support, beside UGO). Reference only:
   no per-aircraft field and no count.
