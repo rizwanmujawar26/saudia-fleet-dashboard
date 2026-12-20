@@ -178,6 +178,7 @@
         "comments":    { ".validate": "newData.isString() && newData.val().length <= 500" },
 
         "delivered":   { ".validate": "newData.isBoolean()" },
+        "upcoming":    { ".validate": "newData.isBoolean()" },
         "regUnknown":  { ".validate": "newData.isBoolean()" },
 
         "config":      { ".validate": "newData.isString() && newData.val().length <= 20" },

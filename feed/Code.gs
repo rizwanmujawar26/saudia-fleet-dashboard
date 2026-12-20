@@ -213,7 +213,7 @@ function buildTabs(d, nowMs) {
     'Ops reason', 'Ops location', 'Comments', 'Note'], tails.map(t => {
     const f = fleet[t], s = specs[t] || {}, a = ac[t] || {}, c = cfgs[f.config] || {}, o = a.ops || {};
     return [t, f.type, s.variant, s.msn, f.config, c.ifeSupplier, c.ifeSystem, fitOf(t), statusOf(t), f.scope, f.system,
-      f.delivered === false ? 'No (future)' : 'Yes', s.deliveryDate,
+      f.delivered === false ? (f.upcoming ? 'No (upcoming)' : 'No (future)') : 'Yes', s.deliveryDate,
       [s.seatBusiness, s.seatEconomy, s.seatTotal].map(txt).join(' / '),
       [s.engineQty && s.engineQty + '×', s.engineMfr, s.engineModel].filter(Boolean).join(' '),
       a.retrofitStart, a.retrofitEnd, a.retrofitLocation, a.completionDate, a.completionLocation, a.activatedDate,

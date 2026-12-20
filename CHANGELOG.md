@@ -13,6 +13,13 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.261.0 — 2026-12-20 — Upcoming aircraft + Next Delivery card
+- New step between Future and Delivered: **Upcoming** (`/fleet/{tail}/upcoming`), picked in the Fleet Operations cell or
+  the aircraft editor. Pinned to the top of the Fleet table under every sort; still out of every count. A recorded
+  delivery flight makes a tail upcoming by itself, and landing delivers it and clears the flag.
+- **Next Delivery** card on the Fleet tab: tail, countdown, Upcoming → Scheduled → In flight; hidden when none.
+- A Future aircraft with a pending delivery flight now shows the flight instead of FUTURE. First use: ASBG.
+
 ### v2.260.0 — 2026-12-20 — Retired aircraft
 - New Operations state **Retired** (with its date) paired with a new Status **Decommissioned**; setting one sets the
   other. The aircraft stays on every list with its history but is not counted in fleet, software or media figures, and is

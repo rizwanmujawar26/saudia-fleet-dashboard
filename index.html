@@ -2062,6 +2062,18 @@
         #fleetWidgets .ssid-track { height: 8px; gap: 2px; background: rgba(15, 32, 45, 0.06); }
         #fleetWidgets .ssid-track > div { border-radius: 99px; }
         #fleetWidgets .fleet-note { margin-top: 10px; font-size: 11px; }
+        /* Next Delivery joins as a fourth card, so all four share the row instead of the
+           last one falling off a 1280px screen. Scrolls sideways below that, as before. */
+        #fleetWidgets.has-next .media-widget { flex: 1 1 0; min-width: 262px; max-width: 316px; padding-left: 15px; padding-right: 15px; }
+        #fleetWidgets .fleet-next { background: #f0f8f7; border-color: #cfe6e3; border-left-color: #0f766e; }
+        #fleetWidgets .fleet-next .media-size-pill { background: rgba(15,118,110,.09); color: #0f766e; border-color: rgba(15,118,110,.18); }
+        .next-tail { color: #0f766e; }
+        .next-when { color: #4b5763; }
+        #fleetWidgets .next-when b { font-size: 15px; letter-spacing: 0; margin: 0; }
+        .next-step-on  { background: linear-gradient(90deg, #2ba59a, #0f766e); }
+        .next-step-off { background: rgba(15, 32, 45, 0.08); }
+        .fleet-note-next { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+        .fleet-note-next b { color: #0f766e; }
         /* Eclipse vs Airbus HBC+ — the system colours of the Fleet table's badges. */
         .sys-ecl-side { color: #2f5f8a; }
         .sys-hbc-side { color: #59468a; }
@@ -2609,6 +2621,8 @@
             animation-name: dlvFly; animation-timing-function: linear; animation-fill-mode: both; }
         .dlv-plane svg { display: block; }
         @keyframes dlvFly { from { left: 0; } to { left: calc(100% - 14px); } }
+        /* UPCOMING (v2.261.0): the next airframe(s) due from the manufacturer. */
+        .status-badge.ops-upcoming    { background: #e3f4f2; color: #0b5f58; box-shadow: inset 0 0 0 1px #b9dfda; }
         .dlv-ops-sub { font-size: 10.5px; color: #5d7286; white-space: nowrap; }
         .tl-dlv-live { margin-left: 8px; display: inline-flex; align-items: center; }
         @media (prefers-reduced-motion: reduce) { .dlv-dot { animation: none; } }
@@ -9323,8 +9337,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.260.0';
-        const APP_BUILD    = '2026.12.20.01';
+        const APP_VERSION  = '2.261.0';
+        const APP_BUILD    = '2026.12.20.02';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9360,7 +9374,7 @@
                 // delivered === false is a Future / undelivered airframe (still with the
                 // manufacturer); absent means delivered. regUnknown flags an auto
                 // placeholder registration shown as UNKNOWN until the real tail is set.
-                delivered: v.delivered, regUnknown: !!v.regUnknown,
+                delivered: v.delivered, upcoming: !!v.upcoming, regUnknown: !!v.regUnknown,
             }));
             if (rows.length) fleetRoster = rows.sort((a, b) => a.id.localeCompare(b.id));
         }
@@ -12537,6 +12551,7 @@
                           // Future / undelivered airframes are their own operational
                           // bucket — only offered when some exist.
                           if (fleetRoster.some(a => a.delivered === false)) opts.push({ v: 'future', l: 'Future Aircraft' });
+                          if (fleetRoster.some(isUpcoming)) opts.push({ v: 'upcoming', l: 'Upcoming' });
                           return opts;
                       } },
                     // SSID was folded into the Status pill row as ssid:* to keep
@@ -12564,7 +12579,7 @@
                     // one: a row is out when its Operational cell is neither In Service nor
                     // Future — matches opsOutFleet(), which the pill count uses.
                     { id: 'opsout', label: 'Out of Service', hidden: true,
-                      rowValue: row => (row.dataset.ops === 'retired' || row.dataset.fstatus === 'Decommissioned') ? 'retired' : (row.dataset.ops !== 'in_service' && row.dataset.ops !== 'future') ? 'yes' : 'no' },
+                      rowValue: row => (row.dataset.ops === 'retired' || row.dataset.fstatus === 'Decommissioned') ? 'retired' : !['in_service', 'future', 'upcoming'].includes(row.dataset.ops) ? 'yes' : 'no' },
                     // Drives the Eclipse / HBC+ quick pills — hidden, so no dropdown
                     // trigger and out of the collapsed sheet (the opsout pattern). Matches
                     // the Connectivity System column, which is the stored `system` or the
@@ -13212,7 +13227,7 @@
                 { title: 'Registration & Roster', rows: [
                     { node: 'meta',  key: 'id',          label: 'Registration', kind: 'text', hint: 'change to re-key (promotes an UNKNOWN placeholder to its real tail)' },
                     { node: 'fleet', key: 'type',        label: 'Aircraft Type', kind: 'type' },
-                    { node: 'meta',  key: 'delivered',   label: 'Delivery', kind: 'select', opts: [['delivered', 'Delivered'], ['future', 'Future — not yet delivered']] },
+                    { node: 'meta',  key: 'delivered',   label: 'Delivery', kind: 'select', opts: [['delivered', 'Delivered'], ['upcoming', 'Upcoming — next to be delivered'], ['future', 'Future — not yet delivered']] },
                     { node: 'fleet', key: 'fit',         label: 'Fit', kind: 'select', opts: [['', '— none —'], ['retrofit', 'Retrofit'], ['linefit', 'Linefit']] },
                     { node: 'fleet', key: 'scope',       label: 'Scope', kind: 'select', opts: [['', '— none —'], ['in', 'In scope'], ['no', 'No scope']] },
                     { node: 'fleet', key: 'system',      label: 'Connectivity System', kind: 'select', opts: [['', '— default —']].concat(FLEET_SYSTEMS.map(s => [s.value, s.label])) },
@@ -13306,7 +13321,7 @@
             const modem = aircraftModemLive[id] || {};
             return {
                 id,
-                delivered: f.delivered,
+                delivered: f.delivered, upcoming: !!f.upcoming,
                 fleet: { type: f.type, fit: f.fit, scope: f.scope, system: f.system, fleetStatus: f.fleetStatus, comments: f.comments },
                 ac, ops: ac.ops || {}, maint: ac.maintenance || {},
                 taurus: modem.taurus || {}, hughes: modem.hughes || {},
@@ -13317,7 +13332,7 @@
         function acEditValue(cur, row) {
             if (row.node === 'meta') {
                 if (row.key === 'id') return cur.id;
-                if (row.key === 'delivered') return cur.delivered === false ? 'future' : 'delivered';
+                if (row.key === 'delivered') return cur.delivered !== false ? 'delivered' : cur.upcoming ? 'upcoming' : 'future';
                 return '';
             }
             return (cur[row.node] || {})[row.key];
@@ -13408,7 +13423,7 @@
             if (obj && typeof obj === 'object') keys.forEach(k => { if (obj[k] !== undefined && obj[k] !== null) o[k] = obj[k]; });
             return o;
         }
-        const AC_MOVE_FLEET = ['type', 'fit', 'scope', 'system', 'fleetStatus', 'comments', 'delivered'];
+        const AC_MOVE_FLEET = ['type', 'fit', 'scope', 'system', 'fleetStatus', 'comments', 'delivered', 'upcoming'];
         const AC_MOVE_AC = ['completionDate', 'otaPatchUTC', 'otaPatch3UTC', 'otaPatch4UTC', 'otaPatch5UTC', 'completionLocation', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'note', 'swVersion', 'retrofitLocation', 'retrofitStart', 'retrofitEnd', 'wifiVisibility', 'activatedDate', 'activationLocation', 'simRoaming', 'ugoVersion', 'tilesVersion', 'ops', 'opsLog', 'maintenance', 'media',
             'hughesVersion', 'hughesDate', 'hughesLocation', 'hughesNote', 'taurusVersion', 'taurusDate', 'taurusLocation', 'taurusNote', 'ugoDate', 'ugoLocation', 'ugoNote', 'swNa', 'kanduVersion', 'kanduDate', 'kanduLocation', 'kanduNote'];   // 'modem' moved to /aircraftModem (v2.246.0)
         const AC_MOVE_SPEC = ['manufacturer', 'family', 'variant', 'engineMfr', 'engineModel', 'engineQty', 'seatConfig', 'seatBusiness', 'seatEconomy', 'seatTotal', 'deliveryDate', 'msn', 'remark', 'ifcPrevious', 'ifcNote', 'deliveryFlight'];
@@ -13447,7 +13462,7 @@
             const grab = n => fetchWithTimeout(`${FIREBASE_DB_URL}/${n}/${id}.json`).then(r => r.json()).catch(() => null);
             const [f, ac, sp] = await Promise.all([grab('fleet'), grab('aircraft'), grab('fleetSpecs')]);
             fleetRoster = fleetRoster.filter(a => a.id !== id);
-            if (f) fleetRoster.push({ id, type: f.type, fit: f.fit || '', fleetStatus: f.fleetStatus || '', comments: f.comments || '', scope: f.scope || '', system: f.system || '', delivered: f.delivered, regUnknown: !!f.regUnknown });
+            if (f) fleetRoster.push({ id, type: f.type, fit: f.fit || '', fleetStatus: f.fleetStatus || '', comments: f.comments || '', scope: f.scope || '', system: f.system || '', delivered: f.delivered, upcoming: !!f.upcoming, regUnknown: !!f.regUnknown });
             fleetRoster.sort((a, b) => a.id.localeCompare(b.id));
             if (ac) aircraftLive[id] = ac; else delete aircraftLive[id];
             if (sp) fleetSpecsLive[id] = sp; else delete fleetSpecsLive[id];
@@ -13463,11 +13478,11 @@
             const c = collectAcEdit();
             if (!c) return;
 
-            const future = c.meta.delivered === 'future';
-            // Future aircraft are excluded from every count, so they must carry no fit and
-            // no programme status — refuse the save rather than silently leaking one in.
-            if (future && (c.fleet.fit || c.fleet.fleetStatus)) {
-                return acEditFail('A Future aircraft cannot have a Fit or Programme Status (it is excluded from all counts). Clear them, or set Delivery to Delivered.');
+            const future = c.meta.delivered !== 'delivered';
+            // Undelivered aircraft are excluded from every count, and the counts go by programme
+            // status — refuse the save rather than silently leaking one in. A Fit is harmless.
+            if (future && c.fleet.fleetStatus) {
+                return acEditFail('A Future or Upcoming aircraft cannot have a Programme Status (it is excluded from all counts). Clear it, or set Delivery to Delivered.');
             }
 
             const newId = (c.meta.id || '').trim().toUpperCase();
@@ -13482,6 +13497,7 @@
             const fleetBody = { type: c.fleet.type };
             ['fit', 'scope', 'system', 'fleetStatus', 'comments'].forEach(k => { fleetBody[k] = c.fleet[k] ? c.fleet[k] : null; });
             fleetBody.delivered = future ? false : null;
+            fleetBody.upcoming = c.meta.delivered === 'upcoming' ? true : null;
             {   // Activation date ⇒ Commissioned (v2.222), forward only.
                 const nextSt = statusAfterActivation({ ...(fleetRowOf(oldId) || {}), fit: c.fleet.fit }, fleetBody.fleetStatus, c.ac.activatedDate);
                 if (nextSt) fleetBody.fleetStatus = nextSt;
@@ -15021,6 +15037,56 @@
         function deliveryPhase(id) {
             return flightPhaseOf(deliveryFlightOf(id), (fleetSpecsLive[id] || {}).deliveryDate);
         }
+        // UPCOMING (v2.261.0, user 2026-12-20) — the step between Future and Delivered: the
+        // airframe(s) expected next. Stored as /fleet/{tail}/upcoming beside delivered:false,
+        // so it stays out of every count; a recorded delivery flight makes a tail upcoming
+        // by itself. Drives the badge, the pin to the top of the Fleet table and the Next
+        // Delivery card; cleared when the aircraft is delivered.
+        function pendingDelivery(id) { const d = deliveryPhase(id); return d && d.phase !== 'landed' ? d : null; }
+        function isUpcoming(a) { return !!a && a.delivered === false && (!!a.upcoming || !!pendingDelivery(a.id)); }
+        // When it is due: the delivery flight's day, else a date typed as Delivery Date.
+        function upcomingISO(id) {
+            const d = pendingDelivery(id), p = parseDeliveryDate(deliveryDateOf(id));
+            return d ? new Date(d.depMs).toISOString().slice(0, 10) : (p ? p.iso : '');
+        }
+        // Earliest due first; undated ones after, by tail.
+        function upcomingFleet() {
+            return fleetRoster.filter(isUpcoming).sort((a, b) =>
+                (upcomingISO(a.id) || '9').localeCompare(upcomingISO(b.id) || '9') || tailCompare(a.id, b.id));
+        }
+        function nextDeliveryCard() {
+            const list = upcomingFleet();
+            if (!list.length) return '';
+            const a = list[0], d = pendingDelivery(a.id), iso = upcomingISO(a.id);
+            const days = iso ? Math.round((Date.parse(iso) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
+            const step = !d ? 1 : d.phase === 'scheduled' ? 2 : 3;
+            const when = step === 3 ? 'In flight'
+                : days === null || days < 0 ? 'Date TBC'
+                : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
+            const from = (aircraftLive[a.id] || {}).retrofitLocation || '';
+            const bits = d
+                ? [d.f.flight, `${d.f.fromIata || d.f.from || ''} → ${d.f.toIata || d.f.to || ''}`,
+                   step === 3 ? `ETA ${d.arrHM}Z` : `${fmtDate(iso)} ${d.depHM}Z`]
+                : [`<b>Upcoming</b>`, iso && days >= 0 ? deliveryLong(deliveryDateOf(a.id)) : '', from ? `from ${from}` : '', fleetSystemOf(a)];
+            const more = list.slice(1).map(x => x.id);
+            const note = bits.filter(Boolean).map((b, i) => !d && i === 0 ? b : escAttr(b)).join(' · ')
+                + (more.length ? ` · then <b>${escAttr(more.join(', '))}</b>` : '');
+            const label = ['', 'Upcoming, no flight yet', 'Delivery flight scheduled', 'Delivery flight in the air'][step];
+            return `<div class="media-widget fleet-next">
+                <div class="media-widget-head">
+                    <span class="media-widget-label">Next Delivery</span>
+                    <span class="media-size-pill">${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</span>
+                </div>
+                <div class="ssid-figures">
+                    <span class="ssid-side next-tail"><b>${a.regUnknown ? 'UNKNOWN' : escAttr(a.id)}</b></span>
+                    <span class="ssid-side next-when"><b>${escAttr(when)}</b></span>
+                </div>
+                <div class="ssid-track" role="img" aria-label="${label}" title="Upcoming → Flight scheduled → In flight">
+                    ${[1, 2, 3].map(n => `<div class="${n <= step ? 'next-step-on' : 'next-step-off'}" style="width:33.34%"></div>`).join('')}
+                </div>
+                <div class="fleet-note fleet-note-next" title="${escAttr(note.replace(/<[^>]+>/g, ''))}">${note}</div>
+            </div>`;
+        }
         // A Future aircraft whose recorded delivery flight has landed IS delivered
         // (user, 2026-10-27 — ASBF sat on FUTURE after its delivery flight). Every
         // viewer sees it at once (local mirror: delivered, linefit, Programme Status
@@ -15036,6 +15102,7 @@
                 const d = deliveryPhase(a.id);
                 if (!d || d.phase !== 'landed') return;
                 const fleetBody = { delivered: null };
+                if (a.upcoming) { fleetBody.upcoming = null; a.upcoming = false; }
                 if (!a.fit) fleetBody.fit = 'linefit';
                 if (!a.fleetStatus) fleetBody.fleetStatus = 'Delivered';
                 const spec = fleetSpecsLive[a.id] || {};
@@ -15437,7 +15504,8 @@
                 // Operational column instead of an ops state.
                 const isFuture  = a.delivered === false;
                 // Delivered on paper but the delivery flight has not landed yet.
-                const dlv = isFuture ? null : deliveryPhase(a.id);
+                const upNow = isFuture && (staged.upcoming !== undefined ? !!staged.upcoming : isUpcoming(a));
+                const dlv = deliveryPhase(a.id);
                 const dlvPending = !!dlv && dlv.phase !== 'landed';
 
                 const row = document.createElement('tr');
@@ -15453,7 +15521,9 @@
                 // selected by a filter pill, and In Service has to be pickable. A Future
                 // aircraft gets its own 'future' value so the Operational filter can
                 // isolate (or exclude) the undelivered airframes.
-                row.dataset.ops = isFuture ? 'future' : (opsState || 'in_service');
+                row.dataset.ops = upNow ? 'upcoming' : isFuture ? 'future' : (opsState || 'in_service');
+                // Held at the top under every sort (applyTableSort), soonest first.
+                if (isUpcoming(a)) row.dataset.pin = upcomingISO(a.id) || '9';
 
                 const tc = TYPE_PILL_COLORS[a.type] || NEUTRAL_PILL;
                 // Cabin/IFE configuration code (/fleet/{tail}/config → /configs key, e.g.
@@ -15587,8 +15657,13 @@
                 // The date, reason and expected return only exist while an aircraft is
                 // out, so they are only offered while a state that means "out" is
                 // chosen. Picking In Service hides them and clears the record on save.
-                const opsCell = isFuture
-                    ? `<span class="status-badge ops-future" title="Future aircraft — not yet delivered, still with the manufacturer. Edit to set the tail and deliver it.">FUTURE</span>`
+                const opsCell = isFuture && editing
+                    ? `<select class="edit-select" data-id="${a.id}" data-field="upcoming" onchange="handleFleetEdit(this)" title="Becomes Delivered by itself when its delivery flight lands">
+                        <option value="" ${upNow ? '' : 'selected'}>Future</option><option value="yes" ${upNow ? 'selected' : ''}>Upcoming</option></select>`
+                    : isFuture && !dlvPending
+                    ? upNow
+                    ? `<span class="status-badge ops-upcoming" title="Next to be delivered — waiting for the delivery date and flight">UPCOMING</span>`
+                    : `<span class="status-badge ops-future" title="Future aircraft — not yet delivered, still with the manufacturer. Edit to set the tail and deliver it.">FUTURE</span>`
                     : dlvPending && !editing
                     ? deliveryOpsHTML(a.id, dlv)
                     : editing
@@ -15616,7 +15691,7 @@
                 // Out-of-service aircraft group ahead of the rest and, within a state,
                 // the longest-out first — the order somebody actually wants to read.
                 const opsSort = isFuture
-                    ? '3'
+                    ? (upNow ? '2' : '3')
                     : opsD.out
                     ? '0' + opsD.short + (dateSortKey(toISODate(opsSince)) || '99999999')
                     : '1';
@@ -15677,7 +15752,7 @@
                 // Free-text search haystack: tail, both type forms, config code, comments,
                 // location, plus UNKNOWN / FUTURE so the search box can find placeholder
                 // airframes. Typing a config (e.g. 32U) lists every aircraft in it.
-                row.dataset.search = [a.id, a.type, TYPE_SHORT_LABEL[a.type] || '', cfg, comments, loc, delivLong, a.regUnknown ? 'unknown' : '', isFuture ? 'future' : ''].join(' ').toLowerCase();
+                row.dataset.search = [a.id, a.type, TYPE_SHORT_LABEL[a.type] || '', cfg, comments, loc, delivLong, a.regUnknown ? 'unknown' : '', isFuture ? 'future' : '', upNow ? 'upcoming' : ''].join(' ').toLowerCase();
 
                 row.innerHTML = `
                     <td>${idx + 1}</td>
@@ -15871,10 +15946,13 @@
             // at the top of the table already carries the same figure, so the tile was
             // redundant. `card` is still used above; opsOutFleet() still drives the pill.
 
+            const nextCard = nextDeliveryCard();
+            grid.classList.toggle('has-next', !!nextCard);
             grid.innerHTML =
                   totalCard
                 + sysCard
-                + ssid;
+                + ssid
+                + nextCard;
         }
 
         function applyFleetFilters() {
@@ -16121,6 +16199,7 @@
                     }
                     // /fleetSpecs fields — the IFC-history bucket, empty clears the field.
                     if (f === 'ifcPrevious' || f === 'ifcNote') { spMulti[`${id}/${f}`] = v || null; return; }
+                    if (f === 'upcoming') { multi[`${id}/upcoming`] = v ? true : null; return; }
                     // These fields are optional and enum/length-validated: an empty
                     // string is not a legal value, so clearing one writes null (removes
                     // it) rather than sending '' — which the rules would reject.
@@ -29448,6 +29527,9 @@
             const rows = Array.from(tbody.querySelectorAll('tr'));
 
             rows.sort((a, b) => {
+                // A pinned row (Fleet: an upcoming aircraft) leads whatever the direction.
+                const pa = a.dataset.pin || '~', pb = b.dataset.pin || '~';
+                if (pa !== pb) return pa < pb ? -1 : 1;
                 const aCell = a.cells[columnIndex];
                 const bCell = b.cells[columnIndex];
                 let aValue = aCell.dataset.sort !== undefined ? aCell.dataset.sort : aCell.textContent.trim();
@@ -30007,6 +30089,7 @@
             // the install site, not where the aircraft was handed over — inventing one
             // would be a guess (the same rule the media/OTA passes follow).
             aircraftData.forEach(a => {
+                if (a.delivered === false) return;   // an expected date is not a delivery
                 const dIso = toISODate(deliveryDateOf(a.id));
                 if (!dIso || dIso < DELIVERY_TIMELINE_FROM) return;
                 // A delivery flight still pending reads as such, not as delivered.

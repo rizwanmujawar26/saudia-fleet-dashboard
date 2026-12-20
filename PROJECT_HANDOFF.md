@@ -1951,6 +1951,13 @@ gives the Fleet column its badge, the Timeline its pinned entry and the Fleet
 Composition strip its red card. A new state joins all three by being added to
 `OPS_STATES` with that flag — there is nothing else to wire.
 
+### Upcoming (v2.261.0)
+
+`/fleet/{tail}/upcoming: true` beside `delivered: false` — the next airframe(s) due. NOT an
+ops state. `isUpcoming()` is also true when a delivery flight is pending. `row.dataset.pin`
+holds the row on top in `applyTableSort`; `nextDeliveryCard()` draws the fourth Fleet card.
+`autoDeliverLanded` clears it. A `deliveryDate` on an undelivered tail is an EXPECTED date.
+
 ### Retired / Decommissioned (v2.260.0)
 
 Operations **Retired** (`ops.state = 'retired'`, `since` = the retirement date) with Status
