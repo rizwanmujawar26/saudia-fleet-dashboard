@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.269.1 — 2026-12-20 — Caution only where something is hidden
+- The signed-out caution is off Software, Media and Fleet. It stays on Home, Hardware, Maintenance and the reports.
+
 ### v2.269.0 — 2026-12-20 — Sign in button on Hardware, passcode first, "Contact NSG"
 - The locked Hardware notice has its own Sign in button.
 - The sign-in box always opens on Passcode; it used to reopen on whichever way was used last.

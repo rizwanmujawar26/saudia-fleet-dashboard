@@ -6861,7 +6861,7 @@
         /* Signed out: no avatar; the greeting, the same rotating bar and a Sign in button. */
         .home-hello.is-guest { grid-template-columns: minmax(190px, 1fr) minmax(0, 440px) auto; grid-template-areas: "who hl out" "hwc hwc hwc"; background: #fbfcfd; box-shadow: none; }
         .home-hello.is-guest .hh-greet { font-size: 14px; }
-        /* Signed-out caution (v2.268.0): inside the greeting card on Home, at the top of every other tab. */
+        /* Signed-out caution (v2.268.0): inside the greeting card on Home, at the top of Hardware and Maintenance. */
         .hw-caution {
             display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 14px; padding: 8px 12px;
             font: inherit; font-size: 12.5px; line-height: 1.35; text-align: left; cursor: pointer;
@@ -6873,7 +6873,8 @@
         .hw-caution .hwc-t { flex: 1 1 auto; min-width: 0; }
         .hw-caution .hwc-go { flex: none; font-weight: 700; white-space: nowrap; }
         .home-hello .hw-caution { grid-area: hwc; margin: 5px 0 0; }
-        .content:has(> #overview.active) > .hw-caution { display: none; }
+        /* Only where something is actually hidden: not Software, Media or Fleet (user, 2026-12-20). */
+        .content:not(:has(> #hardware.active, > #maintenance.active)) > .hw-caution { display: none; }
         @media (max-width: 920px) {
             .home-hello { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av who out" "hl hl hl"; }
             .home-hello.is-guest { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who out" "hl hl" "hwc hwc"; }
@@ -7136,7 +7137,7 @@
         </div><!-- /.navbar -->
 
         <div class="content">
-            <!-- Signed-out caution for every tab but Home, which carries it in its greeting card. -->
+            <!-- Signed-out caution for Hardware and Maintenance; Home carries its own in the greeting card. -->
             <button type="button" class="hw-caution" id="hwCaution" onclick="signInForTabs()" hidden></button>
             <!-- Key Metrics -->
             <!-- Global widgets: fleet-wide programme health. Hidden in normal operation;
@@ -9444,8 +9445,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.269.0';
-        const APP_BUILD    = '2026.12.20.19';
+        const APP_VERSION  = '2.269.1';
+        const APP_BUILD    = '2026.12.20.20';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
