@@ -13,6 +13,11 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.261.1 — 2026-12-20 — Tentative delivery dates
+- A Delivery Date on an undelivered aircraft reads **tentative** (no age), and the delivery flight's date replaces it on
+  landing. The Next Delivery card names the one after and counts the rest; a date that has passed reads "Any day".
+- Upcoming aircraft with no Fit yet show in the default Fleet view. ASAR + ASAS added; ASBD marked Upcoming.
+
 ### v2.261.0 — 2026-12-20 — Upcoming aircraft + Next Delivery card
 - New step between Future and Delivered: **Upcoming** (`/fleet/{tail}/upcoming`), picked in the Fleet Operations cell or
   the aircraft editor. Pinned to the top of the Fleet table under every sort; still out of every count. A recorded

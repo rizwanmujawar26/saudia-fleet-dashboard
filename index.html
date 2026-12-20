@@ -2622,6 +2622,7 @@
         .dlv-plane svg { display: block; }
         @keyframes dlvFly { from { left: 0; } to { left: calc(100% - 14px); } }
         /* UPCOMING (v2.261.0): the next airframe(s) due from the manufacturer. */
+        .age-pill.tent-pill { background: #fff; color: #0b5f58; border: 1px dashed #9ccfc9; }
         .status-badge.ops-upcoming    { background: #e3f4f2; color: #0b5f58; box-shadow: inset 0 0 0 1px #b9dfda; }
         .dlv-ops-sub { font-size: 10.5px; color: #5d7286; white-space: nowrap; }
         .tl-dlv-live { margin-left: 8px; display: inline-flex; align-items: center; }
@@ -9337,8 +9338,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.261.0';
-        const APP_BUILD    = '2026.12.20.02';
+        const APP_VERSION  = '2.261.1';
+        const APP_BUILD    = '2026.12.20.03';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -12523,7 +12524,10 @@
                     // "Filters" instead (see fbRenderGroupTrigger). Options are unchanged.
                     // Matches the Fit COLUMN, not the stored `fit` — the three
                     // displayed values sum to the roster. See the handoff.
-                    { id: 'fitview', label: 'Fit', grouped: true, options: [
+                    // An upcoming aircraft often has no Fit yet, so the default view (Retrofit +
+                    // Linefit) lets it through — it is meant to be seen at the top.
+                    { id: 'fitview', label: 'Fit', grouped: true,
+                      rowMatch: (row, sel) => sel.has(row.dataset.fitview) || (!!row.dataset.pin && sel.has('retrofit') && sel.has('linefit')), options: [
                         { v: 'retrofit', l: 'Retrofit' },
                         { v: 'linefit', l: 'Linefit' },
                         { v: 'in-retrofit', l: 'In Retrofit' },
@@ -15061,16 +15065,21 @@
             const days = iso ? Math.round((Date.parse(iso) - Date.parse(new Date().toISOString().slice(0, 10))) / 86400000) : null;
             const step = !d ? 1 : d.phase === 'scheduled' ? 2 : 3;
             const when = step === 3 ? 'In flight'
-                : days === null || days < 0 ? 'Date TBC'
+                : days === null ? 'Date TBC' : days < 0 ? 'Any day'
                 : days === 0 ? 'Today' : days === 1 ? 'Tomorrow' : `In ${days} days`;
             const from = (aircraftLive[a.id] || {}).retrofitLocation || '';
             const bits = d
                 ? [d.f.flight, `${d.f.fromIata || d.f.from || ''} → ${d.f.toIata || d.f.to || ''}`,
                    step === 3 ? `ETA ${d.arrHM}Z` : `${fmtDate(iso)} ${d.depHM}Z`]
-                : [`<b>Upcoming</b>`, iso && days >= 0 ? deliveryLong(deliveryDateOf(a.id)) : '', from ? `from ${from}` : '', fleetSystemOf(a)];
-            const more = list.slice(1).map(x => x.id);
-            const note = bits.filter(Boolean).map((b, i) => !d && i === 0 ? b : escAttr(b)).join(' · ')
-                + (more.length ? ` · then <b>${escAttr(more.join(', '))}</b>` : '');
+                : [iso ? `<b>Tentative</b> ${escAttr(fmtDateShort(deliveryDateOf(a.id)).replace(/-\d{2}$/, ''))}` : `<b>Upcoming</b>`,
+                   ...(list.length > 1 ? [] : [from ? `from ${from}` : '', fleetSystemOf(a)])];
+            // One line: the next tail is named, the rest counted; the tooltip lists them all.
+            const others = list.slice(1);
+            const due = x => upcomingISO(x.id) ? (fmtDate(upcomingISO(x.id)) || '') : 'date TBC';
+            const n1 = others[0];
+            const note = bits.filter(Boolean).map((t, i) => !d && i === 0 ? t : escAttr(t)).join(' · ')
+                + (n1 ? ` · then <b>${escAttr(n1.id)}</b>${upcomingISO(n1.id) ? ` ${escAttr(due(n1).slice(0, 6))}` : ''}${others.length > 1 ? ` +${others.length - 1}` : ''}` : '');
+            const tip = list.map(x => `${x.id} ${due(x)}`).join(' · ');
             const label = ['', 'Upcoming, no flight yet', 'Delivery flight scheduled', 'Delivery flight in the air'][step];
             return `<div class="media-widget fleet-next">
                 <div class="media-widget-head">
@@ -15084,7 +15093,7 @@
                 <div class="ssid-track" role="img" aria-label="${label}" title="Upcoming → Flight scheduled → In flight">
                     ${[1, 2, 3].map(n => `<div class="${n <= step ? 'next-step-on' : 'next-step-off'}" style="width:33.34%"></div>`).join('')}
                 </div>
-                <div class="fleet-note fleet-note-next" title="${escAttr(note.replace(/<[^>]+>/g, ''))}">${note}</div>
+                <div class="fleet-note fleet-note-next" title="${escAttr(tip)}">${note}</div>
             </div>`;
         }
         // A Future aircraft whose recorded delivery flight has landed IS delivered
@@ -15106,7 +15115,8 @@
                 if (!a.fit) fleetBody.fit = 'linefit';
                 if (!a.fleetStatus) fleetBody.fleetStatus = 'Delivered';
                 const spec = fleetSpecsLive[a.id] || {};
-                const date = spec.deliveryDate ? '' : (fmtDate(toISODate(d.f.date || '')) || fmtDate(d.arrISO) || '');
+                // Whatever was recorded before landing was only the tentative date.
+                const date = (fmtDate(toISODate(d.f.date || '')) || fmtDate(d.arrISO) || '');
                 delete a.delivered;
                 if (fleetBody.fit) a.fit = fleetBody.fit;
                 if (fleetBody.fleetStatus) a.fleetStatus = fleetBody.fleetStatus;
@@ -15729,12 +15739,13 @@
                 // is reference data), '—' when the spec has no delivery date.
                 const delivery = deliveryDateOf(a.id);
                 const delivLong = deliveryLong(delivery);
-                const delivAge = dlvPending ? '' : deliveryAge(delivery);
+                const delivAge = dlvPending || isFuture ? '' : deliveryAge(delivery);
+                const tentPill = isFuture && delivLong && !dlvPending ? '<span class="age-pill tent-pill" title="Expected delivery date — not confirmed">tentative</span>' : '';
                 // A recorded delivery flight makes the date a trigger for its flight card
                 // (hover or click — dlvCard*, v2.211.0).
                 const hasDlvFlight = !!deliveryFlightOf(a.id);
                 const ageCell = delivLong
-                    ? `<div class="deliv-stack${hasDlvFlight ? ' deliv-flt' : ''}"${hasDlvFlight ? ` data-tail="${escAttr(a.id)}" tabindex="0" role="button" aria-label="Show the delivery flight of ${escAttr(a.id)}"` : ''}><span class="fleet-date">${escAttr(delivLong)}${hasDlvFlight ? '<span class="deliv-flt-ic" aria-hidden="true">✈</span>' : ''}</span>${delivAge ? `<span class="age-pill" title="Age since delivery (${escAttr(delivery)})">${escAttr(delivAge)}</span>` : ''}</div>`
+                    ? `<div class="deliv-stack${hasDlvFlight ? ' deliv-flt' : ''}"${hasDlvFlight ? ` data-tail="${escAttr(a.id)}" tabindex="0" role="button" aria-label="Show the delivery flight of ${escAttr(a.id)}"` : ''}><span class="fleet-date">${escAttr(delivLong)}${hasDlvFlight ? '<span class="deliv-flt-ic" aria-hidden="true">✈</span>' : ''}</span>${delivAge ? `<span class="age-pill" title="Age since delivery (${escAttr(delivery)})">${escAttr(delivAge)}</span>` : ''}${tentPill}</div>`
                     : '<span class="fleet-notset">—</span>';
 
                 // The tail plus a Flightradar24 link — icon sized to the text, opens the
