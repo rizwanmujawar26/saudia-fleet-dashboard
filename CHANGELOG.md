@@ -13,6 +13,8 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.263.2 — 2026-12-20 — Fleet menu count in the aircraft emoji's blue
+
 ### v2.263.1 — 2026-12-20 — Software Summary: reference boxes swipe sideways on a phone
 - One swipeable row like the widget cards (`.sws-grid` joins HSCROLL_SELECTOR and the any-pointer scrollbar rule);
   the swipe position survives a live refresh.

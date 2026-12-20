@@ -708,6 +708,10 @@
         .tab-count.tab-count-warn, .tab-button.active .tab-count.tab-count-warn {
             background: #e6a417; color: #3f2f00;
         }
+        /* Fleet: a plain count, not a completion — the blue of its ✈️ emoji. */
+        .tab-count.tab-count-fleet, .tab-button.active .tab-count.tab-count-fleet {
+            background: #1884be; color: #fff;
+        }
         .tab-count.tab-count-low, .tab-button.active .tab-count.tab-count-low {
             background: #d64545; color: #fff;
         }
@@ -7101,7 +7105,7 @@
                 <button class="tab-button" onclick="switchTab('hardware')">🗄️ Hardware</button>
                 <button class="tab-button" onclick="switchTab('media')">🎬 Media<span class="tab-count" id="tabCountMedia"></span></button>
                 <button class="tab-button" onclick="switchTab('maintenance')">🛠️ Maintenance<span class="tab-count tab-count-new" id="tabCountAvr"></span></button>
-                <button class="tab-button" onclick="switchTab('fleet')">✈️ Fleet<span class="tab-count" id="tabCountFleet"></span></button>
+                <button class="tab-button" onclick="switchTab('fleet')">✈️ Fleet<span class="tab-count tab-count-fleet" id="tabCountFleet"></span></button>
             </nav>
         </div><!-- /.navbar -->
 
@@ -9414,8 +9418,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.263.1';
-        const APP_BUILD    = '2026.12.20.10';
+        const APP_VERSION  = '2.263.2';
+        const APP_BUILD    = '2026.12.20.11';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
