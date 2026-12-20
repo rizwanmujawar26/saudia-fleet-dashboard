@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.268.1 — 2026-12-20 — Reports printed while signed out say so
+- Both reports print "Hardware details not included. This copy was made without signing in." under the logos. Print only;
+  absent when signed in.
+
 ### v2.268.0 — 2026-12-20 — Signed-out caution: hardware details are hidden
 - A yellow ⚠️ strip for signed-out visitors: in the greeting card on Home, at the top of every other tab, and above both
   reports (AVR, MLR) on screen only. It never prints.
