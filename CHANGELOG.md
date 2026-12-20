@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.261.3 — 2026-12-20 — Fleet order: AOG below
+- AOG aircraft sit below the in-service and C-check aircraft, above the upcoming ones, in the default Fleet order.
+
 ### v2.261.2 — 2026-12-20 — Fleet order: in service first
 - Latest Commercial aircraft lead the Fleet table again; upcoming ones are no longer pinned and sit below them, soonest
   first, with retired aircraft last. The Next Delivery card carries the upcoming ones.
