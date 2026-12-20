@@ -9476,8 +9476,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.273.0';
-        const APP_BUILD    = '2026.12.20.26';
+        const APP_VERSION  = '2.273.1';
+        const APP_BUILD    = '2026.12.20.27';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14328,7 +14328,7 @@
             ispVm:  ['1.1.1', '1.2.1'],     // MV-SVA-ISP-MD-…, Display Interactive
             mspVm:  ['3.3.1', '4.6.0'],     // SES-MSP-VM-…, SES
             ifeMw:  ['6.0.1', '6.1.0'],     // SL-SVA-SF-…
-            tilesPrev: 'HD V2',             // current = TILES_LATEST
+            tilesPrev: '1.0',               // current = TILES_LATEST
         };
         function swRefGroups() {
             const ugo = SW_TRACKS.find(t => t.id === 'ugo');
@@ -14735,8 +14735,8 @@
 
             // Reference standard — what "up to date" means, component by component, so
             // nobody needs the bulletin open to check a modem console against it.
-            // Two boxes side by side, so the fleet table below stays in view: modem
-            // software (Taurus, Hughes) on the right, everything else on the left.
+            // Two boxes side by side, so the fleet table below stays in view: Modman and
+            // Wireless IFE on the left, modems and antenna (Taurus, Hughes, Thinkom) on the right.
             const stdRows = [], stdModem = [];
             swRefGroups().forEach(([group, rows]) => {
                 stdRows.push({ group });
@@ -14744,7 +14744,7 @@
             });
             SW_TRACKS.filter(t => t.id !== 'ugo').forEach(t => {
                 const cur = swTrackLatest(t), prev = swTrackPrev(t) || { v: '', parts: {} };
-                const rows = ['taurus', 'hughes'].includes(t.id) ? stdModem : stdRows;
+                const rows = stdModem;
                 // Two-mode tracks (Taurus) go straight to their per-mode rows.
                 if (!t.modes) rows.push([t.label, t.verLabel, swRelLabel(prev), swRelLabel(cur), cur.ref || '']);
                 t.comps.forEach(([k, l], i) => rows.push([t.modes && i === 0 ? t.label : '', l, prev.parts[k] || '', cur.parts[k] || '', '']));
@@ -14811,11 +14811,11 @@
                 </div>
                 <div class="sws-grid">
                     <section class="sws-panel">
-                        <div class="sws-panel-h">📋 Modman, Wireless IFE &amp; Thinkom software <span class="sws-muted">reference standard</span></div>
+                        <div class="sws-panel-h">📋 Modman &amp; Wireless IFE <span class="sws-muted">reference standard</span></div>
                         ${stdHtml(stdRows)}
                     </section>
                     <section class="sws-panel">
-                        <div class="sws-panel-h">📡 Modem software <span class="sws-muted">reference standard</span></div>
+                        <div class="sws-panel-h">📡 Modem &amp; Antenna <span class="sws-muted">reference standard</span></div>
                         ${stdHtml(stdModem)}
                     </section>
                 </div>

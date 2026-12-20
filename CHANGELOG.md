@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.273.1 — 2026-12-20 — Reference standard: Modem & Antenna box
+- Thinkom sits with Taurus and Hughes in "Modem & Antenna"; the other box is Modman & Wireless IFE. Airmap Tiles previous reads 1.0.
+
 ### v2.273.0 — 2026-12-20 — Reference standard: Primary and Secondary software
 - Modman: Middleware (primary), ISP VM 1.1.1 → 1.2.1 and MSP VM 3.3.1 → 4.6.0 (secondary). Wireless IFE: Middleware (primary),
   UGO and Airmap Tiles (secondary). The VMs are reference only, in `SW_REF_ONLY`; the rest read the live standards.
