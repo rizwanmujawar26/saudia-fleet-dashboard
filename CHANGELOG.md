@@ -13,6 +13,13 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.260.0 — 2026-12-20 — Retired aircraft
+- New Operations state **Retired** (with its date) paired with a new Status **Decommissioned**; setting one sets the
+  other. The aircraft stays on every list with its history but is not counted in fleet, software or media figures, and is
+  off the Watchlist and AOG count.
+- Its software / media rows are read-only; new software updates dated after retirement are refused. Media reports for
+  cycles closed before the date are unchanged. First use: ASI.
+
 ### v2.259.0 — 2026-12-16 — COMMISSION: public, with a status per aircraft
 - **Status first** (user: the maintenance team must know at a glance which aircraft to skip): every aircraft carries one
   chip — ✓ COMPLETE · No action required (green), ⚠ LOAD REQUIRED · <tracks behind> (amber), ⛔ NOT AVAILABLE · <swNa

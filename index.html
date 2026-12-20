@@ -2584,6 +2584,8 @@
         .status-badge.ops-c-check     { background: #f1ecfa; color: #55408f; }
         .status-badge.ops-sched-maint { background: #fdf1e3; color: #8a5312; }
         .status-badge.ops-storage     { background: #eef1f3; color: #55606a; }
+        .status-badge.fleet-ph-dec    { background: #ece9f1; color: #4b4460; }
+        .status-badge.ops-retired     { background: #ece9f1; color: #4b4460; }
         .status-badge.ops-painting    { background: #e6f7f4; color: #10695c; }
         .status-badge.ops-cabin-mod   { background: #fbecf5; color: #8a2f68; }
         /* FUTURE: an undelivered airframe — quiet and neutral, not a problem to act on,
@@ -2986,6 +2988,7 @@
         .tl-kind-ops-c-check     { background: #f1ecfa; color: #55408f; border-color: #ddd3f0; }
         .tl-kind-ops-sched-maint { background: #fdf1e3; color: #8a5312; border-color: #f6ddc0; }
         .tl-kind-ops-storage     { background: #eef1f3; color: #55606a; border-color: #dde2e6; }
+        .tl-kind-ops-retired     { background: #ece9f1; color: #4b4460; border-color: #d9d4e3; }
         .tl-kind-ops-painting    { background: #e6f7f4; color: #10695c; border-color: #c9ebe4; }
         .tl-kind-ops-cabin-mod   { background: #fbecf5; color: #8a2f68; border-color: #f2d5e6; }
 
@@ -9320,8 +9323,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.259.0';
-        const APP_BUILD    = '2026.12.16.03';
+        const APP_VERSION  = '2.260.0';
+        const APP_BUILD    = '2026.12.20.01';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9405,7 +9408,7 @@
         // the nav Fleet badge read 47 while the IFC Fleet widget read 49 (v2.185.0).
         // The full roster (all airframes) lives on the Fleet page, which lists everything.
         function inProgramme(a)    { return statusPhase(fleetStatusOf(a)) >= 1; }
-        function programmeFleet()  { return fleetRoster.filter(inProgramme); }
+        function programmeFleet()  { return fleetRoster.filter(a => inProgramme(a) && !isRetired(a)); }
         function projectScope()    { return programmeFleet().length; }
         function hbcScope()        { return hbcFleet().length; }
         function middlewareScope() { return swFleet().length; }
@@ -11849,7 +11852,7 @@
         function fbRenderQuick(barId) {
             const bar = FILTER_BARS[barId];
             if (!bar || !bar.quick || !bar.quick.length) return '';
-            return `<span class="fb-quick">` + bar.quick.map(q => {
+            return `<span class="fb-quick">` + bar.quick.filter(q => !q.show || q.show()).map(q => {
                 // A pill normally toggles a value in a filter's Set. A pill may instead
                 // carry its own `onclick` (a JS expression) and `isOn` (a predicate) for
                 // a bespoke action — the Fleet "All" pill clears the fit filter AND
@@ -12357,11 +12360,12 @@
                 apply: () => applySwTrackFilters(),
                 search: 'Search aircraft or version',
                 filters: [
-                    { id: 'type', label: 'Type', options: () => fbTypeOptions(swFleet()) },
+                    { id: 'type', label: 'Type', options: () => fbTypeOptions(swListFleet()) },
                     { id: 'swstatus', label: 'Status', options: [
                         { v: 'updated', l: 'Updated' },
                         { v: 'pending', l: 'Pending' },
                         { v: 'na', l: 'N/A' },
+                        { v: 'retired', l: 'Retired' },
                     ] },
                     // A function, not a value: FILTER_BARS is built before SW_TRACK_SITES is declared (TDZ).
                     { id: 'location', label: 'Site', options: () => SW_TRACK_SITES.map(x => ({ v: x, l: x })) },
@@ -12374,7 +12378,7 @@
                 // install location) — rows carry data-search, built in populateAircraftTable().
                 search: 'Search aircraft or software version',
                 filters: [
-                    { id: 'type', label: 'Type', options: () => fbTypeOptions(swFleet()) },
+                    { id: 'type', label: 'Type', options: () => fbTypeOptions(swListFleet()) },
                     { id: 'location', label: 'Location', options: [
                         { v: 'Jeddah', l: 'Jeddah' },
                         { v: 'Riyadh', l: 'Riyadh' },
@@ -12407,7 +12411,7 @@
                 ],
                 quickAfter: 'mstatus',
                 filters: [
-                    { id: 'type', label: 'Type', options: () => fbTypeOptions(mediaFleet()) },
+                    { id: 'type', label: 'Type', options: () => fbTypeOptions(mediaListFleet()) },
                     { id: 'mstatus', label: 'Status', options: [
                         { v: 'latest', l: 'Latest Media' },
                         { v: 'previous', l: 'Previous Media' },
@@ -12483,6 +12487,8 @@
                     { label: 'Eclipse', onclick: `fleetView('eclipse')`, isOn: () => fleetSystemPillOn('Eclipse'), count: () => fleetSystemCount('Eclipse') },
                     { label: 'HBC+',    onclick: `fleetView('hbc')`,     isOn: () => fleetSystemPillOn('HBC+'),    count: () => fleetSystemCount('HBC+') },
                     { label: 'AOG',     onclick: `fleetView('aog')`,     isOn: () => fleetPillOn('aog'),           count: () => fleetPillCount('aog') },
+                    // Only drawn once an aircraft is retired.
+                    { label: 'Retired', onclick: `fleetView('retired')`, isOn: () => fleetPillOn('retired'),       count: () => fleetPillCount('retired'), show: () => fleetPillCount('retired') > 0 },
                 ],
                 filters: [
                     // Type is its own trigger and carries a per-type count (A330 (31)…);
@@ -12558,7 +12564,7 @@
                     // one: a row is out when its Operational cell is neither In Service nor
                     // Future — matches opsOutFleet(), which the pill count uses.
                     { id: 'opsout', label: 'Out of Service', hidden: true,
-                      rowValue: row => (row.dataset.ops !== 'in_service' && row.dataset.ops !== 'future') ? 'yes' : 'no' },
+                      rowValue: row => (row.dataset.ops === 'retired' || row.dataset.fstatus === 'Decommissioned') ? 'retired' : (row.dataset.ops !== 'in_service' && row.dataset.ops !== 'future') ? 'yes' : 'no' },
                     // Drives the Eclipse / HBC+ quick pills — hidden, so no dropdown
                     // trigger and out of the collapsed sheet (the opsout pattern). Matches
                     // the Connectivity System column, which is the stored `system` or the
@@ -12861,7 +12867,8 @@
             // than as a descending column sort is what keeps them at the end: the
             // sentinel a column sort uses is built for an ascending default and would
             // put them on top.
-            const mainFleet = swFleet().slice().sort((a, b) => {
+            const mainFleet = swListFleet().slice().sort((a, b) => {
+                if (isRetired(a) !== isRetired(b)) return isRetired(a) ? 1 : -1;   // retired last
                 const ka = Number(dateSortKey(toISODate(a.completionDate)) || 0);
                 const kb = Number(dateSortKey(toISODate(b.completionDate)) || 0);
                 if (ka !== kb) return kb - ka;
@@ -12869,8 +12876,10 @@
             });
 
             mainFleet.forEach((aircraft, idx) => {
+                const rowEdit = editMode && !isRetired(aircraft);   // a retired record is frozen
                 const row = document.createElement('tr');
                 if (isCompletedStrict(aircraft)) row.classList.add('completed');
+                if (isRetired(aircraft)) row.classList.add('swt-na-row');
                 // ⚠️ The dataset key must MATCH the filter's id — fbRowMatch() reads
                 // data-<id> off the row, so a mismatch leaves the filter matching
                 // nothing and hides every row while the footer still counts them.
@@ -12883,7 +12892,7 @@
 
                 // Comments live in their own column now. They're operational notes, not
                 // faults, so they read as plain text rather than red warnings.
-                const commentCell = editMode
+                const commentCell = rowEdit
                     ? `<input class="edit-text comment-input" value="${escAttr(aircraft.note || '')}" placeholder="Add a comment" data-id="${aircraft.id}" data-field="note" onchange="handleAircraftEdit(this)">`
                     : `<span class="comment-text">${aircraft.note ? escAttr(aircraft.note) : '—'}</span>`;
 
@@ -12898,7 +12907,7 @@
                 const ver = swVersionOf(aircraft);
                 const isLatest = ver === latestSwVersion();
                 let middlewareCell;
-                if (editMode) {
+                if (rowEdit) {
                     middlewareCell = `<select class="edit-select" data-id="${aircraft.id}" data-field="swVersion" onchange="handleAircraftEdit(this)">
                         ${SW_VERSIONS.map(v => `<option value="${v}" ${v === ver ? 'selected' : ''}>${v}</option>`).join('')}
                     </select>`;
@@ -12908,7 +12917,7 @@
 
                 const dateSort = dateSortKey(toISODate(aircraft.completionDate)) || '99999999';
                 let dateCell;
-                if (editMode) {
+                if (rowEdit) {
                     dateCell = `<div class="date-cell-group">
                         <input type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" autocomplete="off" class="edit-date" data-id="${aircraft.id}" data-field="completionDate" value="${toDMY(aircraft.completionDate)}" onchange="handleAircraftEdit(this)">
                         <button type="button" class="date-quick-btn" onclick="setQuickDate(this, 0)">Today</button>
@@ -12935,7 +12944,7 @@
                 // unpatched aircraft to the FRONT — the Media table's trap exactly.
                 const otaSort = ota ? dateSortKey(ota) : '99999999999999';
                 let otaCell;
-                if (editMode) {
+                if (rowEdit) {
                     otaCell = `<input type="text" maxlength="16" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" class="edit-date edit-ota" data-id="${aircraft.id}" data-field="otaPatchUTC" value="${toOtaInput(ota)}" onchange="handleAircraftEdit(this)" title="UTC. Empty clears the patch date.">`;
                 } else if (ota) {
                     // ⚠️ activationAge() parses DD-Mon-YYYY or YYYY-MM-DD only and
@@ -12965,7 +12974,7 @@
                 const ota3 = aircraft.otaPatch3UTC || '';
                 const ota3Sort = ota3 ? dateSortKey(ota3) : '99999999999999';
                 let ota3Cell;
-                if (editMode) {
+                if (rowEdit) {
                     ota3Cell = `<input type="text" maxlength="16" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" class="edit-date edit-ota" data-id="${aircraft.id}" data-field="otaPatch3UTC" value="${toOtaInput(ota3)}" onchange="handleAircraftEdit(this)" title="UTC. Empty clears the patch date.">`;
                 } else if (ota3) {
                     const ota3Age = activationAge(ota3.slice(0, 10));
@@ -12985,7 +12994,7 @@
                 const ota4 = aircraft.otaPatch4UTC || '';
                 const ota4Sort = ota4 ? dateSortKey(ota4) : '99999999999999';
                 let ota4Cell;
-                if (editMode) {
+                if (rowEdit) {
                     ota4Cell = `<input type="text" maxlength="16" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" class="edit-date edit-ota" data-id="${aircraft.id}" data-field="otaPatch4UTC" value="${toOtaInput(ota4)}" onchange="handleAircraftEdit(this)" title="UTC. Empty clears the patch date.">`;
                 } else if (ota4) {
                     const ota4Age = activationAge(ota4.slice(0, 10));
@@ -13005,7 +13014,7 @@
                 const ota5 = aircraft.otaPatch5UTC || '';
                 const ota5Sort = ota5 ? dateSortKey(ota5) : '99999999999999';
                 let ota5Cell;
-                if (editMode) {
+                if (rowEdit) {
                     ota5Cell = `<input type="text" maxlength="16" placeholder="dd-mm-yyyy hh:mm" autocomplete="off" class="edit-date edit-ota" data-id="${aircraft.id}" data-field="otaPatch5UTC" value="${toOtaInput(ota5)}" onchange="handleAircraftEdit(this)" title="UTC. Empty clears the patch date.">`;
                 } else if (ota5) {
                     const ota5Age = activationAge(ota5.slice(0, 10));
@@ -13022,7 +13031,7 @@
                 const loc = aircraft.completionLocation || '';
                 const locWarning = (swVersionOf(aircraft) === latestSwVersion() && !loc) ? `<div class="loc-warning">⚠ needed to count as done</div>` : '';
                 let locCell;
-                if (editMode) {
+                if (rowEdit) {
                     locCell = `<select class="edit-select" data-id="${aircraft.id}" data-field="completionLocation" onchange="handleAircraftEdit(this)">
                         <option value="" ${!loc ? 'selected' : ''}>—</option>
                         <option value="Jeddah" ${loc === 'Jeddah' ? 'selected' : ''}>Jeddah</option>
@@ -13483,6 +13492,30 @@
             ['activatedDate', 'activationLocation', 'wifiVisibility', 'simRoaming', 'swVersion', 'ugoVersion', 'tilesVersion', 'iphoStatus', 'mg101Status', 'beamcfgStatus', 'otaPatchUTC', 'note', 'retrofitStart', 'retrofitEnd', 'retrofitLocation', 'completionDate', 'completionLocation'].forEach(k => {
                 if (c.ac[k] !== undefined) acBody[k] = c.ac[k] === '' ? null : c.ac[k];
             });
+            // Operations Retired ⇄ Status Decommissioned: whichever was just changed decides.
+            const opsWas = opsOf(oldId), todayDMY = fmtDate(new Date().toISOString().slice(0, 10));
+            if (c.ops.state === 'retired' || fleetBody.fleetStatus === 'Decommissioned') {
+                const undoOps = opsWas.state === 'retired' && c.ops.state !== 'retired';
+                const undoSt  = fleetStatusOf(fleetRowOf(oldId) || {}) === 'Decommissioned' && fleetBody.fleetStatus !== 'Decommissioned';
+                if (undoOps) { if (fleetBody.fleetStatus === 'Decommissioned') fleetBody.fleetStatus = 'Commercial'; }
+                else if (undoSt) c.ops = { ...c.ops, state: '' };
+                else {
+                    fleetBody.fleetStatus = 'Decommissioned';
+                    // A new period: keep the one it replaces in the history, and do not let
+                    // its start date pass for the retirement date.
+                    if (opsWas.state !== 'retired') {
+                        if (opsWas.state && opsWas.since && newId === oldId) {
+                            const until = c.ops.since && c.ops.since !== opsWas.since ? c.ops.since : todayDMY;
+                            const rec = { state: opsWas.state, since: opsWas.since, until };
+                            if (opsWas.reason) rec.reason = opsWas.reason;
+                            if (opsWas.location) rec.location = opsWas.location;
+                            acBody[`opsLog/${`${opsWas.since}_${opsWas.state}`.toLowerCase().replace(/[^a-z0-9]+/g, '_')}`] = rec;
+                        }
+                        if (!c.ops.since || c.ops.since === opsWas.since) c.ops = { ...c.ops, since: todayDMY };
+                    }
+                    c.ops = { ...c.ops, state: 'retired' };
+                }
+            }
             const opsState = c.ops.state || '';
             if (!opsIsOut(opsState)) {
                 ['state', 'since', 'reason', 'expectedReturn', 'location'].forEach(k => { acBody['ops/' + k] = null; });
@@ -13607,6 +13640,10 @@
 
         // Active retrofit aircraft — the Software and Media population (39).
         function swFleet() {
+            return swListFleet().filter(a => !isRetired(a));
+        }
+        // The same aircraft plus the retired ones — what the Software tables LIST.
+        function swListFleet() {
             return systemOnFleet().filter(a => !isLinefit(a));
         }
 
@@ -13622,7 +13659,7 @@
 
         // Active linefit aircraft — the HBC+ / SBC population (2), deliberately apart.
         function hbcFleet() {
-            return systemOnFleet().filter(isLinefit);
+            return systemOnFleet().filter(a => isLinefit(a) && !isRetired(a));
         }
 
         // One card for the whole middleware picture: on the latest build to the left, on
@@ -13875,7 +13912,7 @@
         // one already on the current standard keeps counting, so Middleware/UGO stay
         // complete while the new rollouts drop it from their count until it is cleared.
         const SW_NA_REASON = 'AOG — out of service';
-        function swNaOf(a) { return (a && a.swNa) || ''; }
+        function swNaOf(a) { return isRetired(a) ? 'Retired — not counted' : ((a && a.swNa) || ''); }
         function swIsNa(a, s) { return !!swNaOf(a) && !s.isLatest; }
         // Rollout of one track over the software fleet: who is on the standard, who is
         // not, and the most recent aircraft to reach it. N/A aircraft sit apart (`na`).
@@ -13912,11 +13949,17 @@
         // A small red AOG pill beside the registration on the Software lists (user,
         // 2026-12-07) — read live from ops.state, the Fleet page's own field, so it comes
         // and goes with the aircraft's AOG status. Only AOG: checks/mods are not flagged.
+        // A retired aircraft says RETIRED in the same place.
+        function swRetiredPill(id) {
+            if (!isRetired(fleetRowOf(id))) return '';
+            const d = opsDef(opsOf(id).state).retired ? opsOf(id).since : '';
+            return `<span class="status-badge ops-retired sw-aog-tag" title="Retired${d ? ` since ${escAttr(d)}` : ''} — not counted">RETIRED</span>`;
+        }
         function swAogPill(id) {
             const o = opsOf(id);
-            if (o.state !== 'aog') return '';
+            if (o.state !== 'aog') return swRetiredPill(id);
             const tip = ['Aircraft on Ground', o.since && `since ${o.since}`, o.location && `at ${o.location}`].filter(Boolean).join(' ');
-            return `<span class="status-badge ops-aog sw-aog-tag" title="${escAttr(tip)}">AOG</span>`;
+            return `<span class="status-badge ops-aog sw-aog-tag" title="${escAttr(tip)}">AOG</span>${swRetiredPill(id)}`;
         }
         function swDevTag() { return '<span class="swt-assumed swt-dev" title="Loaded from the DEV media build">dev</span>'; }
         // The big version on a Summary card. A two-mode track (Taurus) shows its modes
@@ -14034,8 +14077,8 @@
             const t = swTrackById(swView);
             if (!t) return;
             const st = swSummaryTracks().find(x => x.id === t.id);
-            const fleet = swFleet();
-            const r = swRollout(st, fleet);
+            const fleet = swListFleet();
+            const r = swRollout(st);
             const cur = swTrackLatest(t), prev = swTrackPrev(t);
             const head = document.getElementById('swTrackHead');
             if (head) head.innerHTML = `
@@ -14072,6 +14115,7 @@
             // would float the "no date" sentinel to the top).
             // N/A aircraft go last (-1), below everything still pending (0).
             const rows = fleet.map(a => ({ a, s: swTrackState(t, a) })).sort((x, y) => {
+                if (isRetired(x.a) !== isRetired(y.a)) return isRetired(x.a) ? 1 : -1;   // retired last
                 const kx = x.s.isLatest ? Number(dateSortKey(toISODate(x.s.date)) || 1) : (swIsNa(x.a, x.s) ? -1 : 0);
                 const ky = y.s.isLatest ? Number(dateSortKey(toISODate(y.s.date)) || 1) : (swIsNa(y.a, y.s) ? -1 : 0);
                 if (kx !== ky) return ky - kx;
@@ -14080,13 +14124,14 @@
             const tbody = document.getElementById('swTrackBody');
             if (!tbody) return;
             tbody.innerHTML = rows.map(({ a, s }, idx) => {
-                const na = swIsNa(a, s);
-                const status = s.isLatest ? 'updated' : (na ? 'na' : 'pending');
+                const gone = isRetired(a), rowEdit = editMode && !gone;   // a retired record is frozen
+                const na = gone || swIsNa(a, s);
+                const status = gone ? 'retired' : s.isLatest ? 'updated' : (na ? 'na' : 'pending');
                 const id = escAttr(a.id);
                 const f = k => `${t.id}${k}`;
                 const dateSort = s.date ? (dateSortKey(toISODate(s.date)) || '99999999') : '99999999';
                 let dateCell, verCell, siteCell, noteCell;
-                if (editMode) {
+                if (rowEdit) {
                     dateCell = `<div class="date-cell-group">
                         <input type="text" inputmode="numeric" maxlength="10" placeholder="dd-mm-yyyy" autocomplete="off" class="edit-date" data-id="${id}" data-field="${f('Date')}" value="${escAttr(toDMY(s.date))}" onchange="handleAircraftEdit(this)">
                         <button type="button" class="date-quick-btn" onclick="setQuickDate(this, 0)">Today</button>
@@ -14114,8 +14159,9 @@
                 // gets an Eligible ⇄ N/A switch — ONE flag (swNa) shared by every track.
                 const naReason = swNaOf(a);
                 let statusCell;
-                if (s.isLatest) statusCell = '<span class="status-badge status-completed">Updated</span>';
-                else if (editMode) statusCell = `<select class="edit-select" data-id="${id}" data-field="swNa" onchange="handleAircraftEdit(this)" title="N/A applies to every software track">
+                if (gone) statusCell = '<span class="status-badge ops-retired" title="Retired — not counted">Retired</span>';
+                else if (s.isLatest) statusCell = '<span class="status-badge status-completed">Updated</span>';
+                else if (rowEdit) statusCell = `<select class="edit-select" data-id="${id}" data-field="swNa" onchange="handleAircraftEdit(this)" title="N/A applies to every software track">
                         <option value="" ${!naReason ? 'selected' : ''}>Pending</option>
                         <option value="${escAttr(naReason || SW_NA_REASON)}" ${naReason ? 'selected' : ''}>N/A</option></select>`;
                 else statusCell = na
@@ -14201,9 +14247,9 @@
         function renderSwSummary() {
             const host = document.getElementById('swSummary');
             if (!host) return;
-            const fleet = swFleet();
+            const fleet = swListFleet();   // lists retired too; the rollouts below do not count them
             const tracks = swSummaryTracks();
-            const rolls = tracks.map(st => swRollout(st, fleet));
+            const rolls = tracks.map(st => swRollout(st));
             const cards = tracks.map((st, i) => swSummaryCard(st, rolls[i])).join('');
 
             // Reference standard — what "up to date" means, component by component, so
@@ -14247,7 +14293,7 @@
             const rowsData = fleet.map(a => {
                 const states = tracks.map(st => st.state(a));
                 const n = states.filter(s => s.isLatest).length;
-                const naRow = !!swNaOf(a) && n < tracks.length;
+                const naRow = isRetired(a) || (!!swNaOf(a) && n < tracks.length);
                 const lastIso = tracks.reduce((m, st, i) => {
                     if (st.id === 'middleware') return m;
                     const s = states[i];
@@ -14255,11 +14301,11 @@
                     return k > m ? k : m;
                 }, '');
                 return { a, states, n, lastIso, naRow };
-            }).sort((x, y) => y.lastIso.localeCompare(x.lastIso) || (x.naRow - y.naRow) || x.n - y.n || x.a.id.localeCompare(y.a.id));
+            }).sort((x, y) => (isRetired(x.a) - isRetired(y.a)) || y.lastIso.localeCompare(x.lastIso) || (x.naRow - y.naRow) || x.n - y.n || x.a.id.localeCompare(y.a.id));
             const nTracks = tracks.length;
             const counts = {
                 all: rowsData.length,
-                current: rowsData.filter(r => r.n === nTracks).length,
+                current: rowsData.filter(r => r.n === nTracks && !isRetired(r.a)).length,
                 behind: rowsData.filter(r => r.n < nTracks && !r.naRow).length,
                 na: rowsData.filter(r => r.naRow).length,
             };
@@ -14271,14 +14317,14 @@
                     return `<td data-sort="${sort}"><div class="sws-cell">${swVerPill(s.label, s.isLatest)}${
                         s.isLatest && s.date && tracks[i].id !== 'middleware' ? `<span class="sws-cell-d">${escAttr(swShortDate(s.date))}</span>` : ''}</div></td>`;
                 }).join('');
-                const full = n === nTracks;
+                const full = n === nTracks && !isRetired(a);
                 const search = [a.id, TYPE_SHORT_LABEL[a.type] || a.type].concat(states.map(s => s.label)).join(' ');
                 return `<tr class="${naRow ? 'swt-na-row' : ''}" data-n="${n}" data-full="${full ? 1 : 0}" data-na="${naRow ? 1 : 0}" data-search="${escAttr(search)}">
                     <td></td>
                     <td data-sort="${escAttr(a.id)}">${swTailCell(a)}</td>
                     ${cells}
                     <td data-sort="${naRow ? -1 : n}">${naRow
-                        ? `<span class="sws-score na" title="${escAttr(swNaOf(a))}">N/A</span>`
+                        ? `<span class="sws-score na" title="${escAttr(swNaOf(a))}">${isRetired(a) ? 'Retired' : 'N/A'}</span>`
                         : `<span class="sws-score ${full ? 'ok' : 'behind'}">${full ? '✓ ' : ''}${n}/${nTracks}</span>`}</td>
                     <td data-sort="${lastIso ? lastIso.replace(/-/g, '') : '00000000'}">${lastIso ? `<span class="fleet-date">${escAttr(fmtDate(lastIso))}</span>` : '<span class="fleet-notset">—</span>'}</td>
                 </tr>`;
@@ -14287,7 +14333,7 @@
 
             host.innerHTML = `
                 <div class="media-widget-section">
-                    <span class="filter-group-label">Software Standard · ${fleet.length} aircraft</span>
+                    <span class="filter-group-label">Software Standard · ${swFleet().length} aircraft</span>
                     <div class="media-widget-strip sw-strip sws-strip">${cards}</div>
                 </div>
                 <div class="sws-grid">
@@ -14422,6 +14468,7 @@
         //   na   → ⛔ NOT AVAILABLE · <reason> (grey — out of service, do not plan)
         function swGroundStatus(a, states, tracks) {
             const behind = tracks.filter((t, i) => !states[i].isLatest).map(t => t.label);
+            if (isRetired(a)) return { k: 'na', icon: '⛔', label: 'Retired', sub: 'No longer in the fleet', behind };
             if (!behind.length) return { k: 'done', icon: '✓', label: 'Complete', sub: 'No action required', behind };
             if (swNaOf(a)) return { k: 'na', icon: '⛔', label: 'Not available', sub: swNaOf(a), behind };
             return { k: 'todo', icon: '⚠', label: 'Load required', sub: behind.join(' · '), behind };
@@ -14433,7 +14480,7 @@
             const host = document.getElementById('swGround');
             if (!host) return;
             const tracks = SW_GROUND_TRACKS.map(swTrackById).filter(Boolean);
-            const rows = swFleet().slice().sort((x, y) => x.id.localeCompare(y.id)).map(a => {
+            const rows = swListFleet().slice().sort((x, y) => (isRetired(x) - isRetired(y)) || x.id.localeCompare(y.id)).map(a => {
                 const states = tracks.map(t => swTrackState(t, a));
                 return { a, states, st: swGroundStatus(a, states, tracks), ids: commissionIdsOf(a.id) };
             });
@@ -14469,7 +14516,7 @@
                     <div class="swg-legend">
                         <span><span class="swg-dot swg-dot-todo"></span><b>Load required</b> — visit this aircraft</span>
                         <span><span class="swg-dot swg-dot-done"></span><b>Complete</b> — no action, skip it</span>
-                        ${counts.na ? '<span><span class="swg-dot swg-dot-na"></span><b>Not available</b> — out of service</span>' : ''}
+                        ${counts.na ? '<span><span class="swg-dot swg-dot-na"></span><b>Not available</b> — out of service or retired</span>' : ''}
                     </div>
                 </div>
                 <div class="sws-matrix-bar">
@@ -14594,21 +14641,23 @@
             { value: 'Delivered',        label: 'Delivered',        badge: 'DELIVERED',    css: 'ph-dlv',   phase: 2, line: true },
             { value: 'Commissioned',     label: 'Commissioned',     badge: 'COMMISSIONED', css: 'ph-comm',  phase: 4 },
             { value: 'Commercial',       label: 'Commercial',       badge: 'COMMERCIAL',   css: 'ph-cml',   phase: 5 },
+            // Past the end of the journey: still listed and in all history, never counted.
+            { value: 'Decommissioned',   label: 'Decommissioned',   badge: 'DECOMM.', css: 'ph-dec', phase: 6 },
         ];
         // Pre-v2.222 values, read through until the data is migrated (and forever, harmlessly).
-        const LEGACY_FLEET_STATUS = { 'Active': 'Commercial', 'In Retrofit': 'Power OFF', 'Installed': 'Software Loading', 'Planned': '', 'Decommissioned': '' };
+        const LEGACY_FLEET_STATUS = { 'Active': 'Commercial', 'In Retrofit': 'Power OFF', 'Installed': 'Software Loading', 'Planned': '' };
         function normFleetStatus(v) {
             const s = v || '';
             return Object.prototype.hasOwnProperty.call(LEGACY_FLEET_STATUS, s) ? LEGACY_FLEET_STATUS[s] : s;
         }
         function statusPhase(v) { const x = FLEET_STATUSES.find(f => f.value === normFleetStatus(v)); return x ? x.phase : 0; }
         function statusDef(v) { return FLEET_STATUSES.find(f => f.value === normFleetStatus(v)) || null; }
-        function isCommercial(a)    { return statusPhase(fleetStatusOf(a)) === 5; }
+        function isCommercial(a)    { return statusPhase(fleetStatusOf(a)) === 5 && !isRetired(a); }
         function isSystemOn(a)      { return statusPhase(fleetStatusOf(a)) >= 2; }
         function isRetrofitPhase(a) { const p = statusPhase(fleetStatusOf(a)); return p >= 1 && p <= 4 && !isLinefit(a); }
         // In the programme but not yet in commercial service — retrofit on ground, or a
         // linefit Delivered / Commissioned.
-        function isPreService(a)    { const p = statusPhase(fleetStatusOf(a)); return p >= 1 && p <= 4; }
+        function isPreService(a)    { const p = statusPhase(fleetStatusOf(a)); return p >= 1 && p <= 4 && !isRetired(a); }
         // The statuses that apply to this aircraft's journey (linefit vs retrofit), plus the
         // stored one if it is somehow off-journey, so a select never silently loses it.
         function statusOptionsFor(a) {
@@ -14657,6 +14706,9 @@
             { value: 'c_check',         label: 'C-Check',               short: 'C-CHECK',     css: 'c-check',      out: true },
             { value: 'scheduled_maint', label: 'Scheduled Maintenance', short: 'SCHED MAINT', css: 'sched-maint',  out: true },
             { value: 'storage',         label: 'Storage / Parked',      short: 'STORAGE',     css: 'storage',      out: true },
+            // Permanent: `out` gives it a badge and a since-date; `retired` takes it off the
+            // watchlist and out of every count — see isRetired().
+            { value: 'retired',         label: 'Retired',               short: 'RETIRED',     css: 'retired',      out: true, retired: true, full: 'Retired from service — kept for the record, not counted' },
             { value: 'painting',        label: 'Painting',              short: 'PAINTING',    css: 'painting',     out: true },
             { value: 'cabin_mod',       label: 'Cabin Modification',    short: 'CABIN MOD',   css: 'cabin-mod',    out: true },
         ];
@@ -14666,13 +14718,24 @@
         function opsOf(id) { return (aircraftLive[id] || {}).ops || {}; }
         function opsDef(v) { return OPS_STATES.find(s => s.value === (v || '')) || OPS_STATES[0]; }
         function opsIsOut(v) { return opsDef(v).out; }
+        // RETIRED (v2.260.0, user 2026-12-20) — the airframe has left the fleet for good.
+        // Operations = Retired (ops.state, whose `since` is the retirement date) and Status =
+        // Decommissioned go together: the Fleet editors set one from the other. Either one
+        // alone is enough to take it out of the counts.
+        // It stays in the roster, on every list and in all its history, but is not counted
+        // in the fleet, software or media figures and takes no new software / media entry.
+        // ⚠️ COUNTS use programmeFleet / isCommercial / swFleet / mediaFleet (retired out);
+        // LISTS use swListFleet / mediaListFleet (retired in). Pick the right one.
+        function isRetired(a) { return !!a && (!!opsDef(opsOf(a.id).state).retired || fleetStatusOf(a) === 'Decommissioned'); }
+        function retiredISO(a) { return a && opsDef(opsOf(a.id).state).retired ? (toISODate(opsOf(a.id).since) || '') : ''; }
         // The one definition of "not available today", used by the column, the filter,
         // the widget and the Timeline's pinned block alike.
         function opsOutFleet() {
             // Future / undelivered airframes are never "out of service" — they are not
             // in service to begin with — so they stay out of the Out-of-Service widget
             // and the Timeline even if a stray ops state were ever set.
-            return fleetRoster.filter(a => a.delivered !== false && opsIsOut(opsOf(a.id).state));
+            // Retired airframes are not coming back, so they are not something to watch.
+            return fleetRoster.filter(a => a.delivered !== false && opsIsOut(opsOf(a.id).state) && !isRetired(a));
         }
 
         // Every out-of-service PERIOD for one aircraft, newest first — the same two nodes
@@ -14773,6 +14836,7 @@
         function fleetPillCount(mode) {
             if (mode === 'active') return fleetRoster.filter(isCommercial).length;
             if (mode === 'aog')    return opsOutFleet().length;
+            if (mode === 'retired') return fleetRoster.filter(isRetired).length;
             return fleetRoster.length;
         }
         // Whether the Active / AOG pill is currently lit — its axis holds its value. (All
@@ -14781,6 +14845,7 @@
         function fleetPillOn(mode) {
             if (mode === 'active') return fbSel('fleet', 'fstatus').has('Commercial');
             if (mode === 'aog')    return fbSel('fleet', 'opsout').has('yes');
+            if (mode === 'retired') return fbSel('fleet', 'opsout').has('retired');
             return false;
         }
         // What the table sorts by with no manual override: Aircraft Age newest-first in
@@ -14827,6 +14892,7 @@
             fbClear('fleet');
             if (turnOn && mode === 'active') fbSel('fleet', 'fstatus').add('Commercial');
             else if (turnOn && mode === 'aog') fbSel('fleet', 'opsout').add('yes');
+            else if (turnOn && mode === 'retired') fbSel('fleet', 'opsout').add('retired');
             else if (turnOn && mode === 'eclipse') fbSel('fleet', 'system').add('Eclipse');
             else if (turnOn && mode === 'hbc') fbSel('fleet', 'system').add('HBC+');
             // Whole-roster views sort by Aircraft Age, newest first — the same order the
@@ -15541,8 +15607,8 @@
                         ? '<span class="status-badge ops-in-service">IN SERVICE</span>'
                         : `<div class="ops-stack">
                             <span class="status-badge ops-${opsD.css}"${opsD.full ? ` title="${escAttr(opsD.full)}"` : ''}>${opsD.short}</span>
-                            ${opsSince ? `<div class="ops-sub"><span class="fleet-date">${escAttr(opsSince)}</span><span class="age-pill ops-age" title="Out of service for this long">${escAttr(activationAge(opsSince) || '0d')}</span></div>` : ''}
-                            ${opsLoc ? `<div class="ops-sub"><span class="fleet-loc${isOutstation(opsLoc) ? ' outstation' : ''}" title="Grounded at ${escAttr(opsLoc)}"><span class="loc-flag">${locationFlag(opsLoc)}</span>${escAttr(locationCode(opsLoc))}</span></div>` : ''}
+                            ${opsSince ? `<div class="ops-sub"><span class="fleet-date">${escAttr(opsSince)}</span><span class="age-pill ops-age" title="${opsD.retired ? 'Retired' : 'Out of service'} for this long">${escAttr(activationAge(opsSince) || '0d')}</span></div>` : ''}
+                            ${opsLoc ? `<div class="ops-sub"><span class="fleet-loc${isOutstation(opsLoc) ? ' outstation' : ''}" title="${opsD.retired ? 'Retired' : 'Grounded'} at ${escAttr(opsLoc)}"><span class="loc-flag">${locationFlag(opsLoc)}</span>${escAttr(locationCode(opsLoc))}</span></div>` : ''}
                             ${opsReason ? `<div class="ops-reason" title="${escAttr(opsReason)}">${escAttr(opsReason)}</div>` : ''}
                             ${opsEtr ? `<div class="ops-etr" title="Expected back in service">↩ ${escAttr(opsEtr)}</div>` : ''}
                           </div>`);
@@ -15678,7 +15744,7 @@
                 const st = fleetStatusOf(a);
                 byStatus[st] = (byStatus[st] || 0) + 1;
             });
-            const activeCount   = byStatus['Commercial'] || 0;
+            const activeCount   = fleetRoster.filter(isCommercial).length;
             const retrofitCount = fleetRoster.filter(isPreService).length;
             // Denominator is the WiFi programme, not the whole roster — the not-yet-
             // started airframes are listed on this page but are not what these
@@ -15928,6 +15994,25 @@
                 if (row) row[field] = pendingFleet[id][field];
             }
 
+            // Operations Retired ⇄ Status Decommissioned (v2.260.0): either pick stages the
+            // other, visibly, so the two can never be saved apart.
+            if (field === 'fleetStatus' || field === 'ops/state') {
+                const pf = pendingFleet[id], rowR = fleetRowOf(id) || {};
+                const opsNow = pf['ops/state'] !== undefined ? pf['ops/state'] : (opsOf(id).state || '');
+                if (field === 'ops/state') {
+                    const next = staged === 'retired' ? 'Decommissioned'
+                               : fleetStatusOf(rowR) === 'Decommissioned' ? 'Commercial' : '';
+                    if (next) { pf.fleetStatus = next; rowR.fleetStatus = next; autoNote = ` · status → ${next}`; }
+                } else if ((staged === 'Decommissioned') !== (opsNow === 'retired')) {
+                    const toOps = staged === 'Decommissioned' ? 'retired' : '';
+                    handleFleetEdit({ value: toOps, dataset: { id, field: 'ops/state' } });
+                    pf.fleetStatus = staged; rowR.fleetStatus = staged;   // keep the status just picked
+                    populateFleetTable();
+                    setSyncStatus(`🟡 ${id} staged · operations → ${opsDef(toOps).label} — press Save`, '#e0a800');
+                    return;
+                }
+            }
+
             // Choosing a state changes which fields the cell offers, so the row has to
             // be rebuilt. Going out of service with no date yet is dated today rather
             // than left blank — the common case is "it happened, record it now".
@@ -16134,6 +16219,10 @@
         function mediaFleet() {
             return swFleet().sort((a, b) => a.id.localeCompare(b.id));
         }
+        // With the retired aircraft — what the Media table LISTS and past cycles remember.
+        function mediaListFleet() {
+            return swListFleet().sort((a, b) => a.id.localeCompare(b.id));
+        }
 
         // ===== UGO and TILES versions =====
         // Both live at the TOP LEVEL of /aircraft/{tail}, deliberately not under
@@ -16194,13 +16283,15 @@
 
             // Newest load first; an aircraft with no load has nothing to place it by
             // and falls to the end rather than the top.
-            const ordered = mediaFleet().slice().sort((a, b) => {
+            const ordered = mediaListFleet().slice().sort((a, b) => {
+                if (isRetired(a) !== isRetired(b)) return isRetired(a) ? 1 : -1;   // retired last
                 const ka = mediaLoadKey(a), kb = mediaLoadKey(b);
                 if (ka !== kb) return kb - ka;
                 return a.id.localeCompare(b.id);
             });
 
             ordered.forEach((aircraft, idx) => {
+                const rowEdit = editing && !isRetired(aircraft);   // a retired record is frozen
                 const media = aircraft.media || {};
                 const staged = pendingMedia[aircraft.id];
                 // Under a cycle view the row is about THAT cycle, not the aircraft's
@@ -16220,6 +16311,7 @@
 
                 const row = document.createElement('tr');
                 if (type === 'latest') row.classList.add('media-row-latest');
+                if (isRetired(aircraft)) row.classList.add('swt-na-row');
                 row.dataset.type = aircraft.type;
                 row.dataset.cycle = effective.mediaCycle || 'none';
                 row.dataset.mstatus = type;
@@ -16243,7 +16335,7 @@
                     : (effective.mediaCycle ? cycleToShort(effective.mediaCycle) : 'DEFAULT');
                 const statusCell = `<span class="status-badge ${MEDIA_STATUS_CLASS[type]}">${badgeText}</span>`;
 
-                const loadedCell = editing
+                const loadedCell = rowEdit
                     ? `<input class="edit-text media-input" value="${escAttr(staged ? staged.raw : mediaToInputString(media))}" placeholder="2026-08-16 04:22:00 (ME-SVA-UGO-0826) or …-DEV" data-id="${aircraft.id}" onchange="handleMediaEdit(this)">`
                     : `<span class="media-source">${effective.mediaSource ? escAttr(effective.mediaSource) : '—'}</span>`;
 
@@ -16271,19 +16363,19 @@
                 const ugoValue   = staged && staged.ugoVersion   !== undefined ? staged.ugoVersion   : aircraft.ugoVersion;
                 const tilesValue = staged && staged.tilesVersion !== undefined ? staged.tilesVersion : aircraft.tilesVersion;
 
-                const ugoCell   = editing ? verInput('ugoVersion', ugoValue, UGO_LATEST)
+                const ugoCell   = rowEdit ? verInput('ugoVersion', ugoValue, UGO_LATEST)
                                           : versionCell(ugoValue, UGO_LATEST);
-                const tilesCell = editing ? verInput('tilesVersion', tilesValue, TILES_LATEST)
+                const tilesCell = rowEdit ? verInput('tilesVersion', tilesValue, TILES_LATEST)
                                           : versionCell(tilesValue, TILES_LATEST);
 
-                const commentCell = editing
+                const commentCell = rowEdit
                     ? `<input class="edit-text comment-input" value="${escAttr(media.comments || '')}" placeholder="Add a comment" data-id="${aircraft.id}" onchange="handleMediaComment(this)">`
                     : `<span class="comment-text">${media.comments ? escAttr(media.comments) : '—'}</span>`;
 
                 row.innerHTML = `
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
-                    <td data-sort="${aircraft.id}"><strong>${aircraft.id}</strong></td>
+                    <td data-sort="${aircraft.id}"><strong>${aircraft.id}</strong>${swRetiredPill(aircraft.id)}</td>
                     <td>${TYPE_SHORT_LABEL[aircraft.type] || aircraft.type}</td>
                     <td data-sort="${cycleSortKey(effective.mediaCycle)}">${statusCell}</td>
                     <td data-sort="${escAttr(effective.mediaSource || '')}">${loadedCell}</td>
@@ -16529,7 +16621,7 @@
             //           achievement and stays true after everyone has moved on.
             // Both count distinct aircraft, so two loads of one cycle by one tail is
             // one aircraft.
-            const scopeTails = new Set(mediaFleet().map(a => a.id));
+            const scopeTails = new Set(mediaListFleet().map(a => a.id));   // "ever loaded" is history — retired included
             const totals = {};
             mediaLoadEntries().forEach(l => {
                 const key = loadCycleKey(l);
@@ -19717,7 +19809,7 @@
             const dayOf = iso => Math.max(1, Math.floor((Date.parse(iso) - t0) / 864e5) + 1);
             const isoOfDay = n => new Date(t0 + (n - 1) * 864e5).toISOString().slice(0, 10);
 
-            const fleet = mediaFleet();
+            const fleet = mediaListFleet();
             const byTail = new Map(fleet.map(a => [a.id, a]));
             // Earliest load of this cycle per in-scope tail — a reload is not a second aircraft.
             const first = new Map();
@@ -19744,11 +19836,14 @@
             const inServiceISO = a => toISODate(a.activatedDate || '') || toISODate(a.retrofitEnd || '') || '';
             const eligible = fleet.filter(a => {
                 if (first.has(a.id)) return true;
+                // Retired by the close (today, while open): could not take it. A cycle that
+                // closed BEFORE the retirement keeps the aircraft, so past reports stand.
+                if (isRetired(a) && (retiredISO(a) || '0') <= endISO) return false;
                 const d0 = inServiceISO(a);
                 return !!d0 && d0 <= endISO;
             });
             const excluded = fleet.filter(a => !eligible.includes(a))
-                .map(a => ({ tail: a.id, date: inServiceISO(a) }))
+                .map(a => ({ tail: a.id, date: inServiceISO(a), retired: isRetired(a) && (retiredISO(a) || '0') <= endISO }))
                 .sort((a, b) => (a.date || '9').localeCompare(b.date || '9'));
             // A manual override from the Media Widgets & Cycles form wins over the count.
             const scopeCalc = eligible.length;
@@ -19959,7 +20054,9 @@
             }
             {
                 const bits = [`${d.scopeCalc} of the ${d.programme} programme aircraft were in service by ${d.open ? 'today' : `the close on ${d.end}`} and eligible for this media.`];
-                if (d.excluded.length) bits.push(`${mlrPlural(d.excluded.length, 'aircraft', 'aircraft')} entered service later and ${d.excluded.length === 1 ? 'is' : 'are'} not counted: ${d.excluded.map(x => x.date ? `${x.tail} (${fmtDate(x.date)})` : x.tail).join(', ')}.`);
+                const gone = d.excluded.filter(x => x.retired), later = d.excluded.filter(x => !x.retired);
+                if (gone.length) bits.push(`${gone.map(x => x.tail).join(', ')} ${gone.length === 1 ? 'is' : 'are'} retired and not counted.`);
+                if (later.length) bits.push(`${mlrPlural(later.length, 'aircraft', 'aircraft')} entered service later and ${later.length === 1 ? 'is' : 'are'} not counted: ${later.map(x => x.date ? `${x.tail} (${fmtDate(x.date)})` : x.tail).join(', ')}.`);
                 if (d.joinedDuring) bits.push(`${mlrPlural(d.joinedDuring, 'aircraft', 'aircraft')} entered service during the cycle and ${d.joinedDuring === 1 ? 'is' : 'are'} counted.`);
                 if (d.scopeSet != null && d.scopeSet !== d.scopeCalc) bits.push(`The eligible fleet was set to ${d.scopeSet} in the Media Cycle form.`);
                 out.push({ k: 'Fleet', t: bits.join(' ') });
@@ -21551,6 +21648,14 @@
                     err.style.display = 'block';
                     return;
                 }
+                // A retired aircraft takes no new software work (v2.260.0). Back-recording
+                // something done before it retired is still allowed.
+                const retAc = aircraftData.find(x => x.id === entry.aircraft);
+                if (category === 'software_update' && !addActEditingId && isRetired(retAc) && (retiredISO(retAc) || '0') <= toISODate(entry.date)) {
+                    err.textContent = `${entry.aircraft} is retired — no software updates can be logged after its retirement date.`;
+                    err.style.display = 'block';
+                    return;
+                }
                 if (category === 'hardware_rr' && !details.lruId) {
                     err.textContent = 'Choose which part this was. Add it on the Hardware tab first if it is not listed.';
                     err.style.display = 'block';
@@ -21716,7 +21821,8 @@
             if (!isNew && !p) { setSyncStatus('🔴 That period is no longer there — reload', '#dc3545'); return; }
             opsEditWasOpen = !!(p && p.open);
 
-            const stateOpts = OPS_STATES.filter(o => o.out)
+            // Retiring is done on the Fleet tab, which sets the Status with it.
+            const stateOpts = OPS_STATES.filter(o => o.out && (!o.retired || (p && p.state === 'retired')))
                 .map(o => `<option value="${o.value}" ${p && p.state === o.value ? 'selected' : ''}>${escAttr(o.label)}</option>`).join('');
             const untilHint = opsEditWasOpen
                 ? 'Leave blank while still out of service; set it to record the return.'
@@ -29867,7 +29973,7 @@
                     // closed one. It rides on the row but the Overview Timeline ignores it.
                     out.push({ iso: toISODate(ops.since), kind: 'operational', opsState: ops.state, opsKey: '__open',
                                tail: a.id, type: a.type, location: ops.location || aircraftLocationOf(a),
-                               title: `Out of service — ${d.label}`, sub: ops.reason || '' });
+                               title: d.retired ? 'Retired from service' : `Out of service — ${d.label}`, sub: ops.reason || '' });
                 }
                 Object.entries(a.opsLog || {}).forEach(([opsKey, pd]) => {
                     const d = opsDef(pd.state);
@@ -29875,11 +29981,12 @@
                     if (sIso) {
                         out.push({ iso: sIso, kind: 'operational', opsState: pd.state, opsKey,
                                    tail: a.id, type: a.type, location: pd.location || aircraftLocationOf(a),
-                                   title: `Out of service — ${d.label}`, sub: pd.reason || '' });
+                                   title: d.retired ? 'Retired from service' : `Out of service — ${d.label}`, sub: pd.reason || '' });
                     }
                     // The return is its own event on its own day — the aircraft coming
                     // back is the thing anyone reading that day actually wants to see.
-                    if (uIso) {
+                    // …unless the period simply ran into retirement: it never came back.
+                    if (uIso && uIso !== retiredISO(a)) {
                         const span = dateSpan(pd.since, pd.until);
                         out.push({ iso: uIso, kind: 'operational', opsState: '', opsReturn: true, opsKey,
                                    tail: a.id, type: a.type, location: pd.location || aircraftLocationOf(a),

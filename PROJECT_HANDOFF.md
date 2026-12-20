@@ -1951,6 +1951,19 @@ gives the Fleet column its badge, the Timeline its pinned entry and the Fleet
 Composition strip its red card. A new state joins all three by being added to
 `OPS_STATES` with that flag — there is nothing else to wire.
 
+### Retired / Decommissioned (v2.260.0)
+
+Operations **Retired** (`ops.state = 'retired'`, `since` = the retirement date) with Status
+**Decommissioned** (`fleetStatus`, phase 6) marks an airframe that has left the fleet for good
+(user, 2026-12-20). The Fleet row editor and the ✎ modal set one from the other; `isRetired()`
+is true for either. It stays on the roster, every list and in all history, but is out of the
+fleet, software and media counts and off the Watchlist / AOG pill.
+⚠️ **Counts** use `programmeFleet` / `isCommercial` / `swFleet` / `mediaFleet`; **tables** use
+`swListFleet` / `mediaListFleet`, which include retired. Its software and media rows are
+read-only. A media cycle that CLOSED before the retirement date still counts the aircraft, so
+past Media Loading Reports do not change. Hardware lists and fitted counts still include
+it — the units are physically on board.
+
 ### History: two disjoint nodes, so they cannot drift
 
 `ops` holds the OPEN period. `opsLog` holds CLOSED ones. Nothing is ever in both, so

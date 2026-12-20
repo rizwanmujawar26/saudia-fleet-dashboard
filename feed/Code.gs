@@ -183,7 +183,7 @@ const LRU_LABEL = {
   rx_antenna: 'RX Antenna', tx_antenna: 'TX Antenna', cwap: 'CWAP',
   lf_kandu: 'KANDU (linefit)', lf_krfu: 'KRFU (linefit)', lf_rx_antenna: 'RX Antenna (linefit)', lf_tx_antenna: 'TX Antenna (linefit)',
 };
-const OPS_LABEL = { aog: 'AOG', c_check: 'C-Check', scheduled_maint: 'Scheduled maintenance', storage: 'Storage', active: 'In service' };
+const OPS_LABEL = { aog: 'AOG', c_check: 'C-Check', scheduled_maint: 'Scheduled maintenance', storage: 'Storage', retired: 'Retired', active: 'In service' };
 
 /** A unit's current fitment: the installed one, else the latest by fitted date. */
 function currentFitment(u) {
