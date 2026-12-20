@@ -6853,11 +6853,24 @@
         .hh-out.hh-in:hover { background: #0c6d3e; border-color: #0c6d3e; color: #fff; }
         .hh-out svg { width: 15px; height: 15px; flex: none; }
         /* Signed out: no avatar; the greeting, the same rotating bar and a Sign in button. */
-        .home-hello.is-guest { grid-template-columns: minmax(190px, 1fr) minmax(0, 440px) auto; grid-template-areas: "who hl out"; background: #fbfcfd; box-shadow: none; }
+        .home-hello.is-guest { grid-template-columns: minmax(190px, 1fr) minmax(0, 440px) auto; grid-template-areas: "who hl out" "hwc hwc hwc"; background: #fbfcfd; box-shadow: none; }
         .home-hello.is-guest .hh-greet { font-size: 14px; }
+        /* Signed-out caution (v2.268.0): inside the greeting card on Home, at the top of every other tab. */
+        .hw-caution {
+            display: flex; align-items: center; gap: 10px; width: 100%; margin: 0 0 14px; padding: 8px 12px;
+            font: inherit; font-size: 12.5px; line-height: 1.35; text-align: left; cursor: pointer;
+            color: #6b4a00; background: #fff8dc; border: 1px solid #f0d985; border-radius: 10px;
+        }
+        .hw-caution[hidden] { display: none; }
+        .hw-caution:hover { background: #fff3c4; }
+        .hw-caution i { flex: none; font-style: normal; font-size: 16px; line-height: 1; }
+        .hw-caution .hwc-t { flex: 1 1 auto; min-width: 0; }
+        .hw-caution .hwc-go { flex: none; font-weight: 700; white-space: nowrap; }
+        .home-hello .hw-caution { grid-area: hwc; margin: 5px 0 0; }
+        .content:has(> #overview.active) > .hw-caution { display: none; }
         @media (max-width: 920px) {
             .home-hello { grid-template-columns: auto minmax(0, 1fr) auto; grid-template-areas: "av who out" "hl hl hl"; }
-            .home-hello.is-guest { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who out" "hl hl"; }
+            .home-hello.is-guest { grid-template-columns: minmax(0, 1fr) auto; grid-template-areas: "who out" "hl hl" "hwc hwc"; }
             .hh-hl { margin-top: 4px; }
         }
         @media (max-width: 520px) {
@@ -7117,6 +7130,8 @@
         </div><!-- /.navbar -->
 
         <div class="content">
+            <!-- Signed-out caution for every tab but Home, which carries it in its greeting card. -->
+            <button type="button" class="hw-caution" id="hwCaution" onclick="signInForTabs()" hidden></button>
             <!-- Key Metrics -->
             <!-- Global widgets: fleet-wide programme health. Hidden in normal operation;
                  brought back from the status bar's "Widgets" control during a major
@@ -9423,8 +9438,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.267.0';
-        const APP_BUILD    = '2026.12.20.16';
+        const APP_VERSION  = '2.268.0';
+        const APP_BUILD    = '2026.12.20.17';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -9730,6 +9745,7 @@
                 startLowTrafficPoll();
                 openAvrFromHash();         // a #avr=<id> deep link opens that report now data is in
                 openMlrFromHash();         // …and #mlr=<cycle> a Media Loading Report
+                openSignInFromHash();      // …and #signin=… from a report's signed-out caution
                 autoSnapshotClosedCycles();   // lock the disks of any cycle whose close date has passed
             });
         }
@@ -19763,6 +19779,7 @@
     <span class="sp"></span>
     <span class="stamp">Downloaded ${escAttr(stamp)}</span>
   </div>
+  ${reportCautionHtml('avr', id, 'Hardware details, including serial numbers and equipment records,')}
 
   <div class="sheet">
     <div class="rpt-header">
@@ -20734,6 +20751,7 @@
     <span class="sp"></span>
     <span class="stamp">Generated ${escAttr(stamp)}</span>
   </div>
+  ${reportCautionHtml('mlr', cycle, 'Hardware details, including the media disk records,')}
   <div class="sheet">
     <div class="rpt-header">
       <img src="${saudiaReportLogo()}" alt="Saudia">
@@ -23086,7 +23104,44 @@
             }, HOME_HELLO_DWELL_MS);
         }
 
+        // Caution for signed-out visitors (v2.268.0): the equipment registers are locked, so
+        // pages and reports simply lack those figures — say so rather than look incomplete.
+        function hwCautionInner() {
+            return '<i aria-hidden="true">⚠️</i><span class="hwc-t"><b>Hardware details are hidden.</b> Sign in to view serial numbers, modem identifiers and equipment records.</span>';
+        }
+        // The reports' version: on screen only, above the page, so it is seen before printing.
+        // Its button returns to the dashboard's sign-in, which then reopens the same report.
+        function reportCautionHtml(kind, id, what) {
+            if (isSignedIn()) return '';
+            const to = `${location.origin + location.pathname}?r=${Date.now()}#signin=${kind}:${encodeURIComponent(id)}`;
+            return `<style>
+  .rpt-caution { display:flex; align-items:center; gap:12px; max-width:820px; margin:16px auto 0; padding:11px 16px;
+    background:#fff8dc; border:1px solid #f0d985; border-radius:8px; color:#6b4a00; font-size:13px; line-height:1.4; }
+  .rpt-caution i { flex:none; font-style:normal; font-size:20px; line-height:1; }
+  .rpt-caution span { flex:1 1 auto; }
+  .rpt-caution a { flex:none; color:#fff; background:#006936; border-radius:8px; padding:7px 14px; font-weight:700; text-decoration:none; white-space:nowrap; }
+  @media screen and (max-width:860px) { .rpt-caution { margin:12px 12px 0; } }
+  @media print { .rpt-caution { display:none; } }
+</style>
+  <div class="rpt-caution" role="note"><i aria-hidden="true">⚠️</i><span><b>This report is incomplete.</b> ${what} are hidden because you are not signed in. Sign in before printing to include them.</span><a href="${escAttr(to)}">Sign in</a></div>`;
+        }
+        // #signin=avr:<id> / #signin=mlr:<cycle> — from a report's caution. Runs once the data is in.
+        async function openSignInFromHash() {
+            const m = (location.hash || '').match(/^#signin=(avr|mlr):(.+)$/);
+            if (!m) return;
+            history.replaceState(null, '', location.pathname);
+            if (!isSignedIn()) await signInForTabs();
+            if (!isSignedIn()) return;             // cancelled: they stay on the dashboard
+            await pollLowTrafficNodes();           // the report needs the registers it was missing
+            location.hash = `${m[1]}=${m[2]}`;
+        }
+
         function renderHomeHello() {
+            const cau = document.getElementById('hwCaution');
+            if (cau) {
+                cau.hidden = isSignedIn();
+                if (!cau.hidden && !cau.innerHTML) cau.innerHTML = hwCautionInner() + '<span class="hwc-go">Sign in ›</span>';
+            }
             const el = document.getElementById('homeHello');
             if (!el) return;
             const g = homeGreeting();
@@ -23106,7 +23161,8 @@
                         <div class="hh-sub">${g.icon} ${escAttr(homeDayLong(new Date()))}</div>
                     </div>
                     ${hlHtml}
-                    <button type="button" class="hh-out hh-in" onclick="signInForTabs()" title="Sign in" aria-label="Sign in">${HOME_HELLO_SIGNIN_SVG}<span class="hh-out-l">Sign in</span></button>`;
+                    <button type="button" class="hh-out hh-in" onclick="signInForTabs()" title="Sign in" aria-label="Sign in">${HOME_HELLO_SIGNIN_SVG}<span class="hh-out-l">Sign in</span></button>
+                    <button type="button" class="hw-caution" onclick="signInForTabs()">${hwCautionInner()}</button>`;
                 el.hidden = false;
                 startBar();
                 return;

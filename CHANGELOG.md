@@ -13,6 +13,12 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.268.0 — 2026-12-20 — Signed-out caution: hardware details are hidden
+- A yellow ⚠️ strip for signed-out visitors: in the greeting card on Home, at the top of every other tab, and above both
+  reports (AVR, MLR) on screen only. It never prints.
+- A report's Sign in button goes to the dashboard (`#signin=avr:<id>` / `#signin=mlr:<cycle>`) and reopens the same report
+  with the registers loaded.
+
 ### v2.267.0 — 2026-12-20 — Home bar runs when signed out, with a sign-in message
 - Visitors get the same rotating messages (public figures only; posted messages stay behind sign-in) plus a first message,
   "Sign in for all details · New? Ask the fleet lead for access", which opens the sign-in box.
