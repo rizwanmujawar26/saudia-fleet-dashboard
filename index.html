@@ -6959,7 +6959,8 @@
         .swt-comp.is-old { color: #8a97a3; }
 
         /* Summary */
-        .sws-strip .media-widget.sws-card { flex: 1 1 200px; min-width: 200px; max-width: none; }
+        .sws-strip .media-widget.sws-card { flex: 1 1 222px; min-width: 222px; max-width: none; }   /* 222 = WIRELESS IFE + its pill; five still fit at 1280 */
+        .sws-card .media-widget-head { gap: 6px; }
         .sws-card { text-align: left; font: inherit; cursor: pointer; transition: box-shadow .15s ease, transform .15s ease; }
         /* A <button>, so the browser's own border colour and grey fill leak in unless set:
            amber rail while a rollout is open, green once the whole fleet is on it. */
@@ -6972,12 +6973,13 @@
            big number and its "from" on one baseline. */
         .sws-ver { display: flex; flex-wrap: wrap; align-content: center; align-items: baseline; gap: 0 8px; height: 40px; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
         .sws-ver b { font-size: 22px; font-weight: 800; color: #0f202d; letter-spacing: -0.4px; }
-        .sws-from { font-size: 11.5px; color: #8a97a3; }
+        .sws-from { font-size: 11.5px; color: #8a97a3; white-space: nowrap; }
         /* Taurus: two operating modes, one load → one card with a stacked pair. */
         .sws-modes { display: flex; flex-direction: column; justify-content: center; gap: 1px; height: 40px; margin: 2px 0 6px; font-variant-numeric: tabular-nums; }
         .sws-mode { display: flex; align-items: baseline; gap: 8px; }
         .sws-mode-l { flex: 0 0 44px; font-size: 10px; font-weight: 800; letter-spacing: .4px; color: #8a97a3; }
         .sws-mode b { font-size: 15px; font-weight: 800; color: #0f202d; letter-spacing: -0.3px; line-height: 1.25; }
+        .sws-unit .sws-mode-l { flex-basis: 66px; }
         .swt-dev { color: #6f42c1; }
         .sws-figs { display: flex; justify-content: space-between; margin-top: 6px; font-size: 12px; font-variant-numeric: tabular-nums; }
         .sws-pct { font-weight: 800; color: #4a555f; }
@@ -9476,8 +9478,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.274.3';
-        const APP_BUILD    = '2026.12.20.31';
+        const APP_VERSION  = '2.275.0';
+        const APP_BUILD    = '2026.12.20.32';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14351,6 +14353,14 @@
                 ]],
             ];
         }
+        // The first two Summary widgets speak for a UNIT, not one track (user, 2026-12-20): its name,
+        // the Kontron box in the pill, and the software lines to show (by name, from swRefGroups).
+        // ⚠️ The bar, count and "Latest" under them still come from the tracked one only: the
+        //   MODMAN middleware and UGO.
+        const SW_CARD = {
+            middleware: { label: 'Modman', pill: 'Kontron 4783', show: ['Middleware'] },
+            ugo: { label: 'Wireless IFE', pill: 'Kontron 4608', show: ['Middleware', 'UGO'] },
+        };
         const SW_TRACK_SITES = ['Jeddah', 'Riyadh', 'Qatar'];
         const SW_VIEWS = ['summary', 'ground', 'middleware'].concat(SW_TRACKS.map(t => t.id));
         // The sub-tab on screen. Remembered per viewer (a convenience, never relied on).
@@ -14461,6 +14471,13 @@
         // as one stacked pair — SE-IV 4063 / SE-IIc 3069, each with its old number —
         // so a single load reads as a single card, not two.
         function swCardVersion(st) {
+            const unit = SW_CARD[st.id];
+            if (unit) {
+                const rows = (swRefGroups().find(([g]) => g === unit.label) || ['', []])[1].filter(([item]) => unit.show.includes(item));
+                return `<div class="sws-modes sws-unit">${rows.map(([item, prev, cur]) => `<div class="sws-mode">
+                        <span class="sws-mode-l">${escAttr(item)}</span><b>${escAttr(cur)}</b>${prev ? `<span class="sws-from">from ${escAttr(prev)}</span>` : ''}
+                    </div>`).join('')}</div>`;
+            }
             const t = st.track;
             if (t && t.modes) {
                 const cur = swTrackLatest(t), prev = swTrackPrev(t);
@@ -14715,8 +14732,8 @@
             const complete = r.done.length === r.total && r.total > 0;
             return `<button type="button" class="media-widget sws-card${complete ? ' is-complete' : ''}" onclick="setSwView('${st.id}')" title="Open ${escAttr(st.label)}">
                 <div class="media-widget-head">
-                    <span class="media-widget-label">${escAttr(st.label)}</span>
-                    <span class="media-size-pill">${escAttr(st.host)}</span>
+                    <span class="media-widget-label">${escAttr((SW_CARD[st.id] || st).label)}</span>
+                    <span class="media-size-pill">${escAttr((SW_CARD[st.id] || {}).pill || st.host)}</span>
                 </div>
                 ${swCardVersion(st)}
                 <div class="ssid-track" role="img" aria-label="${r.done.length} of ${r.total} on ${escAttr(st.latestV)}">
