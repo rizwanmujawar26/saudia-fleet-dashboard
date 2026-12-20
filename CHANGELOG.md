@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.261.2 — 2026-12-20 — Fleet order: in service first
+- Latest Commercial aircraft lead the Fleet table again; upcoming ones are no longer pinned and sit below them, soonest
+  first, with retired aircraft last. The Next Delivery card carries the upcoming ones.
+
 ### v2.261.1 — 2026-12-20 — Tentative delivery dates
 - A Delivery Date on an undelivered aircraft reads **tentative** (no age), and the delivery flight's date replaces it on
   landing. The Next Delivery card names the one after and counts the rest; a date that has passed reads "Any day".

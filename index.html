@@ -9338,8 +9338,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.261.1';
-        const APP_BUILD    = '2026.12.20.03';
+        const APP_VERSION  = '2.261.2';
+        const APP_BUILD    = '2026.12.20.04';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -12525,9 +12525,9 @@
                     // Matches the Fit COLUMN, not the stored `fit` — the three
                     // displayed values sum to the roster. See the handoff.
                     // An upcoming aircraft often has no Fit yet, so the default view (Retrofit +
-                    // Linefit) lets it through — it is meant to be seen at the top.
+                    // Linefit) lets it through — it is listed below the aircraft in service.
                     { id: 'fitview', label: 'Fit', grouped: true,
-                      rowMatch: (row, sel) => sel.has(row.dataset.fitview) || (!!row.dataset.pin && sel.has('retrofit') && sel.has('linefit')), options: [
+                      rowMatch: (row, sel) => sel.has(row.dataset.fitview) || (!!row.dataset.upcoming && sel.has('retrofit') && sel.has('linefit')), options: [
                         { v: 'retrofit', l: 'Retrofit' },
                         { v: 'linefit', l: 'Linefit' },
                         { v: 'in-retrofit', l: 'In Retrofit' },
@@ -15044,8 +15044,8 @@
         // UPCOMING (v2.261.0, user 2026-12-20) — the step between Future and Delivered: the
         // airframe(s) expected next. Stored as /fleet/{tail}/upcoming beside delivered:false,
         // so it stays out of every count; a recorded delivery flight makes a tail upcoming
-        // by itself. Drives the badge, the pin to the top of the Fleet table and the Next
-        // Delivery card; cleared when the aircraft is delivered.
+        // by itself. Drives the badge and the Next Delivery
+        // card; cleared when the aircraft is delivered.
         function pendingDelivery(id) { const d = deliveryPhase(id); return d && d.phase !== 'landed' ? d : null; }
         function isUpcoming(a) { return !!a && a.delivered === false && (!!a.upcoming || !!pendingDelivery(a.id)); }
         // When it is due: the delivery flight's day, else a date typed as Delivery Date.
@@ -15532,8 +15532,11 @@
                 // aircraft gets its own 'future' value so the Operational filter can
                 // isolate (or exclude) the undelivered airframes.
                 row.dataset.ops = upNow ? 'upcoming' : isFuture ? 'future' : (opsState || 'in_service');
-                // Held at the top under every sort (applyTableSort), soonest first.
-                if (isUpcoming(a)) row.dataset.pin = upcomingISO(a.id) || '9';
+                // Undelivered aircraft sort below everything in service, soonest due first
+                // (user, 2026-12-20: the Next Delivery card carries them now).
+                if (isUpcoming(a)) row.dataset.upcoming = '1';
+                const dueISO = isUpcoming(a) ? upcomingISO(a.id) : '';
+                const undelivKey = !isUpcoming(a) ? '0' : dueISO ? String(900000 - Number(dueISO.replace(/-/g, '').slice(2))) : '1';
 
                 const tc = TYPE_PILL_COLORS[a.type] || NEUTRAL_PILL;
                 // Cabin/IFE configuration code (/fleet/{tail}/config → /configs key, e.g.
@@ -15641,6 +15644,8 @@
                 // (activation, else Mod start) first within each. Reverses v2.223, which
                 // put pre-service tails on top.
                 const actSortKey = (() => {
+                    if (isFuture) return undelivKey;
+                    if (isRetired(a)) return '-1';   // the very end of the list
                     const ph = statusPhase(st);
                     const actKey = dateSortKey(toISODate(activated));
                     if (ph === 5 && actKey) return actKey;
@@ -15769,7 +15774,7 @@
                     <td>${idx + 1}</td>
                     <td data-sort="${a.id}">${tailCell}</td>
                     <td data-sort="${escAttr(a.type)}">${typeCell}</td>
-                    <td data-sort="${deliverySortKey(delivery)}">${ageCell}</td>
+                    <td data-sort="${isFuture ? undelivKey : deliverySortKey(delivery)}">${ageCell}</td>
                     <td class="col-ops" data-sort="${escAttr(opsSort)}">${opsCell}</td>
                     <td data-sort="${escAttr((sysShown || 'zzzz').toLowerCase())}">${systemCell}</td>
                     <td data-sort="${!st ? 'zzzz' : (6 - statusPhase(st))}">${statusCell}</td>
@@ -29538,9 +29543,6 @@
             const rows = Array.from(tbody.querySelectorAll('tr'));
 
             rows.sort((a, b) => {
-                // A pinned row (Fleet: an upcoming aircraft) leads whatever the direction.
-                const pa = a.dataset.pin || '~', pb = b.dataset.pin || '~';
-                if (pa !== pb) return pa < pb ? -1 : 1;
                 const aCell = a.cells[columnIndex];
                 const bCell = b.cells[columnIndex];
                 let aValue = aCell.dataset.sort !== undefined ? aCell.dataset.sort : aCell.textContent.trim();
