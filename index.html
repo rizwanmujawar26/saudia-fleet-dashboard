@@ -1977,6 +1977,9 @@
         }
 
         .media-widget-strip::-webkit-scrollbar { display: none; }
+        /* Software Summary's reference boxes swipe like the cards on a phone. */
+        .sws-grid { scrollbar-width: none; }
+        .sws-grid::-webkit-scrollbar { display: none; }
 
         /* Tinted, not white: on the white page the cards had no discernible shape. */
         .media-widget {
@@ -6389,6 +6392,7 @@
             .cal-strip,
             .table-scroll-wrapper,
             .media-widget-strip,
+            .sws-grid,
             .fb-filters,
             .quick-filters,
             .hw-viewtoggle {
@@ -6403,6 +6407,7 @@
             .cal-strip::-webkit-scrollbar,
             .table-scroll-wrapper::-webkit-scrollbar,
             .media-widget-strip::-webkit-scrollbar,
+            .sws-grid::-webkit-scrollbar,
             .fb-filters::-webkit-scrollbar,
             .quick-filters::-webkit-scrollbar,
             .hw-viewtoggle::-webkit-scrollbar {
@@ -6414,6 +6419,7 @@
             .cal-strip::-webkit-scrollbar-track,
             .table-scroll-wrapper::-webkit-scrollbar-track,
             .media-widget-strip::-webkit-scrollbar-track,
+            .sws-grid::-webkit-scrollbar-track,
             .fb-filters::-webkit-scrollbar-track,
             .quick-filters::-webkit-scrollbar-track {
                 background: transparent;
@@ -6423,6 +6429,7 @@
             .cal-strip::-webkit-scrollbar-thumb,
             .table-scroll-wrapper::-webkit-scrollbar-thumb,
             .media-widget-strip::-webkit-scrollbar-thumb,
+            .sws-grid::-webkit-scrollbar-thumb,
             .fb-filters::-webkit-scrollbar-thumb,
             .quick-filters::-webkit-scrollbar-thumb {
                 background: rgba(15, 32, 45, 0.22);
@@ -6433,6 +6440,7 @@
             .cal-strip:hover::-webkit-scrollbar-thumb,
             .table-scroll-wrapper:hover::-webkit-scrollbar-thumb,
             .media-widget-strip:hover::-webkit-scrollbar-thumb,
+            .sws-grid:hover::-webkit-scrollbar-thumb,
             .fb-filters:hover::-webkit-scrollbar-thumb,
             .quick-filters:hover::-webkit-scrollbar-thumb {
                 background: rgba(15, 32, 45, 0.42);
@@ -6959,11 +6967,15 @@
            dashes rather than run out of a half-width box or a phone. */
         @media (max-width: 1010px) {
             .sws-std { font-size: 11.5px; }
-            .sws-std td.o, .sws-std td.n { white-space: normal; overflow-wrap: anywhere; }
+            .sws-std td.o, .sws-std td.n { white-space: normal; }   /* never mid-number: 56.15.15.2|0 misreads */
             .sws-std td.t { white-space: normal; }
         }
         @media (max-width: 760px) {
-            .sws-grid { grid-template-columns: minmax(0, 1fr); }
+            /* One swipeable row, so two boxes cost the height of one and the fleet table
+               stays near the top. The next box peeks in to show there is more. */
+            .sws-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max(90%, 314px); gap: 10px; overflow-x: auto; padding-bottom: 4px; }
+            .sws-grid .sws-muted { display: none; }
+            .sws-grid .sws-std td, .sws-grid .sws-std th { padding-right: 6px; }
             .sws-search { margin-left: 0; flex: 1 1 100%; min-width: 0; }
             .swt-strip .media-widget, .swt-strip .swt-std { flex-basis: 280px; min-width: 280px; max-width: 280px; }
         }
@@ -9402,8 +9414,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.263.0';
-        const APP_BUILD    = '2026.12.20.09';
+        const APP_VERSION  = '2.263.1';
+        const APP_BUILD    = '2026.12.20.10';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14410,6 +14422,8 @@
             }).join('');
             const headCols = ['Aircraft'].concat(tracks.map(st => st.label)).concat(['Current', 'Last update']);
 
+            // A live refresh redraws the page: keep a phone's swipe position.
+            const refScroll = (host.querySelector('.sws-grid') || { scrollLeft: 0 }).scrollLeft;
             host.innerHTML = `
                 <div class="media-widget-section">
                     <span class="filter-group-label">Software Standard · ${swFleet().length} aircraft</span>
@@ -14437,6 +14451,8 @@
                     </table>
                 </div>
                 <p class="bl-hint table-count" id="swMatrixCount" style="padding: 0 4px 16px;"></p>`;
+            const refGrid = host.querySelector('.sws-grid');
+            if (refGrid) refGrid.scrollLeft = refScroll;
             const ls = lastSort['swMatrixTable'];
             if (ls) applyTableSort('swMatrixTable', ls.col, ls.dir);
             updateSortIndicators('swMatrixTable');
@@ -31861,7 +31877,7 @@
         // table or an overflowing tab strip simply had content that could not be got
         // at (user, 2026-08-28).
         const HSCROLL_SELECTOR = '.tabs, .cal-strip, .table-scroll-wrapper,'
-            + ' .media-widget-strip, .fb-filters, .quick-filters, .hw-viewtoggle';
+            + ' .media-widget-strip, .sws-grid, .fb-filters, .quick-filters, .hw-viewtoggle';
 
         // Translate a vertical wheel into horizontal scroll while the pointer is over
         // one of them. Delegated from the document because the strips are rebuilt on
