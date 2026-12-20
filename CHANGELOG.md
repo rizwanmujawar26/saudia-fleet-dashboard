@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.2 — 2026-12-21 — Wireless IFE status = its Middleware
+- Menu tab, Summary and Home cards count IFE Middleware only; UGO and Tiles keep their own widgets and columns.
+
 ### v2.280.1 — 2026-12-21 — ISP VM / MSP VM widgets on Modman; Modman status = Middleware
 - Software › Modman: an ISP VM and an MSP VM widget after Middleware.
 - The Modman menu tab, Summary and Home cards count Middleware only again; ISP/MSP stay in the Summary table.
