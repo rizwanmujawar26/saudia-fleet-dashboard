@@ -2125,6 +2125,9 @@
 
         .sw-fill-latest { background: linear-gradient(90deg, #45c16a, #28a745); }
         .sw-fill-behind { background: linear-gradient(90deg, #f3bf6a, #f0ad4e); }
+        .sw-on-dev    { color: #6f42c1; }
+        .sw-fill-dev  { background: linear-gradient(90deg, #9b7bdc, #6f42c1); transition: width 0.5s ease; }
+        .sw-dev-line  { color: #6f42c1; }
         .sw-fill-latest, .sw-fill-behind { transition: width 0.5s ease; }
 
         /* Each version sits under the share of the bar it accounts for, in that
@@ -6917,6 +6920,7 @@
         .swt-name { font-size: 17px; font-weight: 800; color: #0f202d; letter-spacing: -0.2px; }
         .swt-what { font-size: 12.5px; color: #6b7780; }
         .swt-strip .media-widget { flex: 0 0 300px; min-width: 300px; max-width: 300px; }
+        .swt-strip.swt-strip-ife .media-widget { flex: 1 1 270px; min-width: 270px; }   /* four cards fit at 1280 */
         .swt-strip .swt-std { flex-basis: 360px; min-width: 360px; max-width: 360px; }
         /* Track tables + the Summary matrix take the Software table's cell rules (v2.255.2).
            Those rules are written on #aircraftTable — an ID — so they never reached these
@@ -6939,6 +6943,7 @@
         .sws-score.na { color: #6b7780; background: #eef1f4; }
         .sw-na-line { margin-top: 4px; font-size: 11.5px; color: #8a97a3; }
         .sw-na-line b { color: #5a6b78; font-weight: 700; }
+        .status-badge.swt-devst { background: #f1ecfb; color: #6f42c1; border-color: #d9ccf2; }
         .status-badge.swt-pending { background: #fdf3e2; color: #8a5a12; border-color: #f3dcb0; }
         .swt-std-table { width: 100%; border-collapse: collapse; font-size: 12px; font-variant-numeric: tabular-nums; margin-top: 2px; }
         .swt-std-table thead th { font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #8a97a3; text-align: left; padding: 0 6px 4px 0; }
@@ -9478,8 +9483,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.277.0';
-        const APP_BUILD    = '2026.12.20.34';
+        const APP_VERSION  = '2.278.0';
+        const APP_BUILD    = '2026.12.20.35';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -12082,7 +12087,8 @@
                 }
                 // Moving an aircraft onto the current standard with no date yet stamps
                 // today — the usual case is "we just did it". It stays editable.
-                if (swt.kind === 'Version' && value === swTrackLatest(swt.t).v) {
+                // Not UGO: its date is the first server install, derived (ifeSwInstall).
+                if (swt.t.id !== 'ugo' && swt.kind === 'Version' && value === swTrackLatest(swt.t).v) {
                     const ac = aircraftData.find(a => a.id === id);
                     const dk = swt.t.id + 'Date';
                     if (ac && !ac[dk]) stageChange(id, dk, fmtDate(homeLocalISO()));
@@ -12822,6 +12828,7 @@
                     { id: 'type', label: 'Type', options: () => fbTypeOptions(swListFleet()) },
                     { id: 'swstatus', label: 'Status', options: [
                         { v: 'updated', l: 'Updated' },
+                        { v: 'dev', l: 'Dev version' },
                         { v: 'pending', l: 'Pending' },
                         { v: 'retired', l: 'Retired' },
                     ] },
@@ -14138,20 +14145,23 @@
         // of scope, so Middleware and OTA #2 read 42 of 42 and only OTA #3 is partway.
         function swCard(opts) {
             const { label, doneList, pendingList, doneWord = 'Completed',
-                    doneLabel, pendLabel, allDoneMsg, naList = [] } = opts;
-            const done = doneList.length, pending = pendingList.length;
-            const scope = (done + pending) || 1;
+                    doneLabel, pendLabel, allDoneMsg, naList = [], devList = [] } = opts;
+            // devList: on the DEV (lab) build of the CURRENT release — its own share, never pending.
+            const done = doneList.length, pending = pendingList.length, dev = devList.length;
+            const scope = (done + dev + pending) || 1;
             return `<div class="media-widget sw-split">
                 <div class="media-widget-head">
                     <span class="media-widget-label">${escAttr(label)}</span>
-                    <span class="media-size-pill">${done + pending} aircraft</span>
+                    <span class="media-size-pill">${done + dev + pending} aircraft</span>
                 </div>
                 <div class="ssid-figures">
                     <span class="ssid-side sw-on-latest"><b>${done}</b> ${escAttr(doneWord)}</span>
+                    ${dev ? `<span class="ssid-side sw-on-dev"><b>${dev}</b> Dev</span>` : ''}
                     <span class="ssid-side sw-behind">Pending <b>${pending}</b></span>
                 </div>
-                <div class="ssid-track" role="img" aria-label="${done} completed, ${pending} pending">
+                <div class="ssid-track" role="img" aria-label="${done} completed, ${dev ? dev + ' on the dev version, ' : ''}${pending} pending">
                     <div class="sw-fill-latest" style="width:${(done / scope) * 100}%"></div>
+                    ${dev ? `<div class="sw-fill-dev" style="width:${(dev / scope) * 100}%"></div>` : ''}
                     <div class="sw-fill-behind" style="width:${(pending / scope) * 100}%"></div>
                 </div>
                 <div class="sw-versions">
@@ -14166,8 +14176,8 @@
                         ? (pending < 10
                             ? statList(pendingList.map(a => a.id).sort())
                             : `<div class="stat-list">${pending} aircraft pending</div>`)
-                        : `<div class="stat-list">${escAttr(allDoneMsg)}</div>`
-                }${naList.length ? `<div class="sw-na-line" title="Not available for the update — not counted">N/A <b>${escAttr(naList.map(a => a.id).sort().join(', '))}</b></div>` : ''}</div>
+                        : dev ? '' : `<div class="stat-list">${escAttr(allDoneMsg)}</div>`
+                }${dev ? `<div class="stat-list sw-dev-line">Dev <b>${escAttr(devList.map(a => a.id).sort().join(', '))}</b></div>` : ''}${naList.length ? `<div class="sw-na-line" title="Not available for the update — not counted">N/A <b>${escAttr(naList.map(a => a.id).sort().join(', '))}</b></div>` : ''}</div>
             </div>`;
         }
 
@@ -14263,7 +14273,7 @@
                 // Its page is the Wireless IFE category: the standard card lists all three IFE
                 // software, the rollout and the table below it track UGO.
                 page: 'Wireless IFE',
-                pageWhat: 'Middleware, UGO and Airmap Tiles on the IFE server. The table tracks UGO.',
+                pageWhat: 'Middleware, UGO and Airmap Tiles on the IFE server. Status covers UGO and Tiles.',
                 verLabel: 'UGO version',
                 norm: v => String(v || '').replace(/^dev-/i, ''),
                 // The whole fleet is on 6.3.1 (user), so an aircraft with no ugoVersion
@@ -14612,21 +14622,26 @@
             </div>`;
         }
 
-        // Wireless IFE page: one widget for the server's Middleware, one for UGO + Airmap Tiles
+        // Wireless IFE page: a widget each for the server's Middleware, UGO and Airmap Tiles
         // (user, 2026-12-20). They carry the versions, so this page has no Current standard box.
         // ⚠️ IFE Middleware has no per-aircraft field: the user confirmed the WHOLE fleet is on
-        //   6.1.0, so its count is simply the fleet. A 6.2 rollout needs a real field first.
+        //   6.1.0, so its count is simply the fleet. A 6.2 rollout needs a real field (and rule) first.
+        const TILES_RELEASES = ['1.0', '2.0'];   // oldest first, like SW_TRACKS releases; last = TILES_LATEST
+        // No record → the current standard, like UGO's baseline (whole fleet on it, user).
+        function tilesStateOf(a) {
+            const v = a.tilesVersion || TILES_LATEST;
+            return { v, recorded: !!a.tilesVersion, isLatest: v === TILES_LATEST };
+        }
         function swIfeCards(t, r) {
             const all = r.done.concat(r.pending);
             const [mwPrev, mwCur] = SW_REF_ONLY.ifeMw;
-            const ugoCur = swRelLabel(swTrackLatest(t)), ugoPrev = swRelLabel(swTrackPrev(t));
-            const onBoth = a => swTrackState(t, a).isLatest && (a.tilesVersion || TILES_LATEST) === TILES_LATEST;
-            const msg = 'Whole fleet on the current standard';
-            return swCard({ label: 'Middleware', doneList: all, pendingList: [], doneWord: 'Updated',
-                            doneLabel: mwCur, pendLabel: mwPrev, allDoneMsg: msg, naList: r.na })
-                 + swCard({ label: 'UGO & Airmap Tiles', doneList: all.filter(onBoth), pendingList: all.filter(a => !onBoth(a)), doneWord: 'Updated',
-                            doneLabel: `UGO ${ugoCur} · Tiles ${TILES_LATEST}`, pendLabel: `${ugoPrev} · ${SW_REF_ONLY.tilesPrev}`,
-                            allDoneMsg: msg, naList: r.na });
+            const isDev = a => swTrackState(t, a).dev;
+            const base = { doneWord: 'Updated', allDoneMsg: 'Whole fleet on the current standard', naList: r.na };
+            return swCard({ ...base, label: 'Middleware', doneList: all, pendingList: [], doneLabel: mwCur, pendLabel: mwPrev })
+                 + swCard({ ...base, label: 'UGO', doneList: r.done.filter(a => !isDev(a)), devList: r.done.filter(isDev), pendingList: r.pending,
+                            doneLabel: swRelLabel(swTrackLatest(t)), pendLabel: swRelLabel(swTrackPrev(t)) })
+                 + swCard({ ...base, label: 'Airmap Tiles', doneList: all.filter(a => tilesStateOf(a).isLatest), pendingList: all.filter(a => !tilesStateOf(a).isLatest),
+                            doneLabel: TILES_LATEST, pendLabel: SW_REF_ONLY.tilesPrev });
         }
         function renderSwTrackView() {
             const t = swTrackById(swView);
@@ -14643,7 +14658,7 @@
                 </div>
                 <div class="media-widget-section">
                     <span class="filter-group-label">Rollout</span>
-                    <div class="media-widget-strip sw-strip swt-strip">
+                    <div class="media-widget-strip sw-strip swt-strip${t.id === 'ugo' ? ' swt-strip-ife' : ''}">
                         ${t.id === 'ugo' ? swIfeCards(t, r) : swCard({
                             label: `${t.label} ${swRelLabel(cur)}`, doneList: r.done, pendingList: r.pending,
                             doneWord: 'Updated', doneLabel: swRelLabel(cur), pendLabel: prev ? swRelLabel(prev) : 'older',
@@ -14658,6 +14673,7 @@
             // Header — the same reading order as Middleware: the date it happened first.
             const thead = document.getElementById('swTrackThead');
             const cols = [t.id === 'ugo' ? 'Install Date' : 'Update Date', 'Aircraft', 'Status', t.verLabel]
+                .concat(t.id === 'ugo' ? ['Tiles version'] : [])
                 .concat(swTableComps(t).map(c => c[1])).concat(['Site', 'Comments']);
             if (thead) thead.innerHTML = '<tr><th>#</th>' + cols.map((c, i) => {
                 const n = i + 1;
@@ -14681,7 +14697,9 @@
             tbody.innerHTML = rows.map(({ a, s }, idx) => {
                 const gone = isRetired(a), rowEdit = editMode && !gone;   // a retired record is frozen
                 const na = gone;
-                const status = gone ? 'retired' : s.isLatest ? 'updated' : 'pending';
+                const tiles = t.id === 'ugo' ? tilesStateOf(a) : null;   // Wireless IFE only
+                const ok = s.isLatest && (!tiles || tiles.isLatest);
+                const status = gone ? 'retired' : !ok ? 'pending' : s.dev ? 'dev' : 'updated';
                 const id = escAttr(a.id);
                 const f = k => `${t.id}${k}`;
                 const dateSort = s.date ? (dateSortKey(toISODate(s.date)) || '99999999') : '99999999';
@@ -14693,7 +14711,9 @@
                         <button type="button" class="date-quick-btn" onclick="setQuickDate(this, -1)">Yest.</button>
                     </div>`;
                     verCell = `<select class="edit-select" data-id="${id}" data-field="${f('Version')}" onchange="handleAircraftEdit(this)">${
-                        t.releases.slice().reverse().map((rel, i) => `<option value="${escAttr(rel.v)}" ${rel.v === s.v ? 'selected' : ''}>${escAttr(swRelLabel(rel))}${i === 0 ? ' (current)' : ''}</option>`).join('')}</select>`;
+                        t.releases.slice().reverse().map((rel, i) => `<option value="${escAttr(rel.v)}" ${rel.v === s.v && !s.dev ? 'selected' : ''}>${escAttr(swRelLabel(rel))}${i === 0 ? ' (current)' : ''}</option>${
+                            // UGO only: the DEV (lab) build of the current release, stored 'dev-<v>'.
+                            t.id === 'ugo' && i === 0 ? `<option value="dev-${escAttr(rel.v)}" ${s.dev ? 'selected' : ''}>${escAttr(swRelLabel(rel))} Dev</option>` : ''}`).join('')}</select>`;
                     siteCell = `<select class="edit-select" data-id="${id}" data-field="${f('Location')}" onchange="handleAircraftEdit(this)">
                         <option value="" ${!s.loc ? 'selected' : ''}>—</option>${
                         SW_TRACK_SITES.map(x => `<option value="${x}" ${s.loc === x ? 'selected' : ''}>${x}</option>`).join('')}</select>`;
@@ -14713,20 +14733,25 @@
                 // Status: Updated / Pending / Retired.
                 let statusCell;
                 if (gone) statusCell = '<span class="status-badge ops-retired" title="Retired — not counted">Retired</span>';
-                else if (s.isLatest) statusCell = '<span class="status-badge status-completed">Updated</span>';
+                else if (status === 'dev') statusCell = '<span class="status-badge swt-devst" title="On the DEV (lab) build of the current version">Dev version</span>';
+                else if (ok) statusCell = '<span class="status-badge status-completed">Updated</span>';
                 else statusCell = '<span class="status-badge swt-pending">Pending</span>';
+                const tilesCell = !tiles ? '' : `<td data-sort="${escAttr(tiles.v)}">${rowEdit
+                    ? `<select class="edit-select" data-id="${id}" data-field="tilesVersion" onchange="handleAircraftEdit(this)">${
+                        [...new Set(TILES_RELEASES.concat(tiles.v))].reverse().map(v => `<option value="${escAttr(v)}" ${v === tiles.v ? 'selected' : ''}>${escAttr(v)}${v === TILES_LATEST ? ' (current)' : ''}</option>`).join('')}</select>`
+                    : swVerPill(tiles.v, tiles.isLatest) + (tiles.recorded ? '' : '<span class="swt-assumed" title="Not recorded — shown on the fleet standard">baseline</span>')}</td>`;
                 const compCells = swTableComps(t).map(([k]) => {
                     const val = s.rel ? (s.rel.parts[k] || '') : '';
                     return `<td data-sort="${escAttr(val)}"><span class="swt-comp ${s.isLatest ? 'is-new' : 'is-old'}">${escAttr(val || '—')}</span></td>`;
                 }).join('');
-                const search = [a.id, s.v, s.label, s.raw, TYPE_SHORT_LABEL[a.type] || a.type, s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
-                return `<tr class="${s.isLatest ? 'completed' : ''}${na ? ' swt-na-row' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
+                const search = [a.id, s.v, s.label, s.raw, TYPE_SHORT_LABEL[a.type] || a.type, tiles ? tiles.v : '', s.loc, s.rel ? Object.values(s.rel.parts).join(' ') : ''].join(' ');
+                return `<tr class="${ok ? 'completed' : ''}${na ? ' swt-na-row' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
                     <td data-sort="${id}">${swTailCell(a)}</td>
                     <td data-sort="${status}">${statusCell}</td>
                     <td data-sort="${escAttr(s.v)}">${verCell}</td>
-                    ${compCells}
+                    ${tilesCell}${compCells}
                     <td data-sort="${escAttr(s.loc)}">${siteCell}</td>
                     <td class="col-comment" data-sort="${escAttr(s.note)}">${noteCell}</td>
                 </tr>`;

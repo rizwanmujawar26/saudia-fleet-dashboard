@@ -13,6 +13,12 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.278.0 — 2026-12-20 — Wireless IFE: UGO and Tiles apart, DEV shown as its own share
+- A widget each for Middleware, UGO and Airmap Tiles. UGO on the DEV build is its own purple share of the bar
+  and its own status, never Pending.
+- Tiles column; UGO (6.3.1, 6.3.1 Dev, 6.3.0) and Tiles (2.0, 1.0) are edited per aircraft from the page's Edit button.
+- Changing a UGO version no longer stamps today's date over the install date.
+
 ### v2.277.0 — 2026-12-20 — Wireless IFE page: two software widgets
 - One widget for Middleware (6.1.0), one for UGO + Airmap Tiles (counted only when both are current).
   They carry current and previous versions, so the Current standard box is gone from this page.
