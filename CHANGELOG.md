@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.263.0 — 2026-12-20 — Software Summary: shorter reference boxes, fleet table in view
+- Recent updates removed at the user's request (each aircraft's dates are still in the table and the track tabs).
+- Reference standard is now two boxes: MODMAN, IFE Server & KANDU (Middleware, UGO, Thinkom) left, Modem (Taurus, Hughes) right.
+
 ### v2.262.1 — 2026-12-20 — Locked table head sits flush on Software Summary and Commission
 - Both pages have no pinned `.filterbar`, yet their heads still reserved its 52px, leaving a gap with rows showing through.
   `.sws-matrix-bar + .table-freeze` now sets `--filterbar-h: 0px`; `fzPinTop(wrap)` reads it per table for the floating head.
