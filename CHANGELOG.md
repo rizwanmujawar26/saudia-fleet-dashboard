@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.274.1 — 2026-12-20 — Reference boxes redesigned
+- The two Summary reference boxes share one column grid, with the unit name spanning its rows and a light column head.
+  "Primary" and "Secondary" are gone, also from the Wireless IFE page.
+
 ### v2.274.0 — 2026-12-20 — Wireless IFE page
 - The UGO page is titled Wireless IFE and its standard card lists Middleware, UGO and Airmap Tiles. Rollout and table still track UGO.
 - "Latest update" said "No aircraft on 6.3.1 yet" with all 54 on it, because no date was recorded. It now says that instead.

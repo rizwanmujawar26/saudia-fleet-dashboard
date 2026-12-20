@@ -6986,21 +6986,20 @@
         .sws-muted { color: #9aa7b2; font-weight: 500; font-size: 11.5px; }
         .sws-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin: 4px 0 12px; }
         .sws-panel { background: #fff; border: 1px solid #e3e8ed; border-radius: 12px; padding: 12px 14px; min-width: 0; }
-        .sws-grid .sws-panel { padding: 9px 14px 7px; }
-        .sws-grid .sws-panel-h { margin-bottom: 5px; }
+        .sws-grid .sws-panel { padding: 0; overflow: hidden; }
+        .sws-grid .sws-panel-h { margin: 0; padding: 11px 16px 10px; }
         .sws-panel-h { font-size: 13px; font-weight: 800; color: #0f202d; margin-bottom: 8px; display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; }
-        .sws-std { width: 100%; border-collapse: collapse; font-size: 12.5px; font-variant-numeric: tabular-nums; }
-        .sws-std th { font-size: 9.5px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #8a97a3; text-align: left; padding: 0 8px 6px 0; }
-        .sws-std td { padding: 2px 8px 2px 0; vertical-align: top; }
-        .sws-std tr.sws-std-first td { border-top: 1px solid #eef2f6; }
-        .sws-std tbody tr:first-child td { border-top: none; }
-        .sws-std td.t { font-weight: 800; color: #0f202d; white-space: nowrap; }
-        .sws-std td.r { color: #5c6770; white-space: nowrap; }
-        .sws-std .sws-std-group th { border-top: 1px solid #eef2f6; font-size: inherit; font-weight: 800; letter-spacing: 0; text-transform: none; color: #0f202d; padding: 4px 0 1px; }
-        .sws-std tbody tr.sws-std-group:first-child th { border-top: none; }
-        .sws-std td.o { color: #8a5a12; white-space: nowrap; }
-        .sws-std td.n { color: #1e7e34; font-weight: 800; white-space: nowrap; }
-        .sws-ref { font-size: 10.5px; font-weight: 500; color: #6b7780; margin-top: 1px; white-space: normal; }
+        .sws-std { width: 100%; table-layout: fixed; border-collapse: collapse; font-size: 13px; font-variant-numeric: tabular-nums; }
+        .sws-std .c-g { width: 23%; } .sws-std .c-i { width: 23%; } .sws-std .c-v { width: 27%; }
+        .sws-std thead th { font-size: 10px; font-weight: 700; letter-spacing: .5px; text-transform: uppercase; color: #6b7780; text-align: left; padding: 6px 8px; background: #f7f9fb; border-top: 1px solid #e8edf1; border-bottom: 1px solid #e8edf1; }
+        .sws-std tbody + tbody { border-top: 1px solid #e8edf1; }
+        .sws-std tbody tr:first-child > * { padding-top: 9px; }
+        .sws-std tbody tr:last-child > td { padding-bottom: 9px; }
+        .sws-std td, .sws-std th.g { padding: 3px 8px; line-height: 1.4; vertical-align: top; text-align: left; }
+        .sws-std th.g { font-weight: 800; color: #0f202d; padding-left: 16px; }
+        .sws-std td.i { color: #3d4a54; }
+        .sws-std td.o { color: #7a858e; }
+        .sws-std td.n { color: #1e7e34; font-weight: 700; }
         .sws-matrix-bar { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin: 0 2px 8px; }
         .sws-matrix-bar .sws-panel-h { margin: 0; }
         .sws-pills { display: flex; gap: 6px; flex-wrap: wrap; }
@@ -7012,19 +7011,20 @@
         .sws-score { display: inline-block; font-weight: 800; font-size: 12px; padding: 2px 8px; border-radius: 980px; font-variant-numeric: tabular-nums; }
         .sws-score.ok { color: #1e7e34; background: #e8f5ec; }
         .sws-score.behind { color: #8a5a12; background: #fdf3e2; }
-        /* The part numbers are long unbreakable strings: let the values wrap at the
-           dashes rather than run out of a half-width box or a phone. */
+        /* The part numbers wrap at their dashes in a half-width box or on a phone. */
         @media (max-width: 1010px) {
-            .sws-std { font-size: 11.5px; }
-            .sws-std td.o, .sws-std td.n { white-space: normal; }   /* never mid-number: 56.15.15.2|0 misreads */
-            .sws-std td.t { white-space: normal; }
+            .sws-std { font-size: 12px; }
         }
         @media (max-width: 760px) {
             /* One swipeable row, so two boxes cost the height of one and the fleet table
                stays near the top. The next box peeks in to show there is more. */
             .sws-grid { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: max(90%, 314px); gap: 10px; overflow-x: auto; padding-bottom: 4px; }
             .sws-grid .sws-muted { display: none; }
-            .sws-grid .sws-std td, .sws-grid .sws-std th { padding-right: 6px; }
+            .sws-std { font-size: 11.5px; }
+            .sws-std .c-g { width: 22%; } .sws-std .c-i { width: 24%; } .sws-std .c-v { width: 25%; } .sws-std .c-v:last-child { width: 29%; }
+            .sws-std td, .sws-std thead th, .sws-std th.g { padding-left: 4px; padding-right: 4px; }
+            .sws-std th.g { padding-left: 14px; }
+            .sws-grid .sws-panel-h { padding-left: 14px; }
             .sws-search { margin-left: 0; flex: 1 1 100%; min-width: 0; }
             .swt-strip .media-widget, .swt-strip .swt-std { flex-basis: 280px; min-width: 280px; max-width: 280px; }
         }
@@ -9476,8 +9476,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.274.0';
-        const APP_BUILD    = '2026.12.20.28';
+        const APP_VERSION  = '2.274.1';
+        const APP_BUILD    = '2026.12.20.29';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14259,7 +14259,7 @@
                 // Its page is the Wireless IFE category: the standard card lists all three IFE
                 // software, the rollout and the table below it track UGO.
                 page: 'Wireless IFE',
-                pageWhat: 'Middleware is the primary software; UGO and Airmap Tiles are secondary. The table tracks UGO.',
+                pageWhat: 'Middleware, UGO and Airmap Tiles on the IFE server. The table tracks UGO.',
                 verLabel: 'UGO version',
                 norm: v => String(v || '').replace(/^dev-/i, ''),
                 // The whole fleet is on 6.3.1 (user), so an aircraft with no ugoVersion
@@ -14320,7 +14320,7 @@
         // dashboard has always called "Middleware" — so on the Software page both are named in
         // full (user, 2026-12-20). `long` on a Summary track overrides its short label in
         // the tables; the cards (too narrow, and tagged MODMAN) and Home keep the short one.
-        // The reference standard groups them by unit: one PRIMARY software and its SECONDARY ones
+        // The reference standard groups them by unit, the main software first, then its two supporting ones
         // (user, 2026-12-20). ISP VM, MSP VM, the IFE middleware and Airmap Tiles are REFERENCE
         // ONLY: no per-aircraft field, no count. Middleware, UGO and Tiles read the live
         // standards, so only the plain [previous, current] pairs here need editing by hand.
@@ -14338,14 +14338,14 @@
             const ugo = SW_TRACKS.find(t => t.id === 'ugo');
             return [
                 ['Modman', [
-                    ['Primary', 'Middleware', SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '', latestSwVersion()],
-                    ['Secondary', 'ISP VM', ...SW_REF_ONLY.ispVm],
-                    ['', 'MSP VM', ...SW_REF_ONLY.mspVm],
+                    ['Middleware', SW_VERSIONS.length > 1 ? SW_VERSIONS[SW_VERSIONS.length - 2] : '', latestSwVersion()],
+                    ['ISP VM', ...SW_REF_ONLY.ispVm],
+                    ['MSP VM', ...SW_REF_ONLY.mspVm],
                 ]],
                 ['Wireless IFE', [
-                    ['Primary', 'Middleware', ...SW_REF_ONLY.ifeMw],
-                    ['Secondary', 'UGO', swRelLabel(swTrackPrev(ugo)), swRelLabel(swTrackLatest(ugo))],
-                    ['', 'Airmap Tiles', SW_REF_ONLY.tilesPrev, TILES_LATEST],
+                    ['Middleware', ...SW_REF_ONLY.ifeMw],
+                    ['UGO', swRelLabel(swTrackPrev(ugo)), swRelLabel(swTrackLatest(ugo))],
+                    ['Airmap Tiles', SW_REF_ONLY.tilesPrev, TILES_LATEST],
                 ]],
             ];
         }
@@ -14537,7 +14537,7 @@
             // A two-mode track (Taurus) lists each mode's boot + OPER instead of the
             // combined '4063 · 3069' line, which would only repeat them.
             const group = t.page && swRefGroups().find(([g]) => g === t.page);
-            const rows = group ? group[1].map(([, item, o, n]) => [item, o, n]) : (t.modes ? [] : [[t.verLabel, prev ? swRelLabel(prev) : '', swRelLabel(cur)]])
+            const rows = group ? group[1] : (t.modes ? [] : [[t.verLabel, prev ? swRelLabel(prev) : '', swRelLabel(cur)]])
                 .concat(t.comps.map(([k, l]) => [l, prev ? (prev.parts[k] || '') : '', cur.parts[k] || '']));
             return `<div class="media-widget swt-std">
                 <div class="media-widget-head">
@@ -14743,28 +14743,21 @@
             // nobody needs the bulletin open to check a modem console against it.
             // Two boxes side by side, so the fleet table below stays in view: Modman and
             // Wireless IFE on the left, modems and antenna (Taurus, Hughes, Thinkom) on the right.
-            const stdRows = [], stdModem = [];
-            swRefGroups().forEach(([group, rows]) => {
-                stdRows.push({ group });
-                rows.forEach(([rank, item, prev, cur]) => stdRows.push([rank, item, prev, cur, '', 'rank']));
-            });
-            SW_TRACKS.filter(t => t.id !== 'ugo').forEach(t => {
+            // A group = one unit: [name, [[item, previous, current], …]], drawn as its own <tbody>
+            // with the name spanning its rows. Both boxes share one column grid.
+            const stdModem = SW_TRACKS.filter(t => t.id !== 'ugo').map(t => {
                 const cur = swTrackLatest(t), prev = swTrackPrev(t) || { v: '', parts: {} };
-                const rows = stdModem;
                 // Two-mode tracks (Taurus) go straight to their per-mode rows.
-                if (!t.modes) rows.push([t.label, t.verLabel, swRelLabel(prev), swRelLabel(cur), cur.ref || '']);
-                t.comps.forEach(([k, l], i) => rows.push([t.modes && i === 0 ? t.label : '', l, prev.parts[k] || '', cur.parts[k] || '', '']));
+                return [t.label, (t.modes ? [] : [[t.verLabel, swRelLabel(prev), swRelLabel(cur)]])
+                    .concat(t.comps.map(([k, l]) => [l, prev.parts[k] || '', cur.parts[k] || '']))];
             });
-            const stdHtml = rows => `<table class="sws-std">
-                <thead><tr><th>Track</th><th>Item</th><th>Previous</th><th>Current</th></tr></thead>
-                <tbody>${rows.map(r => {
-                    if (r.group) return `<tr class="sws-std-first sws-std-group"><th colspan="4" scope="rowgroup">${escAttr(r.group)}</th></tr>`;
-                    const [tr, it, o, n, ref, kind] = r;
-                    return `<tr class="${tr && !kind ? 'sws-std-first' : ''}">
-                    <td class="${kind ? 'r' : 't'}">${escAttr(tr)}</td><td>${escAttr(it)}</td>
-                    <td class="o">${escAttr(o || '—')}</td>
-                    <td class="n">${escAttr(n)}${ref ? `<div class="sws-ref">📄 ${escAttr(ref)}</div>` : ''}</td>
-                </tr>`; }).join('')}</tbody></table>`;
+            const stdHtml = groups => `<table class="sws-std">
+                <colgroup><col class="c-g"><col class="c-i"><col class="c-v"><col class="c-v"></colgroup>
+                <thead><tr><th></th><th>Software</th><th>Previous</th><th>Current</th></tr></thead>
+                ${groups.map(([name, rows]) => `<tbody>${rows.map(([it, o, n], i) => `<tr>
+                    ${i === 0 ? `<th class="g" scope="rowgroup" rowspan="${rows.length}">${escAttr(name)}</th>` : ''}
+                    <td class="i">${escAttr(it)}</td><td class="o">${escAttr(o || '—')}</td><td class="n">${escAttr(n)}</td>
+                </tr>`).join('')}</tbody>`).join('')}</table>`;
 
             // Fleet matrix — one row per aircraft, one column per track.
             const rowsData = fleet.map(a => {
@@ -14818,7 +14811,7 @@
                 <div class="sws-grid">
                     <section class="sws-panel">
                         <div class="sws-panel-h">📋 Modman &amp; Wireless IFE <span class="sws-muted">reference standard</span></div>
-                        ${stdHtml(stdRows)}
+                        ${stdHtml(swRefGroups())}
                     </section>
                     <section class="sws-panel">
                         <div class="sws-panel-h">📡 Modem &amp; Antenna <span class="sws-muted">reference standard</span></div>
