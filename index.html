@@ -9445,8 +9445,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.270.0';
-        const APP_BUILD    = '2026.12.20.22';
+        const APP_VERSION  = '2.270.1';
+        const APP_BUILD    = '2026.12.20.22.1';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -20483,6 +20483,8 @@
   .mlr-id > div { padding:12px 16px; min-width:0; }
   .mlr-id > div + div { border-left:1px solid #e3e8ee; }
   .mlr-k { font-size:9.5px; font-weight:800; letter-spacing:.7px; text-transform:uppercase; color:#7c8894; }
+  .mlr-short { display:none; }
+  @media screen and (max-width:640px) { .mlr-long { display:none; } .mlr-short { display:inline; } }   /* Dec-26: the full month ran into the size */
   .mlr-big { font-size:25px; font-weight:800; color:#0b1f3a; line-height:1.2; margin-top:2px; white-space:nowrap; }
   .mlr-pn { font-family:"SF Mono",ui-monospace,Menlo,Consolas,monospace; font-size:16px; font-weight:700; color:#0b1f3a; margin-top:7px; letter-spacing:.3px; overflow-wrap:anywhere; }
   .mlr-sub { font-size:11px; color:#8a96a1; font-weight:600; margin-top:2px; }
@@ -20692,7 +20694,7 @@
             const dur = (k, v) => `<span>${k} <b class="${v == null ? 'nil' : ''}">${v == null ? '—' : mlrPlural(v, 'day')}</b></span>`;
 
             return `<div class="mlr-id">
-                <div><div class="mlr-k">Media cycle</div><div class="mlr-big">${escAttr(d.label)}</div></div>
+                <div><div class="mlr-k">Media cycle</div><div class="mlr-big"><span class="mlr-long">${escAttr(d.label)}</span><span class="mlr-short">${escAttr(MONTH_NAMES[parseInt(d.cycle.slice(0, 2), 10) - 1])}-${escAttr(d.cycle.slice(2))}</span></div></div>
                 <div><div class="mlr-k">Media size</div><div class="mlr-big">${escAttr(d.size || '—')}</div></div>
                 <div><div class="mlr-k">Media part number</div><div class="mlr-pn">${escAttr(d.partNumber)}</div><div class="mlr-sub">${d.disksHidden ? 'Media disk details need sign-in' : d.disks.length ? `${mlrPlural(d.disks.length, 'media disk')} prepared` : 'Media disks not tagged yet'}</div></div>
             </div>

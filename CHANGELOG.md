@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.270.1 — 2026-12-20 — Media report on phones: short month
+- Media cycle reads "Dec-26" on phones; "December 2026" ran into the media size. Laptop and PDF keep the full month.
+
 ### v2.270.0 — 2026-12-20 — Signed out: same reports and Timeline, numbers masked
 - New public node `/hwPublic`: which box went on or off which aircraft and when, with "has a serial" flags instead of serials.
   The rules refuse any other field. Kept in step by an editor's tab (`syncHwPublic`), like `/commission`.
