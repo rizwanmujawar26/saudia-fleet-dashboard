@@ -1730,6 +1730,12 @@
             z-index: 200;
         }
 
+        /* Software › Summary and Commission have no pinned .filterbar: their
+           .sws-matrix-bar scrolls away with the page. Reserving a bar's height
+           there left a 52px gap with rows showing through it, so the head pins
+           straight under the nav. fzPinTop() reads the same value. */
+        .sws-matrix-bar + .table-freeze { --filterbar-h: 0px; }
+
         /* The floating head for a table too wide to fit — see syncFrozenHeads().
            A real sticky head is impossible there: the wrapper has to stay a
            horizontal scroll container, and that makes it the scrollport a
@@ -9400,8 +9406,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.262.0';
-        const APP_BUILD    = '2026.12.20.07';
+        const APP_VERSION  = '2.262.1';
+        const APP_BUILD    = '2026.12.20.08';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -31684,8 +31690,10 @@
         // the real ones — clicking it sorts the table it belongs to.
         const fzHeads = new Map();   // table id -> { host, sig }
 
-        function fzPinTop() {
-            const cs = getComputedStyle(document.documentElement);
+        // Read from the wrapper, not the root: a table with no pinned filter bar
+        // overrides --filterbar-h to 0 on its own wrapper.
+        function fzPinTop(wrap) {
+            const cs = getComputedStyle(wrap);
             const px = n => parseInt(cs.getPropertyValue(n), 10) || 0;
             return px('--header-h') + px('--tabs-h') + px('--filterbar-h');
         }
@@ -31696,11 +31704,10 @@
         }
 
         function syncFrozenHeads() {
-            const pin = fzPinTop();
-
             document.querySelectorAll('.table-freeze').forEach(wrap => {
                 const table = wrap.querySelector('table');
                 if (!table) return;
+                const pin = fzPinTop(wrap);
                 const id = table.id || (table.id = 'fz' + Math.random().toString(36).slice(2, 8));
                 const head = table.querySelector('thead');
 

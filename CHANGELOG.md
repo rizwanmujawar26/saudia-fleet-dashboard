@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.262.1 — 2026-12-20 — Locked table head sits flush on Software Summary and Commission
+- Both pages have no pinned `.filterbar`, yet their heads still reserved its 52px, leaving a gap with rows showing through.
+  `.sws-matrix-bar + .table-freeze` now sets `--filterbar-h: 0px`; `fzPinTop(wrap)` reads it per table for the floating head.
+
 ### v2.262.0 — 2026-12-20 — Home bar rotates by itself + posted messages
 - The highlight on the Home greeting bar is a carousel: 6 s each, one fixed width and text size, paused while pointed at,
   focused, off screen, or under reduced motion. `n/N ›` still steps by hand. Position is kept by message key.
