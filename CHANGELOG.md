@@ -13,6 +13,12 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.0 — 2026-12-21 — ISP VM and MSP VM tracked per aircraft; Summary table grouped
+- New `/aircraft/{tail}/ispVmVersion` and `mspVmVersion` (rules deployed; unset = 3.2.2 / 5.2.5). Edited on Software › Modman,
+  stacked MW · ISP · MSP in one "Modman Software" column (two more columns made the table 1275px in 1163px at 1280).
+- Summary fleet table: Modman (Middleware · ISP VM · MSP VM) and Wireless IFE (Middleware · UGO) as grouped headers; score out of 8.
+- Modman counts as current only when all three parts are (menu tab, Summary and Home cards).
+
 ### v2.279.2 — 2026-12-21 — Home software cards: Modman and Wireless IFE
 - Named by unit, each showing its Middleware (2.1.0, 6.1.0); Wireless IFE counts Middleware + UGO + Tiles.
 
