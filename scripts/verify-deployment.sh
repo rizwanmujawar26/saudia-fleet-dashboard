@@ -46,7 +46,7 @@ c="$(code "$DB/viewers.json")"
 c="$(code "$DB/passcodes.json")"
 [ "$c" = "401" ] && ok "/passcodes not anonymously readable" || bad "/passcodes is READABLE" "HTTP $c"
 # v2.245.0: serials, MAC/ESN/Chassis, Taurus IDs and SIM ICCIDs live in these two.
-for n in units modmans aircraftModem audit assets mediaCycleDisks accessLog notices presence admins; do
+for n in units modmans aircraftModem audit assets mediaCycleDisks accessLog notices presence admins people; do
   c="$(code "$DB/$n.json?shallow=true")"
   [ "$c" = "401" ] && ok "/$n locked to signed-in readers" || bad "/$n is ANONYMOUSLY READABLE" "HTTP $c"
 done

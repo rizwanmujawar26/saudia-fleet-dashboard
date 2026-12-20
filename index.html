@@ -6720,6 +6720,21 @@
         .pcm-code:hover { background: #eef2ef; }
         .pcm-meta { font-size: 12px; color: #6b7680; margin: 4px 0 8px; line-height: 1.4; }
         .pcm-actions { display: flex; gap: 6px; flex-wrap: wrap; }
+        /* v2.271.0 — roles */
+        .pcm-legend { display: grid; gap: 3px; font-size: 12.5px; color: #5c6770; margin: 0 0 14px; line-height: 1.45; }
+        .pcm-legend b { display: inline-block; min-width: 52px; color: #1f2a30; }
+        .pcm-group { font-size: 12px; font-weight: 700; color: #5c6770; margin: 8px 0 -2px; }
+        .pcm-role { margin-left: auto; font: inherit; font-size: 13px; font-weight: 600; color: #1f2a30; border: 1px solid #cfd8d3; border-radius: 7px; background: #fff; padding: 5px 8px; min-height: 32px; cursor: pointer; }
+        .pcm-row1 .pcm-role { width: 112px; }
+        .pcm-role:disabled { opacity: .55; cursor: default; }
+        .pcm-role-fixed { margin-left: auto; font-size: 13px; font-weight: 600; color: #0a5c34; }
+        .pcm-you { font-size: 12px; color: #6b7680; }
+        .pcm-meta .pcm-code { margin-left: 0; font-size: 13px; letter-spacing: 1.5px; padding: 2px 4px; }
+        .pcm-seg { display: flex; gap: 6px; }
+        .pcm-seg .pcm-btn { flex: 1; }
+        .pcm-seg .pcm-btn.active { border-color: #0a5c34; color: #0a5c34; background: #e8f5ee; }
+        .pcm-new label.pcm-lbl { display: flex; align-items: center; gap: 10px; font-size: 13px; color: #2b3a33; font-weight: 600; }
+        .pcm-new label.pcm-lbl .pcm-role { margin-left: 0; flex: 1; }
         .pcm-actions .pcm-btn { padding: 5px 9px; font-size: 12px; }
 
         /* v2.253.0 — Change Log › Access (admin) */
@@ -7683,8 +7698,8 @@
                     <span><span id="sysOnlineCount">0</span> online</span>
                 </button>
 
-                <!-- v2.250.0 — Passcode access (editors only): hand out name + 6-digit codes for view-only access. -->
-                <button type="button" class="sys-chip" id="sysAccessChip" style="display:none;" onclick="openPasscodeManager()" title="Passcodes — give people view-only access with a name and a 6-digit code">
+                <!-- v2.271.0 — People and roles (admins only): who may view, edit or manage access. -->
+                <button type="button" class="sys-chip" id="sysAccessChip" style="display:none;" onclick="openPasscodeManager()" title="People and roles: choose who can view, edit or manage access">
                     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="7.5" cy="15.5" r="4.5"/><path d="M10.7 12.3 21 2"/><path d="m16 7 3 3"/><path d="m19 4 2 2"/></svg>
                     <span>Access</span>
                 </button>
@@ -8388,19 +8403,32 @@
     <div id="passcodeOverlay" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,0.5); z-index:1000; align-items:center; justify-content:center;">
         <div class="pcm-card" role="dialog" aria-modal="true" aria-labelledby="pcmTitle">
             <div class="pcm-head">
-                <h3 id="pcmTitle">Passcode access</h3>
+                <h3 id="pcmTitle">People and roles</h3>
                 <button type="button" class="pcm-x" onclick="closePasscodeManager()" aria-label="Close">×</button>
             </div>
-            <p class="pcm-lead">Give someone a name and a 6-digit passcode and they can sign in to see the whole dashboard, view only — they cannot edit anything. Switch a passcode off and that person loses access within five minutes.</p>
-            <div class="pcm-new">
+            <div class="pcm-legend">
+                <span><b>Admin</b> Edits everything, and manages people and roles on this page</span>
+                <span><b>Editor</b> Edits the dashboard</span>
+                <span><b>Viewer</b> Sees the whole dashboard, cannot change anything</span>
+            </div>
+            <button type="button" id="pcmAddBtn" class="pcm-btn pcm-primary" style="width:100%;" onclick="pcmShowAdd(true)">＋ Add a person</button>
+            <div class="pcm-new" id="pcmNew" style="display:none;">
+                <div class="pcm-seg" role="group" aria-label="How they sign in">
+                    <button type="button" class="pcm-btn active" id="pcmKindPass" aria-pressed="true" onclick="pcmSetKind('passcode')">Passcode</button>
+                    <button type="button" class="pcm-btn" id="pcmKindEmail" aria-pressed="false" onclick="pcmSetKind('email')">Email account</button>
+                </div>
                 <input id="pcmName" class="signin-input" type="text" placeholder="Name, e.g. Ahmed Al-Harbi" maxlength="60" autocomplete="off">
-                <div class="pcm-code-row">
+                <div class="pcm-code-row" id="pcmCodeRow">
                     <input id="pcmCode" class="signin-input" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit passcode" autocomplete="off">
                     <button type="button" class="pcm-btn" onclick="pcmGenerate()" title="Pick a random passcode">🎲 Random</button>
                 </div>
-                <input id="pcmEmail" class="signin-input" type="email" placeholder="Email (optional) — to send them the invite" maxlength="120" autocomplete="off">
-                <input id="pcmNote" class="signin-input" type="text" placeholder="Note (optional) — e.g. Saudia Engineering, Jeddah" maxlength="120" autocomplete="off">
-                <button type="button" id="pcmCreateBtn" class="pcm-btn pcm-primary" onclick="pcmCreate()">＋ Create passcode</button>
+                <input id="pcmEmail" class="signin-input" type="email" placeholder="Email (optional), to send them the invite" maxlength="120" autocomplete="off">
+                <input id="pcmNote" class="signin-input" type="text" placeholder="Note (optional), e.g. Saudia Engineering, Jeddah" maxlength="120" autocomplete="off">
+                <label class="pcm-lbl">Role <select id="pcmNewRole" class="pcm-role"></select></label>
+                <div class="pcm-seg">
+                    <button type="button" class="pcm-btn" onclick="pcmShowAdd(false)">Cancel</button>
+                    <button type="button" id="pcmCreateBtn" class="pcm-btn pcm-primary" onclick="pcmCreate()">Create passcode</button>
+                </div>
             </div>
             <div id="pcmMsg" class="pcm-msg" role="status"></div>
             <div id="pcmList" class="pcm-list"></div>
@@ -9445,8 +9473,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.270.1';
-        const APP_BUILD    = '2026.12.20.22.1';
+        const APP_VERSION  = '2.271.0';
+        const APP_BUILD    = '2026.12.20.23';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -10466,6 +10494,13 @@
             } catch (e) { /* non-fatal */ }
         }
 
+        function exitAllEditModes() {
+            editMode = mediaEditMode = false;
+            maintEditMode = hwEditMode = fleetEditMode = serialsEditMode = false;
+            // simEditMode was missing here — the SIM page stayed in Edit Mode across a
+            // sign-out, showing inputs nobody could save. satcomEditMode had the same gap.
+            simEditMode = satcomEditMode = false;
+        }
         function signOut() {
             stopPresence(authUser && authUser.idToken, true);   // v2.253.0 — log + drop this tab's session
             authUser = null;
@@ -10473,11 +10508,7 @@
             try { localStorage.removeItem(AUTH_SESSION_KEY); } catch (e) { /* non-fatal */ }
             // Every page drops out of Edit Mode with the session — otherwise a tab left
             // open in Edit Mode would still be showing inputs nobody can save.
-            editMode = mediaEditMode = false;
-            maintEditMode = hwEditMode = fleetEditMode = serialsEditMode = false;
-            // simEditMode was missing here — the SIM page stayed in Edit Mode across a
-            // sign-out, showing inputs nobody could save. satcomEditMode had the same gap.
-            simEditMode = satcomEditMode = false;
+            exitAllEditModes();
             clearLockedStores();
             updateAuthUI();
             renderAll();
@@ -10576,7 +10607,7 @@
         // silently drops null-valued fields, so a raw null "before" would vanish and the
         // entry could no longer say the field was empty. ⚠️ Writes outside the page —
         // the Firebase console, the admin CLI scripts — are NOT logged.
-        const AUDIT_SKIP_NODES = ['audit', 'visits', 'passcodes', 'presence', 'accessLog', 'commission', 'hwPublic'];   // commission, hwPublic: a derived copy — the real change is audited on /modmans   // passcodes: codes must never reach /audit (viewers read it)
+        const AUDIT_SKIP_NODES = ['audit', 'visits', 'passcodes', 'people', 'presence', 'accessLog', 'commission', 'hwPublic'];   // commission, hwPublic: a derived copy — the real change is audited on /modmans   // passcodes: codes must never reach /audit (viewers read it)
         const AUDIT_MAX_PATH_READS = 8;
         const auditRawFetch = window.fetch.bind(window);
         let auditUndoOf = null;   // set around an Undo write so its entry names what it reverted
@@ -10629,6 +10660,9 @@
                 sets = Object.keys(body).map(k => [auditJoin(t.path, k), body[k]]);
             } else if (method === 'PUT') sets = [[t.path, body]];
             else sets = [[t.path, null]];
+            // A root-level PATCH can mix nodes: the skipped ones (passcodes hold codes) never reach /audit.
+            sets = sets.filter(([p]) => !AUDIT_SKIP_NODES.includes(p.split('/')[0]));
+            if (!sets.length) return auditRawFetch(input, init);
             const undoOf = auditUndoOf;
             let before = null;
             try {
@@ -10645,7 +10679,12 @@
                 sets.forEach(([p, v], i) => {
                     const a = auditCanon(v);
                     const b = before ? auditCanon(before[i]) : undefined;
-                    if (b !== a) changes.push(b === undefined ? { p, a } : { p, a, b });
+                    if (b === a) return;
+                    const c = b === undefined ? { p, a } : { p, a, b };
+                    // Editors read this log but not the people list, so a role change carries the name.
+                    const seg = p.split('/');
+                    if (ROLE_NODES.includes(seg[0]) && pcmData[seg[1]]) c.n = pcmData[seg[1]].name;
+                    changes.push(c);
                 });
                 if (changes.length) auditRecord(method, t, changes, undoOf);
             }
@@ -10656,6 +10695,7 @@
             if (!authUser) return;
             const entry = { ts: { '.sv': 'timestamp' }, uid: authUser.uid, email: authUser.email || '', method, path: t.path || '/', changes };
             if (undoOf) entry.undoOf = undoOf;
+            if (authUser.displayName) entry.name = authUser.displayName;   // a passcode editor's email is a meaningless hash
             auditRawFetch(`${FIREBASE_DB_URL}/audit.json?auth=${encodeURIComponent(t.auth)}`, { method: 'POST', body: JSON.stringify(entry) })
                 .then(r => { if (!r.ok) throw new Error(String(r.status)); if (auditPanelOpen()) loadAuditLog(); })
                 .catch(() => setSyncStatus('🟡 Saved — but the change-log entry could not be written.', '#e0a800'));
@@ -10667,20 +10707,20 @@
         let auditFilter = '';
         const AUDIT_NODE_LABEL = {
             aircraft: 'Software', fleet: 'Fleet', fleetSpecs: 'Fleet spec', configs: 'Config', units: 'Hardware unit',
-            modmans: 'MODMAN', aircraftModem: 'Modem IDs', viewers: 'Viewer access', activities: 'Activity', issues: 'Maintenance issue',
+            modmans: 'MODMAN', aircraftModem: 'Modem IDs', viewers: 'Viewer role', editors: 'Editor role', admins: 'Admin role', activities: 'Activity', issues: 'Maintenance issue',
             mediaLoads: 'Media load', mediaCycles: 'Media cycle', avr: 'Report', assets: 'Asset', flights: 'Flight', hardware: 'Hardware', notices: 'Home message',
         };
         function auditPanelOpen() { const o = document.getElementById('auditOverlay'); return !!(o && o.style.display === 'flex'); }
-        function auditWho(e) { return String(e.email || e.uid || '?').split('@')[0]; }
+        function auditWho(e) { return e.name || String(e.email || e.uid || '?').split('@')[0]; }
         function auditWhen(e) { return e.ts ? fmtSysStamp(new Date(e.ts).toISOString()) : '—'; }
-        function auditPathLabel(p) {
+        function auditPathLabel(p, name) {
             const seg = String(p).split('/').filter(Boolean);
             if (!seg.length) return 'Database';
             const out = [AUDIT_NODE_LABEL[seg[0]] || seg[0]];
             if (seg[1]) {
                 const u = seg[0] === 'units' ? unitsLive[seg[1]] : null;
-                const pc = (seg[0] === 'viewers' && typeof pcmData !== 'undefined') ? pcmData[seg[1]] : null;
-                out.push(u ? `${(u.lruId || '').toUpperCase()} ${u.serial || ''}`.trim() : pc ? `${pc.name} (passcode)` : seg[1]);
+                const who = ROLE_NODES.includes(seg[0]) ? (name || (pcmData[seg[1]] || {}).name) : '';
+                out.push(u ? `${(u.lruId || '').toUpperCase()} ${u.serial || ''}`.trim() : who || seg[1]);
             }
             return out.concat(seg.slice(2)).join(' › ');
         }
@@ -10718,14 +10758,14 @@
                 const e = auditEntries[id];
                 if (!e) return '';
                 const changes = Object.values(e.changes || {});
-                const hay = [e.email, e.path, ...changes.map(c => auditPathLabel(c.p) + ' ' + c.a + ' ' + (c.b || ''))].join(' ').toLowerCase();
+                const hay = [e.email, e.path, ...changes.map(c => auditPathLabel(c.p, c.n) + ' ' + c.a + ' ' + (c.b || ''))].join(' ').toLowerCase();
                 if (q && !hay.includes(q)) return '';
                 const undone = undoneBy[id];
-                const canUndo = canEdit() && !undone && changes.length && changes.every(c => c.b !== undefined);
+                const canUndo = canEdit() && (isAdmin() || !changes.some(c => ROLE_NODES.includes(String(c.p).split('/')[0]))) && !undone && changes.length && changes.every(c => c.b !== undefined);
                 const tag = e.undoOf ? '<span class="audit-tag audit-tag-undo">UNDO</span>' : '';
                 const status = undone ? `<span class="audit-undone">Undone by ${escAttr(auditWho(undone.e))} · ${escAttr(auditWhen(undone.e))}</span>` : '';
                 const btn = canUndo ? `<button class="audit-undo-btn" onclick="undoAuditEntry('${escAttr(id)}')">↶ Undo</button>` : '';
-                const lines = changes.map(c => `<div class="audit-change"><div class="audit-path">${escAttr(auditPathLabel(c.p))}</div>
+                const lines = changes.map(c => `<div class="audit-change"><div class="audit-path">${escAttr(auditPathLabel(c.p, c.n))}</div>
                     <div class="audit-diff">${auditShowVal(c.b)} <span class="audit-arrow">→</span> ${auditShowVal(c.a)}</div></div>`).join('');
                 return `<div class="audit-entry${undone ? ' is-undone' : ''}">
                     <div class="audit-head"><span class="audit-when">${escAttr(auditWhen(e))}</span>
@@ -10738,7 +10778,7 @@
         }
         function openChangeLog(view) {
             if (!canEdit()) return;
-            if (!Object.keys(pcmData).length) pcDb('GET', 'passcodes').then(d => { pcmData = d || {}; if (auditPanelOpen()) renderAuditLog(); }).catch(() => {});
+            if (isAdmin() && !Object.keys(pcmData).length) pcmFetch().then(() => { if (auditPanelOpen()) renderAuditLog(); }).catch(() => {});
             document.getElementById('auditOverlay').style.display = 'flex';
             const tabs = document.getElementById('auditTabs');
             if (tabs) tabs.style.display = authUser && authUser.isAdmin ? '' : 'none';
@@ -11068,16 +11108,28 @@
             });
         }
 
-        // ===== Passcode viewers (v2.250.0) =====
-        // A passcode = { name, 6-digit code } handed out by an editor for VIEW-ONLY access.
+        // ===== People and roles (v2.271.0) — built on the passcodes of v2.250.0 =====
+        // ROLE = which allowlist holds the uid; the database rules read ONLY these three:
+        //   admin  /admins + /editors    edits, and is the only role that manages people
+        //   editor /editors              edits; cannot read passcodes or change a role
+        //   viewer /viewers              reads the locked registers, writes nothing
+        //   none of them = switched off
+        // A person signs in with a passcode (/passcodes/{uid}) or an email account (/people/{uid}).
+        // Both records keep `role` = the role to give back on "Switch on"; what is DISPLAYED always
+        // comes from the allowlists. pcmRoleUpdates() is the one place a role is written: all lists
+        // in ONE root PATCH, so nobody is ever half-changed.
+        // ⚠️ The rules refuse any change to your OWN role (so an admin always remains) and refuse
+        //   Admin on a passcode account (a 6-digit code is too weak to hold everyone's access).
+        // ⚠️ /passcodes is admin-only: an editor able to read codes could sign in as someone else.
+        //
+        // A passcode = { name, 6-digit code } handed out by an admin.
         //   • Account: Firebase email/password. email = v-<24 hex of SHA-256(name key)>@passcode.invalid
         //     (.invalid can never receive mail; nobody ever sees it), password = the code.
-        //   • Access:  /viewers/{uid} = true — the same allowlist the rules already check.
         //   • Record:  /passcodes/{uid} = { name, nameKey, code, email, active, note, createdAt,
-        //     createdBy, lastSeen } — readable/writable by editors only; the viewer may stamp only
-        //     its own lastSeen. The code is kept so an editor can re-share it.
-        // ⚠️ 'passcodes' is in AUDIT_SKIP_NODES: /audit is readable by every viewer, so a code
-        //   must never be written into it. The /viewers grant itself IS logged.
+        //     createdBy, role, lastSeen } — readable/writable by admins only; the holder may stamp only
+        //     its own lastSeen. The code is kept so an admin can re-share it.
+        // ⚠️ 'passcodes' is in AUDIT_SKIP_NODES: /audit is readable by every editor, so a code
+        //   must never be written into it. The role change itself IS logged.
         // ⚠️ The name is matched case-, space- and punctuation-insensitively (passcodeNameKey):
         //   "Ahmed Al-Harbi" = "ahmed al harbi". It is the account's identity, so changing a name
         //   means delete + create; changing a CODE is in place (and signs the old holder out
@@ -11108,46 +11160,71 @@
 
         // The viewer stamps "last seen" (at most every 30 min) so the editor can see who uses it.
         function passcodeTouch(force) {
-            if (!authUser || !authUser.passcode) return;
+            if (!authUser) return;
             if (!force && authUser.lastTouch && Date.now() - authUser.lastTouch < 30 * 60 * 1000) return;
             authUser.lastTouch = Date.now();
             saveAuthSession();
             getIdToken().then(tok => {
                 if (!tok) return;
-                fetch(`${FIREBASE_DB_URL}/passcodes/${authUser.uid}/lastSeen.json?auth=${encodeURIComponent(tok)}`, {
+                fetch(`${FIREBASE_DB_URL}/${authUser.passcode ? 'passcodes' : 'people'}/${authUser.uid}/lastSeen.json?auth=${encodeURIComponent(tok)}`, {
                     method: 'PUT', body: JSON.stringify({ '.sv': 'timestamp' }),
                 }).catch(() => { /* cosmetic */ });
             });
         }
 
-        // A kept-signed-in passcode survives restarts, so check it is still switched on: at load,
-        // every few minutes, and whenever the tab comes back into view. A network failure is NOT
-        // a revocation — only a definite "not on the list" signs the person out.
+        // A session outlives a role change, so re-read this account's role at load, every few
+        // minutes, and whenever the tab comes back into view: a new role applies without signing
+        // in again. A network failure is NOT a revocation — only a definite "not on any list"
+        // signs the person out.
         async function passcodeSessionCheck() {
-            if (!authUser || !authUser.passcode) return;
+            if (!authUser) return;
             const tok = await getIdToken();
             if (!tok || !authUser) return;          // getIdToken signed out on a refused renewal
-            let allowed;
+            const uid = authUser.uid;
+            let flags;
             try {
-                const r = await fetch(`${FIREBASE_DB_URL}/viewers/${authUser.uid}.json?auth=${encodeURIComponent(tok)}`);
-                if (!r.ok) { if (r.status !== 401 && r.status !== 403) return; allowed = false; }
-                else allowed = (await r.json()) === true;
+                flags = await Promise.all(['editors', 'viewers', 'admins'].map(async n => {
+                    const r = await fetch(`${FIREBASE_DB_URL}/${n}/${uid}.json?auth=${encodeURIComponent(tok)}`);
+                    if (!r.ok) { if (r.status === 401 || r.status === 403) return false; throw new Error('HTTP ' + r.status); }
+                    return (await r.json()) === true;
+                }));
             } catch (e) { return; }
-            if (!allowed) {
+            if (!authUser || authUser.uid !== uid) return;
+            const [ed, vw, ad] = flags;
+            if (!ed && !vw) {
+                if (!authUser.canEdit && !authUser.canView) return;   // was never recognised
                 signOut();
-                setSyncStatus('🔒 Your passcode has been switched off — contact NSG if you still need access.', '#e0a800');
+                setSyncStatus('🔒 Your access has been switched off. Contact NSG if you still need it.', '#e0a800');
                 return;
+            }
+            const was = myRole();
+            authUser.canEdit = ed;
+            authUser.canView = true;
+            authUser.isAdmin = ed && ad;
+            saveAuthSession();
+            if (myRole() !== was) {
+                if (!ed) exitAllEditModes();
+                if (!isAdmin() && document.getElementById('passcodeOverlay').style.display === 'flex') closePasscodeManager();
+                updateAuthUI();
+                renderAll();
+                setSyncStatus(`🔑 Your role is now ${ROLE_LABEL[myRole()]}.`, '#28a745');
             }
             passcodeTouch(false);
         }
+        function isAdmin() { return !!(authUser && authUser.canEdit && authUser.isAdmin); }
+        function myRole() { return isAdmin() ? 'admin' : canEdit() ? 'editor' : canReadRegisters() ? 'viewer' : 'off'; }
         function startPasscodeWatch() {
             passcodeSessionCheck();
             setInterval(passcodeSessionCheck, PASSCODE_CHECK_MS);
             document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') passcodeSessionCheck(); });
         }
 
-        // ── Passcode access panel (editors) ──
-        let pcmData = {};
+        // ── People and roles panel (admins) ──
+        const ROLE_NODES = ['viewers', 'editors', 'admins'];
+        const ROLE_LABEL = { admin: 'Admin', editor: 'Editor', viewer: 'Viewer', off: 'Switched off' };
+        const ROLE_CAN = { admin: 'edit everything and manage people and roles', editor: 'edit the dashboard', viewer: 'see the dashboard but not change anything' };
+        let pcmData = {};      // uid → passcode or people record, plus kind: 'passcode' | 'email' | 'unknown' and live: current role
+        let pcmKind = 'passcode';
         let pcmRevealed = new Set();
 
         function pcEsc(s) {
@@ -11191,7 +11268,7 @@
             const init = { method };
             if (body !== undefined) init.body = JSON.stringify(body);
             const res = await fetch(`${FIREBASE_DB_URL}/${path}.json?auth=${encodeURIComponent(tok)}`, init);
-            if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? 'Permission denied — only editors can manage passcodes.' : `The save failed (HTTP ${res.status}).`);
+            if (!res.ok) throw new Error(res.status === 401 || res.status === 403 ? 'Permission denied — only an admin can manage people and roles.' : `The save failed (HTTP ${res.status}).`);
             return res.json().catch(() => null);
         }
         // Sign in AS the passcode account (raw REST — the editor's own session is untouched),
@@ -11201,13 +11278,13 @@
         }
 
         async function openPasscodeManager() {
-            if (!canEdit()) { requireSignIn(); return; }
+            if (!isAdmin()) return;
+            pcmShowAdd(false);
             document.getElementById('passcodeOverlay').style.display = 'flex';
             pcmSay('');
             document.getElementById('pcmList').innerHTML = '<div class="pcm-empty">Loading…</div>';
             document.addEventListener('keydown', pcmKeydown);
             await pcmLoad();
-            document.getElementById('pcmName').focus();
         }
         function closePasscodeManager() {
             document.getElementById('passcodeOverlay').style.display = 'none';
@@ -11218,43 +11295,144 @@
             if (e.key === 'Escape') closePasscodeManager();
             if (e.key === 'Enter' && e.target && ['pcmName', 'pcmCode', 'pcmEmail', 'pcmNote'].includes(e.target.id)) pcmCreate();
         }
+        async function pcmFetch() {
+            const [pass, people, ed, vw, ad] = await Promise.all(['passcodes', 'people', 'editors', 'viewers', 'admins'].map(n => pcDb('GET', n).then(d => d || {})));
+            const out = {};
+            const roleOf = id => ed[id] === true ? (ad[id] === true ? 'admin' : 'editor') : vw[id] === true ? 'viewer' : 'off';
+            Object.entries(people).forEach(([id, r]) => { out[id] = { ...r, kind: 'email', live: roleOf(id) }; });
+            Object.entries(pass).forEach(([id, r]) => { out[id] = { ...r, kind: 'passcode', live: roleOf(id) }; });
+            // An account with access but no record must never be invisible here.
+            [...Object.keys(ed), ...Object.keys(vw), ...Object.keys(ad)].forEach(id => {
+                if (!out[id]) out[id] = { name: 'Unnamed account ' + id.slice(0, 6), kind: 'unknown', live: roleOf(id) };
+            });
+            pcmData = out;
+        }
         async function pcmLoad() {
             try {
-                pcmData = (await pcDb('GET', 'passcodes')) || {};
+                await pcmFetch();
             } catch (e) {
                 pcmData = {};
                 pcmSay(pcEsc(e.message), 'err');
             }
             pcmRender();
         }
+        function pcmRoleOptions(kind, sel) {
+            return ['viewer', 'editor', 'admin'].map(v => {
+                const no = v === 'admin' && kind === 'passcode';
+                return `<option value="${v}"${v === sel ? ' selected' : ''}${no ? ' disabled' : ''}>${ROLE_LABEL[v]}${no ? ' (email accounts only)' : ''}</option>`;
+            }).join('');
+        }
         function pcmRender() {
             const list = document.getElementById('pcmList');
-            const ids = Object.keys(pcmData).sort((a, b) => {
-                const A = pcmData[a], B = pcmData[b];
-                if (!!A.active !== !!B.active) return A.active ? -1 : 1;
-                return String(A.name).localeCompare(String(B.name));
-            });
-            if (!ids.length) { list.innerHTML = '<div class="pcm-empty">No passcodes yet. Create the first one above.</div>'; return; }
-            const on = ids.filter(id => pcmData[id].active).length;
-            list.innerHTML = `<div class="pcm-meta" style="margin:0;">${on} active · ${ids.length - on} switched off</div>` + ids.map(id => {
-                const r = pcmData[id];
-                const shown = pcmRevealed.has(id);
-                return `<div class="pcm-item${r.active ? '' : ' off'}">
-                    <div class="pcm-row1">
-                        <span class="pcm-name">${pcEsc(r.name)}</span>
-                        <span class="pcm-pill ${r.active ? 'on' : 'off'}">${r.active ? 'ACTIVE' : 'OFF'}</span>
-                        <button type="button" class="pcm-code" onclick="pcmReveal('${id}')" title="${shown ? 'Hide' : 'Show'} the passcode">${shown ? pcEsc(r.code) : '••••••'}</button>
-                    </div>
-                    <div class="pcm-meta">${r.contactEmail ? '✉️ ' + pcEsc(r.contactEmail) + ' · ' : ''}${r.note ? pcEsc(r.note) + ' · ' : ''}${pcEsc(pcAgo(r.lastSeen))} · created ${pcEsc(pcStamp(r.createdAt).slice(0, 11))}${r.createdBy ? ' by ' + pcEsc(String(r.createdBy).split('@')[0]) : ''}</div>
-                    <div class="pcm-actions">
-                        <button type="button" class="pcm-btn" onclick="pcmEmailInvite('${id}')">✉️ Email invite</button>
-                        <button type="button" class="pcm-btn" onclick="pcmShare('${id}')">📋 Copy invite</button>
-                        <button type="button" class="pcm-btn" onclick="pcmToggle('${id}')">${r.active ? '⏸ Switch off' : '▶ Switch on'}</button>
-                        <button type="button" class="pcm-btn" onclick="pcmChangeCode('${id}')">🔁 New code</button>
-                        <button type="button" class="pcm-btn pcm-danger" onclick="pcmDelete('${id}')">🗑 Delete</button>
-                    </div>
+            const ids = Object.keys(pcmData).sort((a, b) => String(pcmData[a].name).localeCompare(String(pcmData[b].name)));
+            const groups = [['admin', 'Admins'], ['editor', 'Editors'], ['viewer', 'Viewers'], ['off', 'Switched off']];
+            list.innerHTML = groups.map(([g, title]) => {
+                const inG = ids.filter(id => pcmData[id].live === g);
+                return inG.length ? `<div class="pcm-group">${title} (${inG.length})</div>` + inG.map(pcmRow).join('') : '';
+            }).join('') || '<div class="pcm-empty">Nobody here yet. Add the first person above.</div>';
+        }
+        function pcmRow(id) {
+            const r = pcmData[id];
+            const me = !!authUser && id === authUser.uid;
+            const off = r.live === 'off';
+            const shown = pcmRevealed.has(id);
+            const role = me ? `<span class="pcm-role-fixed" title="Another admin has to change your role">${ROLE_LABEL[r.live]}</span>`
+                : off ? '<span class="pcm-pill off" style="margin-left:auto;">OFF</span>'
+                : `<select class="pcm-role" aria-label="Role for ${pcEsc(r.name)}"${r.kind === 'unknown' ? ' disabled' : ''} onchange="pcmSetRole('${id}', this.value)">${pcmRoleOptions(r.kind, r.live)}</select>`;
+            const mail = r.kind === 'email' ? r.email : r.contactEmail;
+            const meta = [
+                r.kind === 'passcode' ? `Passcode <button type="button" class="pcm-code" onclick="pcmReveal('${id}')" title="${shown ? 'Hide' : 'Show'} the passcode">${shown ? pcEsc(r.code) : '••••••'}</button>` : r.kind === 'email' ? 'Email account' : 'No record of who this is',
+                mail ? pcEsc(mail) : '', r.note ? pcEsc(r.note) : '',
+                r.kind === 'unknown' ? '' : r.lastSeen || r.kind === 'passcode' ? pcEsc(pcAgo(r.lastSeen)) : '',
+                r.createdAt ? `added ${pcEsc(pcStamp(r.createdAt).slice(0, 11))}${r.createdBy ? ' by ' + pcEsc(String(r.createdBy).split('@')[0]) : ''}` : '',
+            ].filter(Boolean).join(' · ');
+            const btns = [];
+            if (r.kind === 'passcode') btns.push(`<button type="button" class="pcm-btn" onclick="pcmEmailInvite('${id}')">✉️ Email invite</button>`, `<button type="button" class="pcm-btn" onclick="pcmShare('${id}')">📋 Copy invite</button>`);
+            if (r.kind === 'email' && !me) btns.push(`<button type="button" class="pcm-btn" onclick="pcmEmailInvite('${id}')">✉️ Email invite</button>`, `<button type="button" class="pcm-btn" onclick="pcmPasswordMail('${id}')" title="Firebase emails them a link to set or reset their password">🔑 Send password link</button>`);
+            if (!me && !(off && r.kind === 'unknown')) btns.push(`<button type="button" class="pcm-btn" onclick="pcmToggle('${id}')">${off ? '▶ Switch on' : '⏸ Switch off'}</button>`);
+            if (r.kind === 'passcode') btns.push(`<button type="button" class="pcm-btn" onclick="pcmChangeCode('${id}')">🔁 New code</button>`, `<button type="button" class="pcm-btn pcm-danger" onclick="pcmDelete('${id}')">🗑 Delete</button>`);
+            return `<div class="pcm-item${off ? ' off' : ''}">
+                    <div class="pcm-row1"><span class="pcm-name">${pcEsc(r.name)}</span>${me ? '<span class="pcm-you">you</span>' : ''}${role}</div>
+                    <div class="pcm-meta">${meta}</div>
+                    ${btns.length ? `<div class="pcm-actions">${btns.join('')}</div>` : ''}
                 </div>`;
-            }).join('');
+        }
+        // The one place a role is written. role: 'admin' | 'editor' | 'viewer' | 'off'.
+        function pcmRoleUpdates(id, role) {
+            return {
+                [`admins/${id}`]: role === 'admin' ? true : null,
+                [`editors/${id}`]: role === 'admin' || role === 'editor' ? true : null,
+                [`viewers/${id}`]: role === 'viewer' ? true : null,
+            };
+        }
+        async function pcmWriteRole(id, role) {
+            const r = pcmData[id];
+            const up = pcmRoleUpdates(id, role);
+            if (r.kind === 'passcode') up[`passcodes/${id}/active`] = role !== 'off';
+            const node = { passcode: 'passcodes', email: 'people' }[r.kind];
+            if (node) up[`${node}/${id}/role`] = role !== 'off' ? role : (r.live !== 'off' ? r.live : r.role || 'viewer');
+            await pcDb('PATCH', '', up);
+        }
+        async function pcmSetRole(id, role) {
+            const r = pcmData[id];
+            if (!r || role === r.live) return;
+            if (!confirm(`Make ${r.name} ${role === 'viewer' ? 'a Viewer' : 'an ' + ROLE_LABEL[role]}?\n\nThey will be able to ${ROLE_CAN[role]}.`)) { pcmRender(); return; }
+            try {
+                await pcmWriteRole(id, role);
+                pcmSay(`<b>${pcEsc(r.name)}</b> is now ${role === 'viewer' ? 'a Viewer' : 'an ' + ROLE_LABEL[role]}. An open dashboard picks it up within five minutes.`);
+            } catch (e) { pcmSay(pcEsc(e.message), 'err'); }
+            await pcmLoad();
+        }
+        function pcmShowAdd(on) {
+            document.getElementById('pcmNew').style.display = on ? '' : 'none';
+            document.getElementById('pcmAddBtn').style.display = on ? 'none' : '';
+            if (on) { pcmSay(''); pcmSetKind('passcode'); document.getElementById('pcmName').focus(); }
+            else ['pcmName', 'pcmCode', 'pcmEmail', 'pcmNote'].forEach(i => { document.getElementById(i).value = ''; });
+        }
+        function pcmSetKind(kind) {
+            pcmKind = kind;
+            const mail = kind === 'email';
+            [['pcmKindPass', !mail], ['pcmKindEmail', mail]].forEach(([i, on]) => {
+                const b = document.getElementById(i);
+                b.classList.toggle('active', on);
+                b.setAttribute('aria-pressed', String(on));
+            });
+            document.getElementById('pcmCodeRow').style.display = mail ? 'none' : '';
+            document.getElementById('pcmEmail').placeholder = mail ? 'Work email, their sign-in name' : 'Email (optional), to send them the invite';
+            document.getElementById('pcmCreateBtn').textContent = mail ? 'Create account' : 'Create passcode';
+            const sel = document.getElementById('pcmNewRole');
+            const keep = sel.value && !(sel.value === 'admin' && !mail) ? sel.value : 'viewer';
+            sel.innerHTML = pcmRoleOptions(kind, keep);
+        }
+        // Firebase sends the mail itself; the link lets them choose their own password.
+        async function pcmSendPasswordLink(email) { await pcIdtk('sendOobCode', { requestType: 'PASSWORD_RESET', email }); }
+        async function pcmPasswordMail(id) {
+            const r = pcmData[id];
+            if (!r || !confirm(`Email ${r.name} a link to set their password?\n\nIt goes to ${r.email}.`)) return;
+            try { await pcmSendPasswordLink(r.email); pcmSay(`A link to set a password is on its way to ${pcEsc(r.email)}.`); }
+            catch (e) { pcmSay('Could not send the email: ' + pcEsc(e.message), 'err'); }
+        }
+        // Email account (v2.271.0): created with a random password nobody sees, then Firebase
+        // emails a set-your-password link.
+        async function pcmCreateEmailAccount(name, email, note, role) {
+            if (Object.values(pcmData).some(r => r.kind === 'email' && String(r.email).toLowerCase() === email.toLowerCase())) throw new Error('That email already has an account in the list below. Change its role there.');
+            const password = Array.from(crypto.getRandomValues(new Uint8Array(24)), b => b.toString(16).padStart(2, '0')).join('');
+            let acc;
+            try { acc = await pcIdtk('signUp', { email, password, returnSecureToken: true }); }
+            catch (e) { throw new Error(String(e.code).startsWith('EMAIL_EXISTS') ? 'That email already has a sign-in account that is not in this list, so it cannot be added from here.' : `Could not create the account (${e.code}).`); }
+            const uid = acc.localId;
+            const rec = { name, email, role, createdAt: { '.sv': 'timestamp' }, createdBy: authLabel() };
+            if (note) rec.note = note;
+            pcmData[uid] = { ...rec, kind: 'email', live: 'off' };   // so the Change Log entry carries the name
+            try { await pcDb('PATCH', '', { ...pcmRoleUpdates(uid, role), [`people/${uid}`]: rec }); }
+            catch (e) {
+                delete pcmData[uid];
+                await pcIdtk('delete', { idToken: acc.idToken }).catch(() => {});   // leave no orphan behind
+                throw e;
+            }
+            let sent = true;
+            try { await pcmSendPasswordLink(email); } catch (e) { sent = false; }
+            return { uid, sent };
         }
         function pcmReveal(id) {
             if (pcmRevealed.has(id)) pcmRevealed.delete(id); else pcmRevealed.add(id);
@@ -11274,6 +11452,7 @@
         }
         function pcmInviteText(r) {
             const url = location.origin + location.pathname;
+            if (r.kind === 'email') return `Saudia Connectivity Fleet Status\n${url}\n\nYou will get a separate email with a link to set your password (check your junk folder). Then tap “Sign in” in the bar at the foot of the page, choose Team email, and enter\nEmail: ${r.email}\nand the password you chose.`;
             return `Saudia Connectivity Fleet Status\n${url}\n\nTo sign in: tap “Sign in” in the bar at the foot of the page, choose Passcode, then enter\nName: ${r.name}\nPasscode: ${r.code}\n\nThis passcode is for you only — please don’t share it.`;
         }
         async function pcmShare(id) {
@@ -11295,7 +11474,7 @@
         async function pcmEmailInvite(id) {
             const r = pcmData[id];
             if (!r) return;
-            let to = r.contactEmail || '';
+            let to = (r.kind === 'email' ? r.email : r.contactEmail) || '';
             if (!to) {
                 const typed = window.prompt(`Email address for ${r.name}:`, '');
                 if (typed == null) return;
@@ -11305,7 +11484,7 @@
                 catch (e) { pcmSay(pcEsc(e.message), 'err'); return; }
             }
             const subject = 'Your access to Saudia Connectivity Fleet Status';
-            const body = `Hello ${r.name},\n\nYou now have view-only access to the Saudia Connectivity Fleet Status dashboard.\n\n` + pcmInviteText(r);
+            const body = `Hello ${r.name},\n\nYou now have ${{ admin: 'admin', editor: 'editor' }[r.live] || 'view-only'} access to the Saudia Connectivity Fleet Status dashboard.\n\n` + pcmInviteText(r);
             window.location.href = `mailto:${encodeURIComponent(to)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
             pcmSay(`Your mail app should open with the invite for <b>${pcEsc(r.name)}</b> addressed to ${pcEsc(to)} — check it and press Send.`);
         }
@@ -11320,6 +11499,21 @@
             const key = passcodeNameKey(name);
             if (contactEmail && !pcValidEmail(contactEmail)) { pcmSay('That email address does not look right.', 'err'); document.getElementById('pcmEmail').focus(); return; }
             if (key.length < 2) { pcmSay('Type the person’s name (at least 2 letters).', 'err'); document.getElementById('pcmName').focus(); return; }
+            const role = document.getElementById('pcmNewRole').value || 'viewer';
+            if (pcmKind === 'email') {
+                if (!pcValidEmail(contactEmail)) { pcmSay('Type their work email. It is what they sign in with.', 'err'); document.getElementById('pcmEmail').focus(); return; }
+                btn.disabled = true;
+                btn.textContent = 'Creating…';
+                pcmSay('');
+                try {
+                    const { uid, sent } = await pcmCreateEmailAccount(name, contactEmail, note, role);
+                    pcmShowAdd(false);
+                    await pcmLoad();
+                    pcmSay(`<b>${pcEsc(name)}</b> is added as ${ROLE_LABEL[role]}. ${sent ? `A link to set a password is on its way to ${pcEsc(contactEmail)}.` : 'The password email could not be sent: press 🔑 Send password link on their row.'} <button type="button" class="pcm-btn" onclick="pcmEmailInvite('${uid}')">✉️ Email invite</button>`);
+                } catch (e) { pcmSay(pcEsc(e.message), 'err'); }
+                finally { btn.disabled = false; btn.textContent = 'Create account'; }
+                return;
+            }
             const clash = Object.values(pcmData).find(r => r.nameKey === key);
             if (clash) { pcmSay(`There is already a passcode for <b>${pcEsc(clash.name)}</b>. Names must differ by more than case or punctuation — add a surname or initial.`, 'err'); return; }
             const weak = passcodeWeakReason(code);
@@ -11342,12 +11536,12 @@
                     try { uid = (await pcIdtk('signInWithPassword', { email, password: code, returnSecureToken: true })).localId; }
                     catch (e2) { throw new Error(`The name “${name}” is still tied to an older account. Use a slightly different name — add a surname or initial.`); }
                 }
-                const rec = { name, nameKey: key, code, email, active: true, createdAt: { '.sv': 'timestamp' }, createdBy: (authUser && authUser.email) || '' };
+                const rec = { name, nameKey: key, code, email, active: true, role, createdAt: { '.sv': 'timestamp' }, createdBy: (authUser && authUser.email) || '' };
                 if (note) rec.note = note;
                 if (contactEmail) rec.contactEmail = contactEmail;
-                await pcDb('PUT', `passcodes/${uid}`, rec);
-                await pcDb('PUT', `viewers/${uid}`, true);
-                ['pcmName', 'pcmCode', 'pcmEmail', 'pcmNote'].forEach(i => { document.getElementById(i).value = ''; });
+                pcmData[uid] = { ...rec, kind: 'passcode', live: 'off' };   // so the Change Log entry carries the name
+                await pcDb('PATCH', '', { ...pcmRoleUpdates(uid, role), [`passcodes/${uid}`]: rec });
+                pcmShowAdd(false);
                 await pcmLoad();
                 pcmRevealed.add(uid);
                 pcmRender();
@@ -11356,23 +11550,19 @@
                 pcmSay(pcEsc(e.message), 'err');
             } finally {
                 btn.disabled = false;
-                btn.textContent = '＋ Create passcode';
+                btn.textContent = 'Create passcode';
             }
         }
 
         async function pcmToggle(id) {
             const r = pcmData[id];
             if (!r) return;
+            const on = r.live === 'off';
+            const role = on ? (r.role || 'viewer') : 'off';
             try {
-                if (r.active) {
-                    await pcDb('DELETE', `viewers/${id}`);              // access first: this is what the rules read
-                    await pcDb('PATCH', `passcodes/${id}`, { active: false });
-                    pcmSay(`<b>${pcEsc(r.name)}</b> is switched off. They are signed out within five minutes.`);
-                } else {
-                    await pcDb('PATCH', `passcodes/${id}`, { active: true });
-                    await pcDb('PUT', `viewers/${id}`, true);
-                    pcmSay(`<b>${pcEsc(r.name)}</b> is switched back on — the same passcode works again.`);
-                }
+                await pcmWriteRole(id, role);
+                pcmSay(on ? `<b>${pcEsc(r.name)}</b> is switched back on as ${ROLE_LABEL[role]}. The same sign-in works again.`
+                    : `<b>${pcEsc(r.name)}</b> is switched off. They are signed out within five minutes.`);
             } catch (e) { pcmSay(pcEsc(e.message), 'err'); }
             await pcmLoad();
         }
@@ -11405,7 +11595,7 @@
             if (!confirm(`Delete the passcode for ${r.name}?\n\nThey lose access within five minutes, and the passcode cannot be brought back — you would create a new one.\n\nTo stop access for a while instead, use Switch off.`)) return;
             let leftover = false;
             try {
-                if (r.active) await pcDb('DELETE', `viewers/${id}`);
+                await pcDb('PATCH', '', { ...pcmRoleUpdates(id, 'off'), [`passcodes/${id}/active`]: false });   // access first
                 try { await pcIdtk('delete', { idToken: await pcAccountToken(r) }); } catch (e) { leftover = true; }
                 await pcDb('DELETE', `passcodes/${id}`);
                 pcmRevealed.delete(id);
@@ -11752,10 +11942,10 @@
             const chs = document.getElementById('sysChangesSep');
             if (chs) chs.style.display = canEdit() ? '' : 'none';
             const acc = document.getElementById('sysAccessChip');
-            if (acc) acc.style.display = canEdit() ? '' : 'none';
+            if (acc) acc.style.display = isAdmin() ? '' : 'none';
             if (isSignedIn()) {
                 label.textContent = 'Sign out';
-                chip.title = `Signed in as ${authLabel()}${authUser.passcode ? ' (passcode, view only)' : ''} — click to sign out`;
+                chip.title = `Signed in as ${authLabel()} (${ROLE_LABEL[myRole()]}) — click to sign out`;
                 chip.classList.add('sys-chip-auth-on');
             } else {
                 label.textContent = 'Sign in';
@@ -11823,7 +12013,7 @@
             const on = isSignedIn();
             if (chip) {
                 chip.style.display = on ? '' : 'none';
-                chip.title = on ? `Signed in as ${authLabel()}${authUser.passcode ? ' (passcode, view only)' : ''}` : '';
+                chip.title = on ? `Signed in as ${authLabel()} (${ROLE_LABEL[myRole()]})` : '';
             }
             if (sep) sep.style.display = on ? '' : 'none';
             if (on) setText('sysUser', authLabel());

@@ -13,6 +13,16 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.271.0 — 2026-12-20 — Admin, Editor and Viewer roles, set on the Access page
+- The Access chip opens "People and roles" (admins only): everyone with access, grouped by role, with a role menu on each row.
+  Add a person by passcode (Viewer or Editor) or by email account (any role; Firebase emails a set-password link).
+- A role IS the allowlist the uid sits in (`/admins` + `/editors`, `/editors`, `/viewers`), written in one root PATCH by
+  `pcmRoleUpdates()`. New locked node `/people` names the email accounts; `/passcodes` gains `role`.
+- Rules: only admins write the lists, nobody changes their own role, and a passcode account cannot be Admin.
+- ⚠️ `/passcodes` is now readable by admins only. It was open to editors, who could then have signed in as another editor.
+- An open tab re-reads its own role every five minutes, so a promotion or switch-off needs no new sign-in.
+- ⚠️ A root PATCH can mix nodes, so the Change Log hook now drops skipped nodes per PATH; before, a code would have leaked to `/audit`.
+
 ### v2.270.1 — 2026-12-20 — Media report on phones: short month
 - Media cycle reads "Dec-26" on phones; "December 2026" ran into the media size. Laptop and PDF keep the full month.
 

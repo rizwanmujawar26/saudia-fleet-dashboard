@@ -61,7 +61,12 @@ d = json.load(open('$OUT/passcodes-$STAMP.json')) or {}
 print(len(d))")"
 echo "  ok passcodes          $n passcode(s)"
 
-# The admin (v2.253.0): may see who is online and the sign-in history. CLI-only.
+# Email accounts' names and roles (v2.271.0).
+npx --yes firebase-tools database:get /people --project "$PROJECT" 2>/dev/null \
+  > "$OUT/people-$STAMP.json"
+echo "  ok people             $(python3 -c "import json; print(len(json.load(open('$OUT/people-$STAMP.json')) or {}))") record(s)"
+
+# Admins (v2.253.0; assigned from the Access page since v2.271.0).
 npx --yes firebase-tools database:get /admins --project "$PROJECT" 2>/dev/null \
   > "$OUT/admins-$STAMP.json"
 echo "  ok admins             $(python3 -c "import json; print(len(json.load(open('$OUT/admins-$STAMP.json')) or {}))") uid(s)"
@@ -87,5 +92,5 @@ print(f"  ok accounts           {len(safe)} account(s), no password material")
 PY
 rm -f "$TMPU"
 
-chmod 600 "$OUT"/editors-"$STAMP".json "$OUT"/viewers-"$STAMP".json "$OUT"/passcodes-"$STAMP".json "$OUT"/admins-"$STAMP".json "$OUT"/accounts-"$STAMP".json
+chmod 600 "$OUT"/editors-"$STAMP".json "$OUT"/viewers-"$STAMP".json "$OUT"/passcodes-"$STAMP".json "$OUT"/admins-"$STAMP".json "$OUT"/people-"$STAMP".json "$OUT"/accounts-"$STAMP".json
 echo "Done. Keep this directory out of any repo and off shared storage."
