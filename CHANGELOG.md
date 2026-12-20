@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.264.1 — 2026-12-20 — Every Software page: aircraft cell matches Summary
+- Middleware, UGO, Taurus, Hughes and Thinkom use `swTailCell()` like Summary, Commission and Media; the separate Type column is gone (the Type filter and type search stay).
+
 ### v2.264.0 — 2026-12-20 — Media table: aircraft cell matches Software Summary
 - `swTailCell()` — tail + coloured type pill + AOG / RETIRED pill. The separate Type column is gone (the Type filter stays).
 

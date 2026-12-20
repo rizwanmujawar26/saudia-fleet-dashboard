@@ -763,10 +763,10 @@
            copy, which inherits className and never id — `.sw-compact` below repeats the
            value for it. Change the two together or the copy renders at a different
            padding from the table underneath it. */
-        #aircraftTable th { padding: 12px 8px; }
+        #aircraftTable th { padding: 12px 7px; }   /* 8→7 (v2.264.1): the type + status pills made it 15px too wide at 1280; .sw-mw repeats it */
         #hbcTable th      { padding: 12px 10px; }
 
-        #aircraftTable td { padding: 10px 8px; }
+        #aircraftTable td { padding: 10px 7px; }
         #hbcTable td      { padding: 10px; }
 
         /* Everything centres so headers sit over their data; only free text reads
@@ -1835,8 +1835,11 @@
             background: rgba(40, 167, 69, 0.08);
         }
 
-        #mediaTable .sw-tail strong { font-size: 14px; color: var(--ds-ink); letter-spacing: 0.2px; }
-        #mediaTable .swt-na-row .sw-tail strong { color: inherit; }
+        /* swTailCell() — tail + type pill + AOG / RETIRED, one look on every Software page
+           and Media. The pills are spaced by the flex gap alone. */
+        .aircraft-table .sw-tail .sw-aog-tag { margin-left: 0; }
+        .aircraft-table .sw-tail strong { font-size: 14px; color: var(--ds-ink); letter-spacing: 0.2px; }
+        .aircraft-table .swt-na-row .sw-tail strong { color: inherit; }
 
         #mediaTable td:not(.col-comment) {
             white-space: nowrap;
@@ -2749,6 +2752,8 @@
             padding-left: 8px;
             padding-right: 8px;
         }
+        .sw-mw th,
+        .sw-mw td { padding-left: 7px; padding-right: 7px; }
 
         #fleetTable td:not(.col-comment) {
             white-space: nowrap;
@@ -7266,7 +7271,7 @@
                 </div>
 
                 <div class="table-scroll-wrapper table-freeze">
-                    <table class="aircraft-table sw-compact" id="aircraftTable">
+                    <table class="aircraft-table sw-compact sw-mw" id="aircraftTable">
                         <thead>
                             <tr>
                                 <th>#</th>
@@ -7276,11 +7281,10 @@
                                 <th class="sortable-th" data-col="4" data-label="OTA PATCH#4" onclick="sortAircraftTable(4)">OTA PATCH#4</th>
                                 <th class="sortable-th" data-col="5" data-label="OTA PATCH#5" onclick="sortAircraftTable(5)">OTA PATCH#5</th>
                                 <th class="sortable-th" data-col="6" data-label="Aircraft" onclick="sortAircraftTable(6)">Aircraft</th>
-                                <th class="sortable-th" data-col="7" data-label="Type" onclick="sortAircraftTable(7)">Type</th>
-                                <th class="sortable-th" data-col="8" data-label="Status" onclick="sortAircraftTable(8)">Status</th>
-                                <th class="sortable-th" data-col="9" data-label="Middleware" onclick="sortAircraftTable(9)">Middleware</th>
-                                <th class="sortable-th" data-col="10" data-label="Middleware Site" onclick="sortAircraftTable(10)">Middleware Site</th>
-                                <th class="sortable-th col-comment" data-col="11" data-label="Comments" onclick="sortAircraftTable(11)">Comments</th>
+                                <th class="sortable-th" data-col="7" data-label="Status" onclick="sortAircraftTable(7)">Status</th>
+                                <th class="sortable-th" data-col="8" data-label="Middleware" onclick="sortAircraftTable(8)">Middleware</th>
+                                <th class="sortable-th" data-col="9" data-label="Middleware Site" onclick="sortAircraftTable(9)">Middleware Site</th>
+                                <th class="sortable-th col-comment" data-col="10" data-label="Comments" onclick="sortAircraftTable(10)">Comments</th>
                             </tr>
                         </thead>
                         <tbody id="aircraftTableBody">
@@ -9420,8 +9424,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.264.0';
-        const APP_BUILD    = '2026.12.20.12';
+        const APP_VERSION  = '2.264.1';
+        const APP_BUILD    = '2026.12.20.13';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13161,8 +13165,7 @@
                     <td data-sort="${ota3Sort}">${ota3Cell}</td>
                     <td data-sort="${ota4Sort}">${ota4Cell}</td>
                     <td data-sort="${ota5Sort}">${ota5Cell}</td>
-                    <td data-sort="${aircraft.id}"><strong>${aircraft.id}</strong>${swAogPill(aircraft.id)}</td>
-                    <td>${TYPE_SHORT_LABEL[aircraft.type] || aircraft.type}</td>
+                    <td data-sort="${aircraft.id}">${swTailCell(aircraft)}</td>
                     <td data-sort="${statusSort}">${statusCell}</td>
                     <td data-sort="${ver}">${middlewareCell}</td>
                     <td data-sort="${loc}">${locCell}</td>
@@ -14215,7 +14218,7 @@
 
             // Header — the same reading order as Middleware: the date it happened first.
             const thead = document.getElementById('swTrackThead');
-            const cols = ['Update Date', 'Aircraft', 'Type', 'Status', t.verLabel]
+            const cols = ['Update Date', 'Aircraft', 'Status', t.verLabel]
                 .concat(swTableComps(t).map(c => c[1])).concat(['Site', 'Comments']);
             if (thead) thead.innerHTML = '<tr><th>#</th>' + cols.map((c, i) => {
                 const n = i + 1;
@@ -14288,8 +14291,7 @@
                 return `<tr class="${s.isLatest ? 'completed' : ''}${na ? ' swt-na-row' : ''}" data-type="${escAttr(a.type)}" data-swstatus="${status}" data-location="${escAttr(s.loc)}" data-search="${escAttr(search)}">
                     <td>${idx + 1}</td>
                     <td data-sort="${dateSort}">${dateCell}</td>
-                    <td data-sort="${id}"><strong>${id}</strong>${swAogPill(a.id)}</td>
-                    <td>${escAttr(TYPE_SHORT_LABEL[a.type] || a.type)}</td>
+                    <td data-sort="${id}">${swTailCell(a)}</td>
                     <td data-sort="${status}">${statusCell}</td>
                     <td data-sort="${escAttr(s.v)}">${verCell}</td>
                     ${compCells}
