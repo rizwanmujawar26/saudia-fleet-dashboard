@@ -9505,8 +9505,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.280.8';
-        const APP_BUILD    = '2026.12.21.11';
+        const APP_VERSION  = '2.280.9';
+        const APP_BUILD    = '2026.12.21.12';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -15269,6 +15269,12 @@
         // Saudia fleet, and FR24's slug is that registration lowercased — so the link is
         // fully derived from the tail and needs no stored field.
         function fr24Url(id) { return 'https://www.flightradar24.com/data/aircraft/hz-' + String(id || '').toLowerCase(); }
+        // One flight's playback. FR24 changed the format (user, 2026-12-21): it was
+        // …/data/aircraft/hz-aqe#<id>, it is now …/data/playback/<id> — same hex flight id,
+        // so the stored fr24Id is unchanged. No id → the aircraft's page.
+        function fr24PlaybackUrl(tail, fr24Id) {
+            return fr24Id ? 'https://www.flightradar24.com/data/playback/' + encodeURIComponent(String(fr24Id).toLowerCase()) : fr24Url(tail);
+        }
         // Inlined so the page keeps no external assets (check.sh enforces this). Sized
         // to 1em by .fr24-link svg, coloured by currentColor.
         const FR24_ICON = '<svg viewBox="0 0 512 512" xmlns="http://www.w3.org/2000/svg" aria-hidden="true"><path d="M332.7 75.7c-5.1.1-9.2 4.3-9.1 9.4s4.3 9.2 9.4 9.1 9.2-4.3 9.1-9.4c0-2.4-1-4.7-2.7-6.4-1.8-1.8-4.2-2.8-6.7-2.7M161.3 196.6c-5.2 0-9.3 4.2-9.3 9.3 0 5.2 4.2 9.3 9.3 9.3s9.3-4.2 9.3-9.3c0-5.2-4.1-9.3-9.3-9.3m-41.4 208.3c5.2 0 9.3-4.2 9.3-9.3s-4.2-9.3-9.3-9.3c-5.2 0-9.3 4.2-9.3 9.3-.1 5 3.8 9.2 8.8 9.3zM255.4 0C114 .3-.3 115.2 0 256.6S115.2 512.3 256.6 512 512.3 396.8 512 255.4c-.2-67.8-27.2-132.8-75.2-180.6C388.6 26.7 323.4-.1 255.4 0m-87.5 362.4c-42.8-36-59.3-94.5-41.4-147.5 1.7 2.5 4.6 4 7.7 3.8 5.1.2 9.5-3.8 9.7-8.9s-3.8-9.5-8.9-9.7h-.8c-.6 0-1.1 0-1.7.3 32.2-67.7 113.2-96.4 180.8-64.2s96.4 113.2 64.2 180.8c-14 29.5-38.2 52.9-68.1 66 .2-.7.3-1.4.3-2.2-.2-5.1-4.6-9.1-9.7-8.9-4.8.2-8.7 4.1-8.9 8.9.1 3 1.5 5.8 3.8 7.7-12.9 4-26.3 6-39.8 6-8.1 0-16.2-.8-24.1-2.2l6.9-52.1c5.8 1.2 11.6 1.8 17.5 1.9 38.1 0 71.4-25.8 80.9-62.8 1.7 2.6 4.6 4.1 7.7 4.1 5.1-.2 9.1-4.6 8.9-9.7-.2-4.8-4.1-8.7-8.9-8.9-2 0-3.9.6-5.5 1.7.2-2.6.3-5.3.3-7.9 0-46.2-37.4-83.6-83.6-83.7s-83.6 37.4-83.7 83.6c0 24.2 10.5 47.2 28.7 63.1zM186 258.5c.1-38.1 31-68.9 69.1-68.9 38.1.1 68.9 31 68.9 69.1-.1 38.1-31 68.9-69.1 68.9-5 0-10-.6-14.9-1.6l8.5-62.8c1.7 2.5 4.6 4 7.7 3.8 5.2 0 9.3-4.2 9.3-9.3 0-5.2-4.2-9.3-9.3-9.3s-9.3 4.2-9.3 9.3c0 1.8.5 3.5 1.4 5l-38.4 48c-15.3-13-24.1-32.1-23.9-52.2m69.6 216.1c-11.8-.1-23.7-1-35.4-2.7l8.8-65.5c8.7 1.4 17.5 2.2 26.3 2.2 83.2-.1 150.5-67.6 150.4-150.8s-67.6-150.5-150.8-150.4S104.4 175 104.5 258.2c.1 44.7 20 87 54.3 115.6l-41.1 51.5C25.2 349.1 11.8 212.4 87.9 119.8S300.7 13.9 393.2 90 499.1 302.8 423 395.4c-41.1 50.1-102.5 79.1-167.4 79.2"/></svg>';
@@ -15875,7 +15881,7 @@
                     ${f.note ? `<div class="fc-note">${escAttr(f.note)}</div>` : ''}
                 </div>
                 <div class="fc-foot">
-                    ${f.fr24Id ? `<a class="fc-btn" href="${escAttr(fr24Url(tail) + '#' + f.fr24Id)}" target="_blank" rel="noopener noreferrer">${FR24_ICON}Flight playback</a>` : ''}
+                    ${f.fr24Id ? `<a class="fc-btn" href="${escAttr(fr24PlaybackUrl(tail, f.fr24Id))}" target="_blank" rel="noopener noreferrer">${FR24_ICON}Flight playback</a>` : ''}
                     ${fid && canEdit() ? `<button class="fc-edit" onclick="dlvCardHide(true); openFlightEditor('${escAttr(fid)}')">✏️ Edit</button>` : ''}
                 </div>`;
         }
@@ -15940,7 +15946,7 @@
         // The FR24 link for a delivery flight — the same icon as the Fleet tail cell, but to
         // this flight's playback (fr24Url#fr24Id) so a reader lands on the live track.
         function deliveryFr24Link(tail, f) {
-            const url = fr24Url(tail) + (f.fr24Id ? '#' + f.fr24Id : '');
+            const url = fr24PlaybackUrl(tail, f.fr24Id);
             return `<a class="fr24-link" href="${escAttr(url)}" target="_blank" rel="noopener noreferrer" title="Follow ${escAttr(f.flight)} on Flightradar24" aria-label="Follow ${escAttr(f.flight)} on Flightradar24">${FR24_ICON}</a>`;
         }
         // TLS ──✈── JED with the plane gliding by pure CSS: the animation starts at the
@@ -19892,7 +19898,7 @@
                 const pct = fd.phase === 'landed' ? 100 : fd.phase === 'enroute' ? Math.max(0, Math.min(100, (fd.now - fd.depMs) / total * 100)) : 0;
                 // Right end = the FR24 playback link, like the delivery flight panel above
                 // (user 2026-10-06) — replaces the Completed / In flight status pill.
-                const fcfUrl = fr24Url(v.aircraft) + (fcf.fr24Id ? '#' + fcf.fr24Id : '');
+                const fcfUrl = fr24PlaybackUrl(v.aircraft, fcf.fr24Id);
                 const plane = '<svg viewBox="0 0 24 24" width="15" height="15"><path transform="rotate(90 12 12)" fill="currentColor" d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg>';
                 fcfBar = `<div class="fcf-bar">
                     <span class="fcf-kind"><i></i>First Connected Flight</span>
@@ -23008,7 +23014,7 @@
             const err = document.getElementById('flightEditError'); err.textContent = ''; err.style.display = 'none';
             document.getElementById('flightDeleteBtn').style.display = isNew ? 'none' : '';
             const kinds = FLIGHT_KINDS.map(k => `<button type="button" class="flt-kind-chip${k.value === v.kind ? ' on' : ''}" data-kind="${k.value}" onclick="fltSetKind('${k.value}')"><span>${k.icon}</span>${escAttr(k.label)}</button>`).join('');
-            const fr24 = v.fr24Id ? `${fr24Url(v.tail)}#${v.fr24Id}` : '';
+            const fr24 = v.fr24Id ? fr24PlaybackUrl(v.tail, v.fr24Id) : '';
             const tailTxt = v.tail ? fltTailLabel(v.tail) : '';
             const depISO = toISODate(v.date || '');
             const arrDMY = dp && dp.arrISO !== depISO ? toDMY(fmtDate(dp.arrISO)) : '';
@@ -23052,7 +23058,7 @@
                         <div class="ac-edit-field"><label>Distance km <span class="flt-auto-tag" id="fltKmTag" hidden>auto</span></label>
                             <input id="fltKm" type="text" inputmode="numeric" maxlength="5" placeholder="e.g. 4244" autocomplete="off" value="${v.distanceKm || ''}" data-auto="${v.distanceKm ? '' : '1'}"></div>
                         <div class="ac-edit-field"><label>Flightradar24 link <span class="flt-opt">optional</span></label>
-                            <input id="fltFr24" type="text" maxlength="200" placeholder="Paste the playback link — …/hz-asbc#41fb9ee5" autocomplete="off" value="${escAttr(fr24)}"></div>
+                            <input id="fltFr24" type="text" maxlength="200" placeholder="Paste the playback link — …/data/playback/430c73c6" autocomplete="off" value="${escAttr(fr24)}"></div>
                     </div>
                     <div class="ac-edit-field"><label>Note <span class="flt-opt">optional</span></label>
                         <textarea id="fltNote" maxlength="500" rows="2" placeholder="e.g. 4th A321XLR — factory delivery">${escAttr(v.note || '')}</textarea></div>
@@ -23281,8 +23287,9 @@
             const km = val('fltKm');
             if (km && !/^\d{1,5}$/.test(km)) return flightEditFail('Distance: a whole number of km.');
             const fr24Raw = val('fltFr24');
-            const fr24m = fr24Raw.match(/#([0-9a-f]{6,12})\b/i) || fr24Raw.match(/^([0-9a-f]{6,12})$/i);
-            if (fr24Raw && !fr24m) return flightEditFail('Flightradar24 link: paste the playback link ending in #<flight id>.');
+            // New format …/data/playback/<id>; the old …/hz-xxx#<id> and a bare id still work.
+            const fr24m = fr24Raw.match(/\/playback\/([0-9a-f]{6,12})\b/i) || fr24Raw.match(/#([0-9a-f]{6,12})\b/i) || fr24Raw.match(/^([0-9a-f]{6,12})$/i);
+            if (fr24Raw && !fr24m) return flightEditFail('Flightradar24 link: paste the playback link, e.g. …/data/playback/430c73c6.');
             const wasNew = flightEditingId === '__new';
             const prev = (!wasNew && flightsLive[flightEditingId]) || {};
             const entry = {
@@ -23803,7 +23810,7 @@
                         <span class="la-track" aria-label="${Math.round(pct)}% of the flight flown"><span class="la-fill" style="width:${pct.toFixed(1)}%"></span><span class="la-plane" style="left:${pct.toFixed(1)}%">${plane}</span></span>
                         <span class="la-end la-to"><b>${escAttr(f.toIata || '')}</b><small>${d.arrHM}Z</small></span>
                         <span class="la-left">${dur(leftMin)} left</span>
-                        ${f.fr24Id ? `<a class="la-fr24" href="${escAttr(fr24Url(f.tail) + '#' + f.fr24Id)}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Follow ${escAttr(f.flight)} live on Flightradar24" aria-label="Follow on Flightradar24">${FR24_ICON}</a>` : ''}
+                        ${f.fr24Id ? `<a class="la-fr24" href="${escAttr(fr24PlaybackUrl(f.tail, f.fr24Id))}" target="_blank" rel="noopener noreferrer" onclick="event.stopPropagation()" title="Follow ${escAttr(f.flight)} live on Flightradar24" aria-label="Follow on Flightradar24">${FR24_ICON}</a>` : ''}
                         <span class="la-chev" aria-hidden="true">▾</span>
                     </div>
                     ${liveActivityOpen ? detail : ''}
@@ -29272,7 +29279,7 @@
             const km = +f.distanceKm || 0;
             const kmh = km && dur ? Math.round(km / (dur / 60)) : 0;
             const n = x => x.toLocaleString('en-GB');
-            const url = fr24Url(tail) + (f.fr24Id ? '#' + f.fr24Id : '');
+            const url = fr24PlaybackUrl(tail, f.fr24Id);
             // Days from arrival to entry into service — the linefit's "gap to service".
             const toSvc = (() => {
                 const a = toISODate(arrDate), b = toISODate((ac || {}).activatedDate || '');

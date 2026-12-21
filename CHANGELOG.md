@@ -13,6 +13,11 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.9 — 2026-12-21 — Flightradar24 playback links in the new format
+- FR24 playback is now …/data/playback/<id> (was …/data/aircraft/hz-xxx#<id>). One helper, fr24PlaybackUrl(), behind every
+  playback link (flight card, delivery flight, FCF row, Live Activity bar, flight form, Timeline). Same hex id: no data change.
+- The flight form accepts the new link, the old one, or a bare id.
+
 ### v2.280.8 — 2026-12-21 — Pending aircraft say why they are listed
 - Software widgets: the tail list reads "Still on 5.2.2: AS65, ASR" (OTA: "Not yet applied: …", mixed: "Pending: …").
 - Home MSP VM card: "52/54 · AS65, ASR on 5.2.2" — up to three tails by name, else a count.
