@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.5 — 2026-12-21 — Summary table: three sections with dividers
+- Taurus · Hughes · Thinkom grouped under "Modem & Antenna", so the head reads Modman | Wireless IFE | Modem & Antenna.
+- Section dividers now run through the body (the start flag was set after the rows were built), plus one before Current.
+
 ### v2.280.4 — 2026-12-21 — Modman Middleware widget names the previous version
 - With nothing pending the right-hand label read "—"; it now reads 2.0.0, like the ISP VM / MSP VM widgets.
 

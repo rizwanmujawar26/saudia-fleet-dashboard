@@ -9492,8 +9492,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.280.4';
-        const APP_BUILD    = '2026.12.21.07';
+        const APP_VERSION  = '2.280.5';
+        const APP_BUILD    = '2026.12.21.08';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14890,7 +14890,10 @@
             const trackCol = (id, group, label) => { const st = tracks.find(x => x.id === id); return { id, group, label: label || st.label, state: st.state }; };
             const cols = [trackCol('middleware', 'Modman', 'Middleware'), partCol('isp', 'Modman'), partCol('msp', 'Modman'),
                           partCol('mw', 'Wireless IFE'), trackCol('ugo', 'Wireless IFE', 'UGO')]
-                .concat(tracks.filter(st => st.id !== 'middleware' && st.id !== 'ugo').map(st => trackCol(st.id, '')));
+                .concat(tracks.filter(st => st.id !== 'middleware' && st.id !== 'ugo').map(st => trackCol(st.id, 'Modem & Antenna')));
+            // Section starts, set BEFORE the rows are built (v2.280.5: set after, the body got
+            // no dividers at all — only the head did).
+            cols.forEach((c, i) => { c.first = !!c.group && (i === 0 || cols[i - 1].group !== c.group); });
             const rowsData = fleet.map(a => {
                 const states = cols.map(c => c.state(a));
                 const n = states.filter(s => s.isLatest).length;
@@ -14924,13 +14927,12 @@
                     <td></td>
                     <td data-sort="${escAttr(a.id)}">${swTailCell(a)}</td>
                     ${cells}
-                    <td data-sort="${naRow ? -1 : n}">${naRow
+                    <td class="sws-gstart" data-sort="${naRow ? -1 : n}">${naRow
                         ? `<span class="sws-score na" title="${escAttr(swNaOf(a))}">Retired</span>`
                         : `<span class="sws-score ${full ? 'ok' : 'behind'}">${full ? '✓ ' : ''}${n}/${nTracks}</span>`}</td>
                     <td data-sort="${lastIso ? lastIso.replace(/-/g, '') : '00000000'}">${lastIso ? `<span class="fleet-date">${escAttr(fmtDate(lastIso))}</span>` : '<span class="fleet-notset">—</span>'}</td>
                 </tr>`;
             }).join('');
-            cols.forEach((c, i) => { c.first = !!c.group && (i === 0 || cols[i - 1].group !== c.group); });
             // Two header rows: a unit spans its components; everything else spans both rows.
             // ⚠️ data-col is the cell's position in the BODY row (sortTable reads cells by it).
             const th = (label, col, extra) => `<th class="sortable-th${extra || ''}" data-col="${col}" data-label="${escAttr(label)}" onclick="sortTable('swMatrixTable', ${col})">${escAttr(label)}</th>`;
@@ -14941,7 +14943,7 @@
                 if (c.first) head1.push(`<th class="sws-group sws-gstart" colspan="${cols.filter(x => x.group === c.group).length}">${escAttr(c.group)}</th>`);
                 head2.push(th(c.label, i + 2, c.first ? ' sws-gstart' : ''));
             });
-            head1.push(th('Current', cols.length + 2).replace('<th ', '<th rowspan="2" '), th('Last update', cols.length + 3).replace('<th ', '<th rowspan="2" '));
+            head1.push(th('Current', cols.length + 2, ' sws-gstart').replace('<th ', '<th rowspan="2" '), th('Last update', cols.length + 3).replace('<th ', '<th rowspan="2" '));
 
             // A live refresh redraws the page: keep a phone's swipe position.
             const refScroll = (host.querySelector('.sws-grid') || { scrollLeft: 0 }).scrollLeft;
