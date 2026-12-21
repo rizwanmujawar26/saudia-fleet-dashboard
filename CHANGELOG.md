@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.8 — 2026-12-21 — Pending aircraft say why they are listed
+- Software widgets: the tail list reads "Still on 5.2.2: AS65, ASR" (OTA: "Not yet applied: …", mixed: "Pending: …").
+- Home MSP VM card: "52/54 · AS65, ASR on 5.2.2" — up to three tails by name, else a count.
+
 ### v2.280.7 — 2026-12-21 — Fleet fits 1280 again; Home strip: MSP VM in, Modman / Wireless IFE out
 - Fleet measured 1227px in 1163 at 1280: ASI's clipped retirement reason fixed Operations at 158px and Comments was a fixed
   100px. Both now clip to their column's width (max-width:0; min-width:100%) — 1163/1163, min-content 1162 (1px slack).
