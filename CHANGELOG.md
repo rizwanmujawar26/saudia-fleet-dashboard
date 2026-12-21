@@ -13,6 +13,9 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.4 — 2026-12-21 — Modman Middleware widget names the previous version
+- With nothing pending the right-hand label read "—"; it now reads 2.0.0, like the ISP VM / MSP VM widgets.
+
 ### v2.280.3 — 2026-12-21 — Modman page: Middleware, ISP VM, MSP VM as three columns
 - The stacked MW/ISP/MSP cell is split into three sortable columns (mmStackCell removed).
 - To fit 1280: install date stacks its age pill under the date like the OTA cells, "Middleware Site" header → "Site",

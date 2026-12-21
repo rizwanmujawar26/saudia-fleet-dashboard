@@ -9492,8 +9492,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.280.3';
-        const APP_BUILD    = '2026.12.21.06';
+        const APP_VERSION  = '2.280.4';
+        const APP_BUILD    = '2026.12.21.07';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14211,9 +14211,11 @@
             const mwPending = active.filter(a => swVersionOf(a) !== latest);
             const behindVersions = [...new Set(mwPending.map(swVersionOf))]
                 .sort((a, b) => SW_VERSIONS.indexOf(b) - SW_VERSIONS.indexOf(a));
+            // Nothing pending: name the previous release (2.0.0), as the ISP VM / MSP VM
+            // widgets do, rather than a bare dash (user, 2026-12-21).
             const pendLabel = behindVersions.length === 1 ? behindVersions[0]
                             : behindVersions.length ? 'older'
-                            : '—';
+                            : (SW_VERSIONS[SW_VERSIONS.length - 2] || '—');
 
             // --- OTA patches: "done" is simply having a patch date stamped. ---
             const otaSplit = field => {
