@@ -763,10 +763,10 @@
            copy, which inherits className and never id — `.sw-compact` below repeats the
            value for it. Change the two together or the copy renders at a different
            padding from the table underneath it. */
-        #aircraftTable th { padding: 12px 7px; }   /* 8→7 (v2.264.1): the type + status pills made it 15px too wide at 1280; .sw-mw repeats it */
+        #aircraftTable th { padding: 12px 6px; }   /* 8→7 (v2.264.1): the type + status pills made it 15px too wide at 1280; 7→6 (v2.280.3): Middleware / ISP VM / MSP VM as three columns. .sw-mw repeats it */
         #hbcTable th      { padding: 12px 10px; }
 
-        #aircraftTable td { padding: 10px 7px; }
+        #aircraftTable td { padding: 10px 6px; }
         #hbcTable td      { padding: 10px; }
 
         /* Everything centres so headers sit over their data; only free text reads
@@ -786,8 +786,9 @@
             width: 32%;
             /* 168, not 180 (v2.227.0): the OTA PATCH#4 column made the table 1164px in a
                1163px wrapper at 1280 — a 1px sideways scroll. Measured. */
-            min-width: 118px; /* 168→156 (v2.238.0): OTA PATCH#5 column; 156→118 (v2.257.1): the table measured
-                                 1209px in 1178px at 1280 and the AOG pill added 7px — 118 fits exactly, comments wrap. */
+            min-width: 110px; /* 168→156 (v2.238.0): OTA PATCH#5 column; 156→118 (v2.257.1): the table measured
+                                 1209px in 1178px at 1280 and the AOG pill added 7px — 118 fits exactly, comments wrap.
+                                 118→110 (v2.280.3): ISP VM + MSP VM columns; install date stacked, cell padding 6. */
             white-space: normal;
             text-align: left;
         }
@@ -2756,7 +2757,7 @@
             padding-right: 8px;
         }
         .sw-mw th,
-        .sw-mw td { padding-left: 7px; padding-right: 7px; }
+        .sw-mw td { padding-left: 6px; padding-right: 6px; }
 
         #fleetTable td:not(.col-comment) {
             white-space: nowrap;
@@ -6929,10 +6930,6 @@
            everything centred, one line per value, Comments left and free to wrap. */
         .sw-track-table th, .sw-track-table td,
         .sws-matrix th, .sws-matrix td { text-align: center; vertical-align: middle; }
-        .mm-stack { display: inline-flex; flex-direction: column; gap: 3px; align-items: stretch; }
-        .mm-line { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-        .mm-l { font-size: 10px; font-weight: 700; color: #8a97a3; text-transform: uppercase; letter-spacing: .3px; white-space: nowrap; }
-        .mm-stack .edit-select { min-width: 0; width: 104px; }
         /* Grouped head: the unit over its components, with a divider at each unit's first
            column — on the group cell AND the first sub-cell, or it renders half-height. */
         .sws-matrix th.sws-group { padding-bottom: 4px; border-bottom: 1px solid #e3e8ed; }
@@ -7338,9 +7335,11 @@
                                 <th class="sortable-th" data-col="5" data-label="OTA PATCH#5" onclick="sortAircraftTable(5)">OTA PATCH#5</th>
                                 <th class="sortable-th" data-col="6" data-label="Aircraft" onclick="sortAircraftTable(6)">Aircraft</th>
                                 <th class="sortable-th" data-col="7" data-label="Status" onclick="sortAircraftTable(7)">Status</th>
-                                <th class="sortable-th" data-col="8" data-label="Modman Software" onclick="sortAircraftTable(8)">Modman Software</th>
-                                <th class="sortable-th" data-col="9" data-label="Middleware Site" onclick="sortAircraftTable(9)">Middleware Site</th>
-                                <th class="sortable-th col-comment" data-col="10" data-label="Comments" onclick="sortAircraftTable(10)">Comments</th>
+                                <th class="sortable-th" data-col="8" data-label="Middleware" onclick="sortAircraftTable(8)">Middleware</th>
+                                <th class="sortable-th" data-col="9" data-label="ISP VM" onclick="sortAircraftTable(9)">ISP VM</th>
+                                <th class="sortable-th" data-col="10" data-label="MSP VM" onclick="sortAircraftTable(10)">MSP VM</th>
+                                <th class="sortable-th" data-col="11" data-label="Site" onclick="sortAircraftTable(11)" title="Middleware Site">Site</th>
+                                <th class="sortable-th col-comment" data-col="12" data-label="Comments" onclick="sortAircraftTable(12)">Comments</th>
                             </tr>
                         </thead>
                         <tbody id="aircraftTableBody">
@@ -9493,8 +9492,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.280.2';
-        const APP_BUILD    = '2026.12.21.05';
+        const APP_VERSION  = '2.280.3';
+        const APP_BUILD    = '2026.12.21.06';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -13409,8 +13408,10 @@
                     // rather than one reading "-3d".
                     const shown = fmtDate(aircraft.completionDate);
                     const age = activationAge(aircraft.completionDate);
+                    // Stacked like the OTA cells (v2.280.3): side by side it was 133px and,
+                    // with Middleware / ISP VM / MSP VM as three columns, the table overflowed 1280.
                     dateCell = shown
-                        ? `<span class="fleet-date">${escAttr(shown)}</span>${age ? `<span class="age-pill" title="Time since installation">${age}</span>` : ''}`
+                        ? `<div class="ota-stack"><span class="fleet-date">${escAttr(shown)}</span>${age ? `<div class="ota-sub"><span class="age-pill age-pill-tight" title="Time since installation">${age}</span></div>` : ''}</div>`
                         : '<span class="fleet-notset">Not set</span>';
                 }
 
@@ -13530,7 +13531,8 @@
                     <td data-sort="${ota5Sort}">${ota5Cell}</td>
                     <td data-sort="${aircraft.id}">${swTailCell(aircraft)}</td>
                     <td data-sort="${statusSort}">${statusCell}</td>
-                    <td data-sort="${ver}">${mmStackCell(aircraft, middlewareCell, rowEdit)}</td>
+                    <td data-sort="${ver}">${middlewareCell}</td>
+                    ${ifePartCell('isp', aircraft, rowEdit)}${ifePartCell('msp', aircraft, rowEdit)}
                     <td data-sort="${loc}">${locCell}</td>
                     <td class="col-comment" data-sort="${escAttr(aircraft.note || '')}">${commentCell}</td>
                 `;
@@ -14231,8 +14233,8 @@
                     allDoneMsg: 'Whole fleet on the latest build',
                 }) +
                 // ISP VM and MSP VM, each its own widget (user, 2026-12-21).
-                ifePartCard('isp', 'ISP VM', active, { doneWord: 'Updated', allDoneMsg: 'Whole fleet on the current standard' }) +
-                ifePartCard('msp', 'MSP VM', active, { doneWord: 'Updated', allDoneMsg: 'Whole fleet on the current standard' }) +
+                ifePartCard('isp', 'ISP VM', active, { doneWord: 'Updated', allDoneMsg: 'Applied across the fleet' }) +
+                ifePartCard('msp', 'MSP VM', active, { doneWord: 'Updated', allDoneMsg: 'Applied across the fleet' }) +
                 swCard({
                     label: 'OTA Patch #2', doneList: ota2.done, pendingList: ota2.pending,
                     doneWord: 'Applied', doneLabel: 'Applied', pendLabel: 'Not yet',
@@ -14663,21 +14665,6 @@
                 ? `<select class="edit-select" data-id="${escAttr(a.id)}" data-field="${p.field}" onchange="handleAircraftEdit(this)">${
                     [...new Set(p.releases.concat(s.v))].reverse().map(v => `<option value="${escAttr(v)}" ${v === s.v ? 'selected' : ''}>${escAttr(v)}${v === latest ? ' (current)' : ''}</option>`).join('')}</select>`
                 : swVerPill(s.v, s.isLatest)}</td>`;
-        }
-        // Software › Modman: Middleware, ISP VM and MSP VM stacked in ONE cell, each labelled and
-        // each its own field/dropdown. Two more columns made the table 1275px in 1163px at 1280
-        // (v2.280.0 measurement), so they share the space one column had.
-        function mmStackCell(a, mwHtml, rowEdit) {
-            const part = key => {
-                const p = SW_PARTS[key], s = ifePartOf(key, a), latest = p.releases[p.releases.length - 1];
-                return rowEdit
-                    ? `<select class="edit-select" data-id="${escAttr(a.id)}" data-field="${p.field}" onchange="handleAircraftEdit(this)">${
-                        [...new Set(p.releases.concat(s.v))].reverse().map(v => `<option value="${escAttr(v)}" ${v === s.v ? 'selected' : ''}>${escAttr(v)}${v === latest ? ' (current)' : ''}</option>`).join('')}</select>`
-                    : `<span class="status-badge sw-${s.isLatest ? 'latest' : 'old'}">${escAttr(s.v)}</span>`;
-            };
-            // Short labels (MW · ISP · MSP) keep the cell inside the old Middleware column's width.
-            const line = (l, full, html) => `<div class="mm-line" title="${full}"><span class="mm-l">${l}</span>${html}</div>`;
-            return `<div class="mm-stack">${line('MW', 'Middleware', mwHtml)}${line('ISP', 'ISP VM', part('isp'))}${line('MSP', 'MSP VM', part('msp'))}</div>`;
         }
         function ifePartCard(key, label, all, base) {
             const r = SW_PARTS[key].releases, on = a => ifePartOf(key, a).isLatest;

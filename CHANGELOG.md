@@ -13,6 +13,12 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.3 — 2026-12-21 — Modman page: Middleware, ISP VM, MSP VM as three columns
+- The stacked MW/ISP/MSP cell is split into three sortable columns (mmStackCell removed).
+- To fit 1280: install date stacks its age pill under the date like the OTA cells, "Middleware Site" header → "Site",
+  cell padding 7→6 (#aircraftTable and .sw-mw), Comments min-width 118→110. Measured 1163/1163 (min-content 1160).
+- ISP VM / MSP VM widgets read "Applied across the fleet" when complete (one line).
+
 ### v2.280.2 — 2026-12-21 — Wireless IFE status = its Middleware
 - Menu tab, Summary and Home cards count IFE Middleware only; UGO and Tiles keep their own widgets and columns.
 
