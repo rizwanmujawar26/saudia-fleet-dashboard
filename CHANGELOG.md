@@ -13,6 +13,10 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.6 — 2026-12-21 — Pinned Summary head keeps its section row
+- swMatrixTable joins .has-grouphead: its sub-row pins below the Modman / Wireless IFE / Modem & Antenna row instead of on top of it.
+- publishGroupHeadHeight() sets --grouphead-h on EACH grouped table (was one root value from the first one found).
+
 ### v2.280.5 — 2026-12-21 — Summary table: three sections with dividers
 - Taurus · Hughes · Thinkom grouped under "Modem & Antenna", so the head reads Modman | Wireless IFE | Modem & Antenna.
 - Section dividers now run through the body (the start flag was set after the rows were built), plus one before Current.

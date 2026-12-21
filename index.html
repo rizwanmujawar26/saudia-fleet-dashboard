@@ -9492,8 +9492,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.280.5';
-        const APP_BUILD    = '2026.12.21.08';
+        const APP_VERSION  = '2.280.6';
+        const APP_BUILD    = '2026.12.21.09';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -14968,7 +14968,7 @@
                     <input type="search" class="sws-search" id="swMatrixSearch" placeholder="Search aircraft or version" value="${escAttr(swMatrixQ)}" oninput="setSwMatrixQuery(this.value)">
                 </div>
                 <div class="table-scroll-wrapper table-freeze">
-                    <table class="aircraft-table sw-compact sws-matrix" id="swMatrixTable">
+                    <table class="aircraft-table sw-compact sws-matrix has-grouphead" id="swMatrixTable">
                         <thead><tr>${head1.join('')}</tr><tr>${head2.join('')}</tr></thead>
                         <tbody id="swMatrixBody">${matrixRows}</tbody>
                     </table>
@@ -14976,6 +14976,7 @@
                 <p class="bl-hint table-count" id="swMatrixCount" style="padding: 0 4px 16px;"></p>`;
             const refGrid = host.querySelector('.sws-grid');
             if (refGrid) refGrid.scrollLeft = refScroll;
+            publishGroupHeadHeight();   // two-row head: the second row pins below the first
             const ls = lastSort['swMatrixTable'];
             if (ls) applyTableSort('swMatrixTable', ls.col, ls.dir);
             updateSortIndicators('swMatrixTable');
@@ -24116,12 +24117,17 @@
         // row's measured height. A hardcoded number is wrong the moment the group
         // label wraps or the breakpoint changes the font.
         function publishGroupHeadHeight() {
-            // The Satcom register carries a two-row head; measure whichever grouped
-            // head is on the visible tab.
-            const first = document.querySelector('.tab-content.active .has-grouphead thead tr:first-child');
-            if (!first) return;
-            const h = Math.round(first.getBoundingClientRect().height);
-            if (h) document.documentElement.style.setProperty('--grouphead-h', h + 'px');
+            // Each grouped table carries its OWN --grouphead-h (v2.280.6): Fleet, Satcom
+            // and Software › Summary all have two-row heads, and one root value measured
+            // from "the first grouped head on the tab" was wrong for the others — and 0
+            // (skipped) when that first one sat in a hidden sub-view.
+            document.querySelectorAll('.tab-content.active .has-grouphead').forEach(t => {
+                const first = t.tHead && t.tHead.rows[0];
+                // floor, not round: a 28.5px row rounded to 29 left a half-pixel slit the
+                // rows scrolled through; floor overlaps the rows instead.
+                const h = first ? Math.floor(first.getBoundingClientRect().height) : 0;
+                if (h) t.style.setProperty('--grouphead-h', h + 'px');
+            });
         }
 
         function simStatusBadge(v) {
