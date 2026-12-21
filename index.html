@@ -6592,6 +6592,15 @@
         .fleet-compact .type-pill,
         .fleet-compact .mod-bar { letter-spacing: 0; }
         .fleet-compact .comment-text { max-width: 100px; }
+        /* v2.280.7 — Fleet measured 1227px in 1163 at 1280. Two clipped texts were SETTING
+           their columns' widths: a retired tail's long Operations reason (ASI, clipped at
+           150px → a 158px column where every other cell needs ~106) and Comments (fixed
+           100px). max-width:0 + min-width:100% makes each one take whatever width the rest
+           of its column needs and clip inside it (full text stays on hover), so neither
+           can widen the table, and Comments grows again on a wide screen. Min-content is
+           now 1162px — 1px of slack: a new column needs width found elsewhere. */
+        .fleet-compact .ops-reason,
+        .fleet-compact .comment-text { max-width: 0; min-width: 100%; box-sizing: border-box; }
 
         /* ---- Filter bars: every control one 30px pill with one soft border ----
            Measured before: 26.5px quick pills beside 29px triggers on Home, Fleet's
@@ -9492,8 +9501,8 @@
         // ===== Release identity =====
         // The only place these live. The status bar and the system information panel
         // both read them from here — do not restate a version anywhere else.
-        const APP_VERSION  = '2.280.6';
-        const APP_BUILD    = '2026.12.21.09';
+        const APP_VERSION  = '2.280.7';
+        const APP_BUILD    = '2026.12.21.10';
         const APP_ENV      = 'Production';
         const APP_DEPLOYED = '2026-09-08T00:00:00Z';
 
@@ -15172,10 +15181,18 @@
             const fleet = swFleet();
             if (!fleet.length) { el.hidden = true; return; }
             const tracks = swSummaryTracks();
-            // The first two cards are named by UNIT and show that unit's Middleware (user,
-            // 2026-12-21); Wireless IFE counts an aircraft only when all three IFE software are current.
-            const HOME_UNIT = { middleware: () => latestSwVersion(), ugo: () => SW_PARTS.mw.releases[SW_PARTS.mw.releases.length - 1] };
-            const items = tracks.map(st => {
+            // Home strip (user, 2026-12-21): NO Modman / Wireless IFE cards — they sit on the
+            // Software pages — but an MSP VM card first, then the modem/antenna tracks.
+            const HOME_UNIT = {};
+            const msp = SW_PARTS.msp, mspV = msp.releases[msp.releases.length - 1];
+            const mspDone = fleet.filter(a => ifePartOf('msp', a).isLatest).length;
+            const mspOk = mspDone === fleet.length;
+            const mspItem = `<button type="button" class="hsw-item${mspOk ? ' is-complete' : ''}" onclick="openSoftwareView('middleware')" title="MSP VM ${escAttr(mspV)} — open Modman on the Software tab">
+                    <span class="hsw-top"><span class="hsw-name">MSP VM</span><span class="hsw-ver">${escAttr(mspV)}</span></span>
+                    <span class="hsw-bar"><i style="width:${fleet.length ? Math.round(mspDone / fleet.length * 100) : 0}%"></i></span>
+                    <span class="hsw-foot"><b>${mspDone}/${fleet.length}</b>${mspOk ? ' ✓' : ''}</span>
+                </button>`;
+            const items = mspItem + tracks.filter(st => st.id !== 'middleware' && st.id !== 'ugo').map(st => {
                 const r = swRollout(st, fleet, true);
                 const unit = HOME_UNIT[st.id], label = unit ? SW_CARD[st.id].label : st.label, ver = unit ? unit() : st.latestV;
                 const complete = r.done.length === r.total;

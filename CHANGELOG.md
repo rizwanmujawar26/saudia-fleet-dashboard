@@ -13,6 +13,11 @@ Pull one release without reading the file:
 Newest first. Each entry is one deployed commit; `git log` has the full reasoning
 in the commit bodies.
 
+### v2.280.7 — 2026-12-21 — Fleet fits 1280 again; Home strip: MSP VM in, Modman / Wireless IFE out
+- Fleet measured 1227px in 1163 at 1280: ASI's clipped retirement reason fixed Operations at 158px and Comments was a fixed
+  100px. Both now clip to their column's width (max-width:0; min-width:100%) — 1163/1163, min-content 1162 (1px slack).
+- Home › Software standard: Modman and Wireless IFE cards removed; an MSP VM card (5.2.5, n/total) leads, opening Modman.
+
 ### v2.280.6 — 2026-12-21 — Pinned Summary head keeps its section row
 - swMatrixTable joins .has-grouphead: its sub-row pins below the Modman / Wireless IFE / Modem & Antenna row instead of on top of it.
 - publishGroupHeadHeight() sets --grouphead-h on EACH grouped table (was one root value from the first one found).
